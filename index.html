@@ -424,6 +424,15 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 #shareUrl{font:13px monospace;color:#135678;background:#fff}
 @media(max-width:520px){#partyCode,#answerCode{font-size:14px;padding-inline:8px}.joinLine button{font-size:14px}#codePanel #codeText{font-size:14px}#pairHint{font-size:11px}}
 @media(max-height:540px) and (orientation:landscape){#networkLabel{margin:0 0 7px;padding:3px 6px;font-size:12px}#networkHelp{margin:6px 0 0}#hostPair .joinLine{margin:7px 0 4px}#freshCode{padding:2px 5px}#codePanel small{display:block;font-size:11px}#codePanel #codeText{font-size:15px}}
+#desktopHelp{padding:12px 14px;color:#123d55;margin:11px 0 4px;border:1px solid #8fcec7;border-radius:8px;background:#e0f7f1}
+#desktopHelp b{font-size:16px;font-weight:900}
+#desktopHelp p{font-size:13px;line-height:1.5;margin:6px 0 10px;font-weight:600}
+#desktopHelp>div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#desktopHelp a{font-size:13px;color:#104563;font-weight:900;text-underline-offset:3px}
+#desktopHelp a:first-child{background:#14344c;border-radius:6px;color:#fff;display:inline-block;padding:9px 14px;text-decoration:none}
+#desktopHelp a:first-child:hover{background:#005b76}
+#joinLine.tabJoin button{min-height:43px;width:100%}
+@media(max-height:560px){#desktopHelp{padding:8px 11px}#desktopHelp p{margin:4px 0}#desktopHelp a:first-child{padding:6px 12px}}
 </style>
 </head>
 <body>
@@ -523,11 +532,11 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="yellow wide" id="createParty">创建局域网房间</button>
 <div class="joinLine" id="joinLine"><input id="partyCode" placeholder="粘贴房主的邀请链接" aria-label="房间码或邀请链接" autocapitalize="off" autocomplete="off" maxlength="18000" spellcheck="false"><button id="joinParty">加入房间</button></div>
 <p id="netPolicy"></p>
-<details id="networkHelp"><summary>连接不上？试试电脑开房</summary>
-<p>设备已连接同一局域网时，可填写本机 Wi-Fi 的 IPv4 地址后重新配对。只填自己的内网地址。</p>
-<input id="ownAddress" autocomplete="off" inputmode="decimal" placeholder="本机 IPv4（选填）" aria-label="本机内网地址">
+<details id="networkHelp"><summary>直接分享内网链接 · 电脑开房版</summary>
 <p>也可以解压电脑开房版，用装有 Node.js 的 Windows 电脑运行 Start-LAN.cmd。房主分享内网链接，好友打开即可加入，无需回传配对码。</p>
-<a href="https://github.com/gilbert996/office-smash-3d/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">下载电脑开房版</a></details>
+<a href="https://github.com/gilbert996/office-smash-3d/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">下载电脑开房版</a>
+<p>网页直连时，若局域网内无法解析设备名，可填写本机 Wi-Fi 的 IPv4 地址后重新配对。只填自己的内网地址。</p>
+<input id="ownAddress" autocomplete="off" inputmode="decimal" placeholder="本机 IPv4（选填）" aria-label="本机内网地址"></details>
 </div>
 <div id="replyStep" hidden><strong>把配对码发回房主</strong>
 <p>房主粘贴并确认后，你会自动进入房间。</p>
@@ -537,8 +546,13 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 </div>
 <div id="waiting" hidden>
 <div id="codePanel"><div><small id="pairLabel">局域网</small><strong id="codeText"></strong></div><button id="shareParty" class="yellow">复制邀请链接</button></div>
+<div id="desktopHelp" hidden>
+<b>用电脑开房，直接发内网链接</b>
+<p>解压后在装有 Node.js 的 Windows 电脑上运行 Start-LAN.cmd，创建房间。好友打开内网链接就能加入。</p>
+<div><a href="https://github.com/gilbert996/office-smash-3d/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">下载电脑开房版</a><a id="sameTab" target="_blank" rel="noopener noreferrer" hidden>本机双标签试玩</a></div>
+</div>
 <div id="hostPair" hidden>
-<div class="joinLine"><input id="answerCode" aria-label="好友返回的配对码" placeholder="粘贴好友返回的配对码" autocapitalize="off" autocomplete="off" maxlength="18000" spellcheck="false"><button id="acceptCode">确认连接</button></div>
+<div class="joinLine" id="answerLine"><input id="answerCode" aria-label="好友返回的配对码" placeholder="粘贴好友返回的配对码" autocapitalize="off" autocomplete="off" maxlength="18000" spellcheck="false"><button id="acceptCode">确认连接</button></div>
 <div id="pairMsg"><span id="pairHint">一次邀请一位好友</span><button id="freshCode">重新生成</button></div>
 </div>
 <input id="shareUrl" readonly hidden aria-label="邀请链接">
@@ -2650,6 +2664,10 @@ function privateIP(s){
  return a.every(n=>n<256)&&(a[0]===10||a[0]===192&&a[1]===168||a[0]===172&&a[1]>=16&&a[1]<32)
 }
 const localAddr=s=>privateIP(s)||/^[a-z0-9_-]{1,90}\.local\.?$/i.test(s)||/^(?:f[cd][a-f0-9]{2}|fe80):[a-f0-9:]+$/i.test(s);
+function localTicket(value){
+ const parts=/^#tab=([A-Z2-9]{12})-([A-Z2-9]{12})$/.exec(value);
+ return parts&&codeOK(parts[1])&&codeOK(parts[2])?{room:parts[1],id:parts[2],tab:true}:null
+}
 function packetCode(s){
  const v=String(s).trim().replace(/\s/g,'').split('#lan=').pop();
  return /^LAN[12]\.[A-Za-z0-9_-]{40,16500}$/.test(v)?v:''
@@ -2684,7 +2702,7 @@ function cleanDesc(sdp,ip=''){
  if(line.startsWith('c='))line='c=IN IP4 0.0.0.0';
  result.push(line)
  }
- if(!count)throw Error('浏览器没有提供局域网地址。请退出并改用电脑开房版，或换用系统浏览器。');
+ if(!count)throw Error('浏览器未提供局域网地址。跨设备联机请使用电脑开房版。');
  return result.join('\r\n')+'\r\n'
 }
 async function parseLAN(input,kind){
@@ -2715,7 +2733,6 @@ class PartyWire{
  active(){return !this.closed&&room?.wire===this}
  async open(){
  if(lanBase)return this.socketOpen();
- if(!window.RTCPeerConnection)throw Error('请用 Chrome、Edge 或 Safari 打开，或使用电脑开房版。');
  if(window.BroadcastChannel)try{
  this.bus=new BroadcastChannel('office-local-8-'+this.code);
  this.bus.onmessage=e=>this.tabPacket(e.data)
@@ -2725,9 +2742,11 @@ class PartyWire{
  this.pending={id:m.id};
  if(this.bus){
  this.bus.postMessage({type:'knock',id:m.id});
- await new Promise(done=>setTimeout(done,380));
+ await new Promise(done=>setTimeout(done,m.tab?4200:380));
  if(!this.active()||this.pending?.id!==m.id)return
  }
+ if(m.tab)throw Error('本机试玩需要在同一个浏览器内打开，请从房主页面重新进入。');
+ if(!window.RTCPeerConnection)throw Error('当前浏览器无法直连，请使用电脑开房版。');
  let p=this.newPeer(m.id);
  await p.pc.setRemoteDescription({type:'offer',sdp:m.s});
  const s=await gatherLAN(p.pc,'answer');
@@ -2739,7 +2758,8 @@ class PartyWire{
  }
  tabPacket(m){
  if(!this.active()||!m||!codeOK(m.id))return;
- if(m.type==='knock'&&this.host&&this.pending?.id===m.id&&this.invite&&!this.pending.connecting&&!battle){
+ if(m.type==='knock'&&this.host&&!battle&&state==='menu'&&room.members.length<4&&
+ (this.pending?.id===m.id&&this.invite&&!this.pending.connecting||this.tabKey===m.id)){
  this.bus.postMessage({type:'accept',id:m.id});this.tabConnected(m.id)
  }else if(m.type==='accept'&&!this.host&&this.pending?.id===m.id){
  this.tabConnected(m.id)
@@ -2786,6 +2806,7 @@ class PartyWire{
  this.discard();this.issue='';
  let p;
  try{
+ if(!window.RTCPeerConnection)throw Error('当前浏览器无法直连，请使用电脑开房版。');
  p=this.newPeer(roomRandom());pairPanel();
  const s=await gatherLAN(p.pc,'offer');
  if(!this.active()||p!==this.pending)return;
@@ -2810,7 +2831,7 @@ class PartyWire{
  }
  }
  discard(){
- clearTimeout(this.timer);this.invite='';this.reply='';
+ clearTimeout(this.timer);this.tabKey='';this.invite='';this.reply='';
  let p=this.pending;this.pending=null;
  if(p){p.closed=true;clearTimeout(p.timeout);p.dc?.close();p.pc?.close()}
  }
@@ -2891,10 +2912,17 @@ function entry(note='',error=false,invite=''){
  $('shareUrl').hidden=true;$('shareUrl').value=$('replyValue').value=$('answerCode').value='';
  $('partyCode').placeholder=lanBase?'粘贴内网链接或房间码':'粘贴房主的邀请链接';
  $('partyCode').value=invite;netNote(note,error);
+ $('networkHelp').open=!lanBase&&error&&/直连|电脑开房|局域网地址/.test(note);
+ const tab=!!localTicket(invite);
+ $('partyCode').hidden=tab;$('joinLine').classList.toggle('tabJoin',tab);
+ if(tab){
+ $('networkLabel').textContent='本机双标签试玩';
+ $('netPolicy').textContent='仅限当前浏览器。请保留房主标签页，跨设备请使用局域网联机。'
+ }
  if(!$('alias').value)$('alias').value=guestName()
 }
 function clearInvite(){
- if(/^#(?:join|lan)=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ if(/^#(?:join|lan|tab)=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
 function showReply(code){
  $('entry').hidden=$('waiting').hidden=true;$('replyStep').hidden=false;
@@ -2906,10 +2934,18 @@ function pairPanel(){
  const w=r.wire,desk=!!lanBase,full=r.members.length>=4;
  const visible=r.host&&!full,working=!!w.pending?.connecting;
  const link=desk?(r.service==='online'?lanBase+'#join='+codeLabel(r.code):''):w.invite;
- $('pairLabel').textContent=desk?'局域网房间码':r.host?'网页直连 · 房主':'网页直连';
- $('codeText').textContent=desk?codeLabel(r.code):!r.host?'已连接':full?'房间已满':working?'正在连接…':w.issue?'请重新配对':link?'邀请第 '+(r.members.length+1)+' 位玩家':'生成邀请中…';
+ const fallback=visible&&!desk&&!!w.issue;
+ const trial=!desk&&(r.offer?.tab||w.issue&&r.members.length>1);
+ $('desktopHelp').hidden=!fallback;$('answerLine').hidden=fallback;
+ $('sameTab').hidden=!fallback||!w.bus;
+ if(fallback&&w.bus){
+ if(!w.tabKey)w.tabKey=roomRandom();
+ $('sameTab').href=location.href.split('#')[0]+'#tab='+r.code+'-'+w.tabKey
+ }
+ $('pairLabel').textContent=desk?'局域网房间码':trial?'本机试玩':r.host?'网页直连 · 房主':'网页直连';
+ $('codeText').textContent=desk?codeLabel(r.code):!r.host?'已连接':full?'房间已满':working?'正在连接…':w.issue?(trial?'已连接':'网页直连不可用'):link?'邀请第 '+(r.members.length+1)+' 位玩家':'生成邀请中…';
  $('hostPair').hidden=!visible||desk;
- $('shareParty').hidden=!visible;$('shareParty').disabled=!link||working;
+ $('shareParty').hidden=!visible||fallback;$('shareParty').disabled=!link||working;
  if($('shareUrl').value!==link||!visible){
  $('shareUrl').value=visible?link:'';$('answerCode').value='';$('shareUrl').hidden=true;
  $('shareParty').textContent=desk?'复制内网链接':'复制邀请链接'
@@ -2917,7 +2953,7 @@ function pairPanel(){
  if(visible&&desk&&link)$('shareUrl').hidden=false;
  $('acceptCode').disabled=$('answerCode').disabled=!link||working;
  $('freshCode').disabled=!w.issue&&!link;
- $('pairHint').textContent=w.issue?'请检查网络，或返回联机首页下载电脑开房版。':working?'正在与好友直连，请稍候…':'每条邀请仅限一人，下位好友请用新链接。';
+ $('pairHint').textContent=w.issue?'更换网络后可重新检测网页直连。':working?'正在与好友直连，请稍候…':'每条邀请仅限一人，下位好友请用新链接。';
  $('pairHint').classList.toggle('problem',!!w.issue);
  if(w.issue)netNote(w.issue,true)
 }
@@ -3055,7 +3091,7 @@ async function makeParty(host){
  let offer=null,code=host?roomRandom():readCode(value);
  if(!host&&!lanBase){
  $('joinParty').disabled=$('createParty').disabled=true;
- try{offer=await parseLAN(value,'o');code=offer.room}
+ try{offer=localTicket(value)||await parseLAN(value,'o');code=offer.room}
  catch(e){if(version===joinVersion){$('joinParty').disabled=$('createParty').disabled=false;netNote(e.message,true)}return}
  if(version!==joinVersion||room)return
  }
@@ -3149,6 +3185,8 @@ function inviteEntry(){
  if(lanBase){
  let key=location.hash.startsWith('#join=')?readCode(location.hash):'';
  entry(key?'邀请已填好，确认昵称后点击「加入房间」。':'',false,key?codeLabel(key):'')
+ }else if(localTicket(location.hash)){
+ entry('',false,location.hash)
  }else if(location.hash.startsWith('#lan=')){
  let key=packetCode(location.hash);
  entry(key?'已收到邀请，确认昵称后点击「加入房间」。':'邀请链接不完整，请重新复制。',!key,key)
