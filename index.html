@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111727">
-<link rel="icon" href="data:,"><title>工位大拆迁 · 好友联机</title>
+<link rel="icon" href="data:,"><title>工位大拆迁 · 局域网联机</title>
 <style>
 :root{--ink:#091120;--warm:#ffda20;--edge:clamp(16px,2.7vw,50px);--btn:clamp(40px,3.5vw,58px);font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);font-weight:900}
 *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -403,6 +403,27 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 }
 
 .playerSlot.choice{cursor:pointer;outline:1px dashed #375671;outline-offset:-2px}.playerSlot.choice:hover,.playerSlot.choice:focus-visible{background:#fff1a9;outline:2px solid #ce9412}
+/* LAN pairing */
+#networkLabel{font-size:14px;color:#155775;background:#d7f6ef;border-left:5px solid #13b697;border-radius:5px;padding:7px 10px;margin-bottom:12px}
+#networkHelp{font-size:13px;margin-top:10px;line-height:1.55;color:#38546e}
+#networkHelp summary,#networkHelp a{cursor:pointer;color:#086789;font-weight:900}
+#networkHelp p,#replyStep p{font-weight:600}
+#networkHelp a{display:inline-block;padding:6px 0}
+#hostPair .joinLine{border:0;margin:10px 0 6px;padding:0}
+#hostPair input{font-size:14px}
+#pairMsg{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#pairHint{font-size:12px;color:#365371;line-height:1.5}
+#freshCode,#replyCancel{padding:7px;border:none;box-shadow:none;background:transparent;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:#095978}
+#replyStep>strong{color:#046958;font-size:20px}
+#replyStep p{font-size:14px;line-height:1.6;color:#324968}
+#replyStep textarea{display:block;width:100%;resize:none;border:2px solid #95acbe;padding:9px;font:14px monospace;margin-bottom:15px;color:#153349;user-select:all;-webkit-user-select:all;border-radius:8px}
+#replyCancel{margin:12px auto 0}
+#joinParty:disabled,#acceptCode:disabled,#shareParty:disabled,#createParty:disabled,#freshCode:disabled{opacity:.57;cursor:default}
+#codePanel #codeText{font-size:clamp(15px,2.2vw,19px);line-height:1.42}
+#partyCode,#answerCode,#shareUrl,#ownAddress{user-select:text;-webkit-user-select:text}
+#shareUrl{font:13px monospace;color:#135678;background:#fff}
+@media(max-width:520px){#partyCode,#answerCode{font-size:14px;padding-inline:8px}.joinLine button{font-size:14px}#codePanel #codeText{font-size:14px}#pairHint{font-size:11px}}
+@media(max-height:540px) and (orientation:landscape){#networkLabel{margin:0 0 7px;padding:3px 6px;font-size:12px}#networkHelp{margin:6px 0 0}#hostPair .joinLine{margin:7px 0 4px}#freshCode{padding:2px 5px}#codePanel small{display:block;font-size:11px}#codePanel #codeText{font-size:15px}}
 </style>
 </head>
 <body>
@@ -451,7 +472,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="big yellow" id="timed"><svg><use href="#clock"/></svg>60秒挑战</button>
 <button class="big" id="free"><svg><use href="#inf"/></svg>自由模式</button>
 </div>
-<button id="partyOpen"><svg><use href="#crew"/></svg>好友联机 <span>组队 / PK</span></button>
+<button id="partyOpen"><svg><use href="#crew"/></svg>局域网联机 <span>组队 / PK</span></button>
 <div id="configure"><button id="gearMenu"><svg><use href="#pack"/></svg>装备库</button><button id="zoneMenu"><svg><use href="#pin"/></svg><span id="spawn">接待大厅</span></button></div>
 <div class="record"><svg><use href="#cup"/></svg>挑战最高分 <strong id="best">0</strong></div>
 </div>
@@ -490,20 +511,36 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 </div></section>
 <section id="friends" hidden>
 <div class="partyBox" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
-<header><h2 id="roomTitle">好友联机</h2><button id="partyClose" aria-label="关闭联机"><svg><use href="#cross"/></svg></button></header>
+<header><h2 id="roomTitle">局域网联机</h2><button id="partyClose" aria-label="关闭联机"><svg><use href="#cross"/></svg></button></header>
 <div id="entry">
+<div id="networkLabel">同一 Wi-Fi · 网页直连</div>
 <label for="alias">你的昵称</label>
 <input id="alias" maxlength="10" placeholder="输入昵称" autocomplete="off">
 <div id="modeCards">
 <button data-kind="coop" aria-pressed="true"><svg><use href="#crew"/></svg><b>组队拆迁</b><small>一起拆掉 120 件</small></button>
 <button data-kind="pk" aria-pressed="false"><svg><use href="#vs"/></svg><b>分队 PK</b><small>蓝橙对战 · 先得 5 分</small></button>
 </div>
-<button class="yellow wide" id="createParty">创建好友房</button>
-<div class="joinLine"><input id="partyCode" placeholder="好友房间码或邀请链接" aria-label="房间码或邀请链接" autocapitalize="characters" autocomplete="off" maxlength="320" spellcheck="false"><button id="joinParty">加入房间</button></div>
-<p id="netPolicy">2～4 人 · 免登录。联机会通过公共服务配对，浏览器之间建立连接。只把邀请发给认识的好友。</p>
+<button class="yellow wide" id="createParty">创建局域网房间</button>
+<div class="joinLine" id="joinLine"><input id="partyCode" placeholder="粘贴房主的邀请链接" aria-label="房间码或邀请链接" autocapitalize="off" autocomplete="off" maxlength="18000" spellcheck="false"><button id="joinParty">加入房间</button></div>
+<p id="netPolicy"></p>
+<details id="networkHelp"><summary>连接不上？试试电脑开房</summary>
+<p>设备已连接同一局域网时，可填写本机 Wi-Fi 的 IPv4 地址后重新配对。只填自己的内网地址。</p>
+<input id="ownAddress" autocomplete="off" inputmode="decimal" placeholder="本机 IPv4（选填）" aria-label="本机内网地址">
+<p>也可以解压电脑开房版，用装有 Node.js 的 Windows 电脑运行 Start-LAN.cmd。房主分享内网链接，好友打开即可加入，无需回传配对码。</p>
+<a href="https://github.com/gilbert996/office-smash-3d/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">下载电脑开房版</a></details>
+</div>
+<div id="replyStep" hidden><strong>把配对码发回房主</strong>
+<p>房主粘贴并确认后，你会自动进入房间。</p>
+<textarea id="replyValue" rows="2" readonly aria-label="给房主的配对码"></textarea>
+<button id="copyReply" class="wide yellow">复制配对码</button>
+<button id="replyCancel">取消连接</button>
 </div>
 <div id="waiting" hidden>
-<div id="codePanel"><div><small>房间码</small><strong id="codeText"></strong></div><button id="shareParty" class="yellow">复制邀请链接</button></div>
+<div id="codePanel"><div><small id="pairLabel">局域网</small><strong id="codeText"></strong></div><button id="shareParty" class="yellow">复制邀请链接</button></div>
+<div id="hostPair" hidden>
+<div class="joinLine"><input id="answerCode" aria-label="好友返回的配对码" placeholder="粘贴好友返回的配对码" autocapitalize="off" autocomplete="off" maxlength="18000" spellcheck="false"><button id="acceptCode">确认连接</button></div>
+<div id="pairMsg"><span id="pairHint">一次邀请一位好友</span><button id="freshCode">重新生成</button></div>
+</div>
 <input id="shareUrl" readonly hidden aria-label="邀请链接">
 <div id="roomModes"><button data-kind="coop">组队拆迁</button><button data-kind="pk">分队 PK</button><button id="flipTeam">换队</button></div>
 <div id="roomRules"></div>
@@ -1911,7 +1948,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false});
 window.addEventListener('blur',pauseGame);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
-document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{if($('friends').hidden)e.preventDefault()});
 world.addEventListener('pointerdown',e=>{
  if(state!=='play')return;unlock();if(e.button===2){if(gear.id===ZOOM)toggleLens();else blast();return}
  if(e.pointerType!=='touch'){hold=true;strike();if(!locked)shouldLock=true;capture()}
@@ -2598,239 +2635,226 @@ function frame(ms){
 </script>
 <script>
 'use strict';
-// Opaque rendezvous messages. Room names, nicknames and game updates are never published to signaling services.
+// Static Pages uses a one-time exchange of local WebRTC descriptions.
+// A copy served from the optional desktop host uses only its same-origin socket.
 const codeChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function roomRandom(n=12){
  return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>codeChars[b&31]).join('')
 }
-const utf=new TextEncoder(),decodeUtf=new TextDecoder();
-const bytes64=b=>btoa(String.fromCharCode(...b));
-const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
-async function roomHash(s){return new Uint8Array(await crypto.subtle.digest('SHA-256',utf.encode(s)))}
-// MQTT 3.1.1 over secure WebSocket is an alternate rendezvous path, never a game relay.
-function mqttSignal(id,onPacket,onReady){
- const topic=dst=>'officesmash/party6/'+dst;
- const ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt');
- let carry=new Uint8Array(),open=false;
- const field=s=>{let b=utf.encode(s);return [b.length>>8,b.length&255,...b]};
- function push(op,bytes){
- if(ws.readyState!==1)return;
- let n=bytes.length,h=[op];do{let v=n%128;n>>>=7;h.push(v+(n?128:0))}while(n);
- ws.send(new Uint8Array([...h,...bytes]))
+const lanBase=document.body.dataset.lanBase||'',deskHost=document.body.dataset.lanHost==='1';
+const lanBlocked='未连上。请确认两台设备在同一局域网且可互访。若网页直连受限，请改用电脑开房版。';
+const codeOK=s=>typeof s==='string'&&s.length===12&&[...s].every(c=>codeChars.includes(c));
+function privateIP(s){
+ if(!/^(?:0|[1-9]\d{0,2})(?:\.(?:0|[1-9]\d{0,2})){3}$/.test(s))return false;
+ const a=s.split('.').map(Number);
+ return a.every(n=>n<256)&&(a[0]===10||a[0]===192&&a[1]===168||a[0]===172&&a[1]>=16&&a[1]<32)
+}
+const localAddr=s=>privateIP(s)||/^[a-z0-9_-]{1,90}\.local\.?$/i.test(s)||/^(?:f[cd][a-f0-9]{2}|fe80):[a-f0-9:]+$/i.test(s);
+function packetCode(s){
+ const v=String(s).trim().replace(/\s/g,'').split('#lan=').pop();
+ return /^LAN[12]\.[A-Za-z0-9_-]{40,16500}$/.test(v)?v:''
+}
+async function convertBytes(bytes,encode){
+ const pipe=encode?new CompressionStream('deflate'):new DecompressionStream('deflate');
+ const reader=new Blob([bytes]).stream().pipeThrough(pipe).getReader(),out=[];
+ for(;;){const x=await reader.read();if(x.done)break;
+ if(out.length+x.value.length>13000){reader.cancel();throw Error('配对信息过长。')}
+ out.push(...x.value)}
+ return Uint8Array.from(out)
+}
+async function packLAN(packet){
+ let raw=new TextEncoder().encode(JSON.stringify(packet)),prefix='LAN1.';
+ if(window.CompressionStream&&window.DecompressionStream){
+ try{raw=await convertBytes(raw,true);prefix='LAN2.'}catch{}
  }
- ws.binaryType='arraybuffer';
- ws.onopen=()=>push(16,[...field('MQTT'),4,2,0,45,...field('os-'+roomRandom(16))]);
- ws.onmessage=e=>{
- if(!(e.data instanceof ArrayBuffer)||e.data.byteLength>65536){ws.close();return}
- const b=new Uint8Array(carry.length+e.data.byteLength);
- b.set(carry);b.set(new Uint8Array(e.data),carry.length);carry=b;
- while(carry.length>=2){
- let op=carry[0]>>4,n=0,r=1,i=1,j;
- do{if(i>=carry.length)return;if(i>4){ws.close();return}j=carry[i++];n+=(j&127)*r;r*=128}while(j&128);
- if(n>49152){ws.close();return}if(i+n>carry.length)return;
- let p=carry.subarray(i,i+n);carry=carry.slice(i+n);
- if(op===2&&p[1]===0)push(130,[0,1,...field(topic(id)),0]);
- if(op===9&&p[2]===0){open=true;onReady()}
- if(op===3){let start=2+p[0]*256+p[1];if(start<n)onPacket(decodeUtf.decode(p.subarray(start)))}
+ return prefix+btoa(String.fromCharCode(...raw)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')
+}
+function cleanDesc(sdp,ip=''){
+ if(typeof sdp!=='string'||sdp.length>11500||!/^v=0\r?\n/.test(sdp)||/\r(?!\n)/.test(sdp))throw Error('配对信息无效。');
+ const lines=sdp.trim().split(/\r?\n/);
+ if(lines.filter(s=>s.startsWith('m=')).length!==1||!lines.some(s=>/^m=application \d+ UDP\/DTLS\/SCTP webrtc-datachannel$/.test(s)))throw Error('配对信息无效。');
+ let count=0,result=[];
+ for(let line of lines){
+ if(/^a=candidate:/i.test(line)){
+ const parts=line.split(/\s+/),addr=parts[4];
+ if(parts[6]!=='typ'||parts[7]!=='host'||!localAddr(addr)||count>=12)continue;
+ if(ip&&privateIP(ip)&&/\.local\.?$/i.test(addr))parts[4]=ip;
+ line=parts.join(' ');count++
  }
- };
- ws.onclose=()=>{open=false};ws.onerror=()=>{};
- return {get active(){return open&&ws.readyState===1},send(dst,data){if(this.active)push(48,[...field(topic(dst)),...utf.encode(data)])},ping(){if(open)push(192,[])},close(){if(open)push(224,[]);ws.close()}}
+ if(line.startsWith('c='))line='c=IN IP4 0.0.0.0';
+ result.push(line)
+ }
+ if(!count)throw Error('浏览器没有提供局域网地址。请退出并改用电脑开房版，或换用系统浏览器。');
+ return result.join('\r\n')+'\r\n'
+}
+async function parseLAN(input,kind){
+ try{
+ const code=packetCode(input);if(!code)throw Error();
+ let raw=Uint8Array.from(atob(code.slice(5).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ if(code.startsWith('LAN2.'))raw=await convertBytes(raw,false);
+ const m=JSON.parse(new TextDecoder().decode(raw));
+ if(m.k!==kind||!codeOK(m.id)||!codeOK(m.room)||m.ver!==1)throw Error();
+ m.s=cleanDesc(m.s);return m
+ }catch{throw Error(kind==='o'?'请粘贴房主刚发来的完整邀请链接。':'请粘贴好友返回的完整配对码。')}
+}
+async function gatherLAN(pc,type){
+ const desc=type==='offer'?await pc.createOffer():await pc.createAnswer();
+ await pc.setLocalDescription(desc);
+ if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+ const finish=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',onIce);resolve()};
+ const onIce=()=>{if(pc.iceGatheringState==='complete')finish()};
+ let timer=setTimeout(finish,4500);
+ pc.addEventListener('icegatheringstatechange',onIce);onIce()
+ });
+ return cleanDesc(pc.localDescription?.sdp,$('ownAddress').value.trim())
 }
 class PartyWire{
  constructor(code,host,hook){
- this.host=host;this.code=code;this.hook=hook;
- this.token=roomRandom(20);this.peers=new Map();this.closed=false;this.born=Date.now();
- this.retryAt=0;this.lastPulse=0;this.status='';this.cache=new Set();
+ this.code=code;this.host=host;this.hook=hook;this.peers=new Map();this.closed=false;this.pending=null;this.invite='';this.reply=''
  }
+ active(){return !this.closed&&room?.wire===this}
  async open(){
- if(!window.RTCPeerConnection||!window.crypto?.subtle)throw Error('当前浏览器不支持联机，请用新版 Chrome、Edge 或 Safari 打开。');
- const secret=await roomHash('office-friends/6/key/'+this.code);
- this.key=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['encrypt','decrypt']);
- this.hub='of6-'+toHex((await roomHash('office-friends/6/address/'+this.code)).slice(0,14));
- if(this.closed)return;
- this.id=this.host?this.hub:'of6-'+roomRandom(19);
+ if(lanBase)return this.socketOpen();
+ if(!window.RTCPeerConnection)throw Error('请用 Chrome、Edge 或 Safari 打开，或使用电脑开房版。');
  if(window.BroadcastChannel)try{
- // Tabs sharing one browser profile can also play while the internet is offline.
- this.bus=new BroadcastChannel('os-local-'+toHex((await roomHash('office-friends/6/tab/'+this.code)).slice(0,19)));
- this.bus.onmessage=e=>this.localPacket(e.data)
+ this.bus=new BroadcastChannel('office-local-8-'+this.code);
+ this.bus.onmessage=e=>this.tabPacket(e.data)
  }catch{}
- if(this.closed){this.bus?.close();return}
- if(this.host)this.connectBroker();
- else{
- if(this.bus)this.bus.postMessage({src:this.id,dst:this.hub,kind:'knock'});
- setTimeout(()=>{if(!this.closed&&!this.joined){this.connectBroker();this.dial(this.hub)}},this.bus?320:0)
+ if(this.host)return this.offer();
+ const m=room.offer;
+ this.pending={id:m.id};
+ if(this.bus){
+ this.bus.postMessage({type:'knock',id:m.id});
+ await new Promise(done=>setTimeout(done,380));
+ if(!this.active()||this.pending?.id!==m.id)return
  }
- this.loop=setInterval(()=>this.tick(),700);
+ let p=this.newPeer(m.id);
+ await p.pc.setRemoteDescription({type:'offer',sdp:m.s});
+ const s=await gatherLAN(p.pc,'answer');
+ if(!this.active()||p.open||p.closed)return;
+ const reply=await packLAN({ver:1,k:'a',id:p.id,room:this.code,s});
+ if(!this.active()||p.open||p.closed)return;
+ this.reply=reply;showReply(reply);
+ this.timer=setTimeout(()=>{if(this.active()&&!p.open)this.hook.failure('等待超时，请让房主重新生成邀请。')},160000)
  }
- localPacket(m){
- if(!m||this.closed||m.dst!==this.id||typeof m.src!=='string'||m.src===this.id||!this.host&&m.src!==this.hub)return;
- let p=this.peers.get(m.src);
- if(m.kind==='knock'&&this.host){
- if(p||this.peers.size>=8)return;
- this.bus.postMessage({src:this.hub,dst:m.src,kind:'ack'});
- return
+ tabPacket(m){
+ if(!this.active()||!m||!codeOK(m.id))return;
+ if(m.type==='knock'&&this.host&&this.pending?.id===m.id&&this.invite&&!this.pending.connecting&&!battle){
+ this.bus.postMessage({type:'accept',id:m.id});this.tabConnected(m.id)
+ }else if(m.type==='accept'&&!this.host&&this.pending?.id===m.id){
+ this.tabConnected(m.id)
+ }else if(m.type==='tab'&&m.host!==this.host){
+ const p=this.peers.get(m.id);if(p?.tab&&typeof m.data?.t==='string')this.hook.data(p,m.data)
  }
- if(!p&&((this.host&&m.kind==='link')||(!this.host&&m.kind==='ack'))){
- if(this.peers.size>=8)return;
- p={id:m.src,local:true,open:true,created:Date.now()};
- this.peers.set(m.src,p);
- if(!this.host){this.joined=true;this.bus.postMessage({src:this.id,dst:this.hub,kind:'link'})}
- this.hook.connected(p);return
  }
- if(p?.local&&m.kind==='data'&&typeof m.msg?.t==='string')this.hook.data(p,m.msg)
+ tabConnected(id){
+ this.discard();let p={id,tab:true,open:true};this.peers.set(id,p);this.hook.connected(p)
  }
- connectBroker(){
- if(this.closed)return;
- this.retryAt=Date.now()+12000;
- let ws;
- try{ws=new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id='+this.id+'&token='+this.token+'&version=1.5.5')}catch{return}
- this.ws=ws;this.brokerReady=false;
- ws.onmessage=e=>{
- if(this.ws!==ws||this.closed||typeof e.data!=='string'||e.data.length>49000)return;
- let m;try{m=JSON.parse(e.data)}catch{return}
- if(m.type==='OPEN'){this.brokerReady=true;this.publishAll();this.report()}
- else if(m.type==='OFFER'||m.type==='ANSWER')this.receive(m.payload?.box);
- };
- ws.onerror=()=>{};
- ws.onclose=()=>{if(this.ws===ws){this.brokerReady=false;this.report()}}
- }
- report(){
- if(this.closed||!this.host)return;
- const next=(this.brokerReady||this.alt?.active)?'online':'pending';
- if(this.status!==next){this.status=next;this.hook.status(next)}
- }
- tick(){
- const t=Date.now(),age=t-this.born;
- if(this.closed)return;
- if(!this.host&&!this.joined&&age>26000){this.hook.failure('没有连上房间。请核对房间码，确认房主还在房内，或切换网络再试。');return}
- for(let peer of this.peers.values()){
- if(!peer.open&&t-peer.created>30000)this.drop(peer);
- if(peer.open&&!peer.local&&peer.dc.readyState!=='open')this.drop(peer)
- }
- if(this.closed||!this.host&&this.joined)return;
- if(t>this.retryAt&&this.ws?.readyState!==1&&this.ws?.readyState!==0)this.connectBroker();
- if(t-this.lastPulse>5000){
- if(this.brokerReady&&this.ws?.readyState===1)this.ws.send('{"type":"HEARTBEAT"}');
- this.alt?.ping();this.lastPulse=t
- }
- if(age>1800&&!this.alt?.active&&t>(this.altRetry||0)){
- this.altRetry=t+21000;
- try{this.alt?.close();this.alt=mqttSignal(this.id,b=>this.receive(b),()=>{this.publishAll();this.report()})}catch{}
- }
- this.report();
- if(!this.host&&t-(this.lastSend||0)>2400)this.publishAll()
- }
- async receive(box){
- if(this.closed||!this.key||typeof box!=='string'||box.length<45||box.length>30000||this.cache.has(box))return;
- try{
- const bytes=Uint8Array.from(atob(box),c=>c.charCodeAt(0));
- const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},this.key,bytes.slice(12));
- if(this.closed||this.cache.has(box))return;
- this.cache.add(box);if(this.cache.size>72)this.cache.delete(this.cache.values().next().value);
- let m=JSON.parse(decodeUtf.decode(raw));
- if(m.to!==this.id||typeof m.from!=='string'||m.from===this.id||!/^of6-[A-Za-z0-9]{18,30}$/.test(m.from)||!this.host&&m.from!==this.hub)return;
- if(Math.abs(Date.now()-m.date)>86400000||!m.desc||m.desc.type!==(this.host?'offer':'answer')||!Array.isArray(m.ice))return;
- let p=this.peers.get(m.from);
- if(!p&&this.host&&this.peers.size<8)p=this.make(m.from);
- if(!p||p.open||p.closed)return;
- p.tasks=p.tasks.then(async()=>{
- if(p.closed||p.open)return;
- if(!p.pc.remoteDescription){
- await p.pc.setRemoteDescription(m.desc);
- if(this.host){
- const answer=await p.pc.createAnswer();await p.pc.setLocalDescription(answer);
- this.publish(p)
- }
- }else if(this.host&&Date.now()-p.sent>700)this.publish(p);
- for(let ice of m.ice.slice(0,22)){
- if(!ice?.candidate||p.seen.has(ice.candidate)||p.closed)continue;
- p.seen.add(ice.candidate);await p.pc.addIceCandidate(ice).catch(()=>{})
- }
- }).catch(()=>{if(!p.open)this.drop(p)})
- }catch{}
- }
- publishAll(){for(let p of this.peers.values())if(!p.open)this.publish(p)}
- async publish(p){
- if(p.closed||p.open||!p.pc.localDescription||this.closed)return;
- try{
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const msg={from:this.id,to:p.id,date:Date.now(),desc:p.pc.localDescription.toJSON(),ice:p.ice};
- const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,utf.encode(JSON.stringify(msg)));
- if(this.closed||p.closed||p.open)return;
- let box=bytes64([...iv,...new Uint8Array(c)]);
- this.lastSend=p.sent=Date.now();
- 
- if(this.ws?.readyState===1&&this.brokerReady){
- const payload={connectionId:'dc-'+(this.host?p.id:this.id),type:'data',box};
- this.ws.send(JSON.stringify({dst:p.id,type:this.host?'ANSWER':'OFFER',payload}))
- }
- this.alt?.send(p.id,box)
- }catch{}
- }
- make(id){
- // PeerJS public ICE configuration. Only a data channel is requested.
- const pc=new RTCPeerConnection({iceServers:[
- {urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']},
- {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
- ]});
- const p={id,pc,ice:[],seen:new Set(),tasks:Promise.resolve(),created:Date.now(),sent:0};
- this.peers.set(id,p);
- pc.onicecandidate=e=>{
- if(p.closed||p.open)return;
- if(e.candidate&&p.ice.length<22)p.ice.push(e.candidate.toJSON());
- clearTimeout(p.emit);p.emit=setTimeout(()=>this.publish(p),95)
- };
- pc.onconnectionstatechange=()=>{
- if(['failed','closed'].includes(pc.connectionState))this.drop(p);
- if(pc.connectionState==='disconnected'){
- clearTimeout(p.expire);
- p.expire=setTimeout(()=>{if(pc.connectionState==='disconnected')this.drop(p)},9000)
- }
- };
- pc.ondatachannel=e=>{if(this.host&&e.channel.label==='office6'&&!p.dc)this.attach(p,e.channel);else e.channel.close()};
- return p
- }
- async dial(id){
- try{
- const p=this.make(id);this.attach(p,p.pc.createDataChannel('office6',{ordered:true}));
- const offer=await p.pc.createOffer();await p.pc.setLocalDescription(offer);this.publish(p)
- }catch{if(!this.closed)this.hook.failure('无法建立浏览器联机通道，请更换浏览器后重试。')}
- }
- attach(p,dc){
+ newPeer(id){
+ const pc=new RTCPeerConnection({iceServers:[]});
+ const p={id,pc};this.pending=p;
+ const accept=dc=>{
+ if(p.dc||dc.label!=='office-lan-1'){dc.close();return}
  p.dc=dc;
  dc.onmessage=e=>{
- if(this.closed||p.closed||typeof e.data!=='string'||e.data.length>24000)return;
- let msg;try{msg=JSON.parse(e.data)}catch{return}
- if(msg&&typeof msg.t==='string')this.hook.data(p,msg)
+ if(!this.active()||p.closed||typeof e.data!=='string'||e.data.length>26000)return;
+ let m;try{m=JSON.parse(e.data)}catch{return}
+ if(m&&typeof m.t==='string')this.hook.data(p,m)
+ };
+ dc.onopen=()=>{
+ if(!this.active()||p.closed||p.open||p!==this.pending)return;
+ p.open=true;clearTimeout(this.timer);this.pending=null;this.invite='';this.reply='';
+ this.peers.set(p.id,p);this.hook.connected(p)
  };
  dc.onclose=dc.onerror=()=>this.drop(p);
- dc.onopen=()=>{
- if(this.closed||p.closed||p.open)return;p.open=true;
- if(!this.host){this.joined=true;this.stopBrokers()}
- this.hook.connected(p)
- };
  if(dc.readyState==='open')dc.onopen()
+ };
+ pc.onconnectionstatechange=()=>{
+ if(p.closed)return;
+ if(pc.connectionState==='failed'||pc.connectionState==='closed')this.drop(p);
+ if(pc.connectionState==='disconnected'){
+ clearTimeout(p.timeout);
+ p.timeout=setTimeout(()=>{if(pc.connectionState==='disconnected')this.drop(p)},8500)
+ }
+ };
+ if(this.host)accept(pc.createDataChannel('office-lan-1',{ordered:true}));
+ else pc.ondatachannel=e=>accept(e.channel);
+ return p
+ }
+ async offer(){
+ if(!this.active()||!this.host||lanBase||battle||room.members.length>=4)return;
+ this.discard();this.issue='';
+ let p;
+ try{
+ p=this.newPeer(roomRandom());pairPanel();
+ const s=await gatherLAN(p.pc,'offer');
+ if(!this.active()||p!==this.pending)return;
+ const packet=await packLAN({ver:1,k:'o',id:p.id,room:this.code,s});
+ if(!this.active()||p!==this.pending)return;
+ const page=location.protocol==='file:'?'https://gilbert996.github.io/office-smash-3d/':location.href.split('#')[0];
+ this.invite=page+'#lan='+packet;pairPanel()
+ }catch(e){if(this.active()&&(!p||p===this.pending)){this.discard();this.issue=/[\u3400-\u9fff]/.test(e.message)?e.message:lanBlocked;pairPanel()}}
+ }
+ async acceptReply(value){
+ const p=this.pending;if(!this.active()||!this.host||!p?.pc||p.connecting)return;
+ try{
+ const m=await parseLAN(value,'a');
+ if(!this.active()||p!==this.pending||p.connecting)return;
+ if(p.id!==m.id||this.code!==m.room)throw Error('这条配对码与当前邀请不匹配，请使用最新一条。');
+ p.connecting=true;pairPanel();netNote('正在与好友建立局域网连接…');
+ await p.pc.setRemoteDescription({type:'answer',sdp:m.s});
+ if(this.active()&&p===this.pending&&!p.open)this.timer=setTimeout(()=>this.drop(p),20000)
+ }catch(e){
+ if(!this.active()||p!==this.pending)return;
+ p.connecting=false;pairPanel();netNote(/[\u3400-\u9fff]/.test(e.message)?e.message:'配对码无效，请重试。',true)
+ }
+ }
+ discard(){
+ clearTimeout(this.timer);this.invite='';this.reply='';
+ let p=this.pending;this.pending=null;
+ if(p){p.closed=true;clearTimeout(p.timeout);p.dc?.close();p.pc?.close()}
+ }
+ socketOpen(){
+ const ws=this.socket=new WebSocket('ws://'+location.host+'/play');
+ this.timer=setTimeout(()=>{if(this.active())this.hook.failure('电脑开房服务没有回应。请确认启动窗口仍然打开。')},9000);
+ ws.onopen=()=>ws.send(JSON.stringify({op:this.host?'create':'join',code:this.code}));
+ ws.onmessage=e=>{
+ if(!this.active()||typeof e.data!=='string'||e.data.length>29000)return;
+ let m;try{m=JSON.parse(e.data)}catch{return}
+ if(m.op==='error'){this.hook.failure(m.why==='full'?'房间已满。':'找不到这个局域网房间，请让房主复制最新的链接。');return}
+ if(m.op==='ready'){clearTimeout(this.timer);this.hook.status('online');return}
+ if(!Number.isSafeInteger(m.id))return;
+ let p=this.peers.get(m.id);
+ if(!p&&m.op==='peer'){
+ clearTimeout(this.timer);p={id:m.id,socket:true,open:true};this.peers.set(m.id,p);this.hook.connected(p)
+ }else if(p&&m.op==='data'&&typeof m.data?.t==='string')this.hook.data(p,m.data);
+ else if(p&&m.op==='left')this.drop(p,true)
+ };
+ ws.onerror=()=>{};
+ ws.onclose=()=>{if(this.active())this.hook.failure('局域网连接断开，请确认房主和开房窗口都在线。')}
  }
  send(p,msg){
- if(!p||p.closed)return;
- if(p.local){this.bus?.postMessage({src:this.id,dst:p.id,kind:'data',msg});return}
- if(p.dc?.readyState!=='open')return;
- if((msg.t==='pose'||msg.t==='frame')&&p.dc.bufferedAmount>24000)return;
- try{p.dc.send(JSON.stringify(msg))}catch{this.drop(p)}
+ if(this.closed||!p||p.closed)return;
+ if(p.tab){this.bus?.postMessage({type:'tab',host:this.host,id:p.id,data:msg});return}
+ const conn=p.socket?this.socket:p.dc;
+ if(!conn||conn.readyState!==(p.socket?1:'open'))return;
+ if((msg.t==='pose'||msg.t==='frame')&&conn.bufferedAmount>24000)return;
+ try{conn.send(JSON.stringify(p.socket?{op:'data',id:p.id,data:msg}:msg))}catch{this.drop(p)}
  }
- drop(p){
- if(p.closed)return;
- p.closed=true;this.peers.delete(p.id);clearTimeout(p.emit);clearTimeout(p.expire);
- p.dc?.close();p.pc?.close();
- if(!this.closed&&(p.open||!this.host))this.hook.lost(p)
+ drop(p,remote=false){
+ if(this.closed||!p||p.closed)return;
+ if(p===this.pending){
+ this.discard();this.issue=lanBlocked;
+ if(this.host)pairPanel();else this.hook.failure(lanBlocked);return
  }
- stopBrokers(){
- this.brokerReady=false;this.ws?.close();this.alt?.close();this.bus?.close();this.bus=null
+ p.closed=true;clearTimeout(p.timeout);this.peers.delete(p.id);
+ if(p.socket&&!remote&&this.host&&this.socket?.readyState===1)this.socket.send(JSON.stringify({op:'kick',id:p.id}));
+ p.dc?.close();p.pc?.close();if(p.open)this.hook.lost(p)
  }
  close(){
- this.closed=true;clearInterval(this.loop);this.stopBrokers();
- for(let p of this.peers.values())this.drop(p)
+ this.closed=true;this.discard();this.bus?.close();this.socket?.close();
+ for(const p of this.peers.values()){p.closed=true;clearTimeout(p.timeout);p.dc?.close();p.pc?.close()}
+ this.peers.clear()
  }
 }
 </script>
@@ -2851,20 +2875,54 @@ function codeLabel(v){return v.match(/.{1,4}/g).join('-')}
 function netNote(text,error=false){
  $('netNote').hidden=!text;$('netNote').classList.toggle('problem',error);$('netNote').textContent=text
 }
-function entry(note='',error=false){
- $('friends').hidden=false;$('entry').hidden=false;$('waiting').hidden=true;
- $('roomTitle').textContent='好友联机';$('partyClose').setAttribute('aria-label','关闭联机');
+let joinVersion=0;
+function entry(note='',error=false,invite=''){
+ joinVersion++;
+ const guest=!!invite||!!lanBase&&!deskHost;
+ $('friends').hidden=false;$('entry').hidden=false;$('waiting').hidden=$('replyStep').hidden=true;
+ $('roomTitle').textContent='局域网联机';$('partyClose').setAttribute('aria-label','关闭联机');
+ $('networkLabel').textContent=lanBase?guest?'电脑开房 · 同一局域网加入':'电脑开房 · '+new URL(lanBase).host:'同一 Wi-Fi · 网页直连';
  $('entry').querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===preferredMode));
  $('joinParty').disabled=$('createParty').disabled=false;
- $('shareUrl').hidden=true;$('shareParty').textContent='复制邀请链接';
- $('partyCode').value='';netNote(note,error);
+ $('createParty').hidden=$('modeCards').hidden=guest;
+ $('joinLine').hidden=!!lanBase&&deskHost&&!guest;
+ $('networkHelp').hidden=!!lanBase;
+ $('netPolicy').textContent=lanBase?(guest?'打开房主的内网链接，确认昵称后加入。':'2–4 人 · 创建房间后，把内网链接发给好友。请保持开房窗口和此页面开启。'):(guest?'加入后请把配对码发回房主。请用系统浏览器打开，并与房主连接同一局域网。':'2–4 人 · 房主逐一发送邀请，好友回传配对码。配对后设备直接通信，无需公网联机服务。');
+ $('shareUrl').hidden=true;$('shareUrl').value=$('replyValue').value=$('answerCode').value='';
+ $('partyCode').placeholder=lanBase?'粘贴内网链接或房间码':'粘贴房主的邀请链接';
+ $('partyCode').value=invite;netNote(note,error);
  if(!$('alias').value)$('alias').value=guestName()
 }
 function clearInvite(){
- if(location.hash.startsWith('#join='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ if(/^#(?:join|lan)=/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+function showReply(code){
+ $('entry').hidden=$('waiting').hidden=true;$('replyStep').hidden=false;
+ $('roomTitle').textContent='等待房主确认';$('replyValue').value=code;$('copyReply').textContent='复制配对码';
+ $('partyClose').setAttribute('aria-label','取消连接');netNote('请把完整配对码私发给房主，保持页面开启。')
+}
+function pairPanel(){
+ const r=room;if(!r||!myself())return;
+ const w=r.wire,desk=!!lanBase,full=r.members.length>=4;
+ const visible=r.host&&!full,working=!!w.pending?.connecting;
+ const link=desk?(r.service==='online'?lanBase+'#join='+codeLabel(r.code):''):w.invite;
+ $('pairLabel').textContent=desk?'局域网房间码':r.host?'网页直连 · 房主':'网页直连';
+ $('codeText').textContent=desk?codeLabel(r.code):!r.host?'已连接':full?'房间已满':working?'正在连接…':w.issue?'请重新配对':link?'邀请第 '+(r.members.length+1)+' 位玩家':'生成邀请中…';
+ $('hostPair').hidden=!visible||desk;
+ $('shareParty').hidden=!visible;$('shareParty').disabled=!link||working;
+ if($('shareUrl').value!==link||!visible){
+ $('shareUrl').value=visible?link:'';$('answerCode').value='';$('shareUrl').hidden=true;
+ $('shareParty').textContent=desk?'复制内网链接':'复制邀请链接'
+ }
+ if(visible&&desk&&link)$('shareUrl').hidden=false;
+ $('acceptCode').disabled=$('answerCode').disabled=!link||working;
+ $('freshCode').disabled=!w.issue&&!link;
+ $('pairHint').textContent=w.issue?'请检查网络，或返回联机首页下载电脑开房版。':working?'正在与好友直连，请稍候…':'每条邀请仅限一人，下位好友请用新链接。';
+ $('pairHint').classList.toggle('problem',!!w.issue);
+ if(w.issue)netNote(w.issue,true)
 }
 function exitParty(message=''){
- let old=room;room=null;
+ joinVersion++;let old=room;room=null;
  if(old){
  clearTimeout(old.deadline);clearInterval(old.pulse);clearInterval(old.background);
  for(let p of old.wire.peers.values())old.wire.send(p,{t:'leave'});
@@ -2895,8 +2953,10 @@ function drawRoom(){
  if(!room||!myself())return;
  const r=room,pk=r.mode==='pk',me=myself();
  if(!pk||r.members.length!==4||!r.host)r.arrange=false;
- $('entry').hidden=true;$('waiting').hidden=false;$('friends').hidden=false;
- $('roomTitle').textContent='好友房  '+r.members.length+' / 4';$('codeText').textContent=codeLabel(r.code);
+ $('entry').hidden=$('replyStep').hidden=true;$('waiting').hidden=false;$('friends').hidden=false;
+ $('roomTitle').textContent='局域网房  '+r.members.length+' / 4';
+ if(r.host&&!lanBase&&r.started&&!r.wire.pending&&!r.wire.issue&&r.members.length<4&&!battle)r.wire.offer();
+ pairPanel();
  $('partyClose').setAttribute('aria-label','退出房间');
  $('roomModes').querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kind===r.mode);b.disabled=!r.host});
  $('flipTeam').hidden=!pk||(!r.host&&r.members.length===4);
@@ -2924,7 +2984,11 @@ function drawRoom(){
  $('roomAction').textContent=r.host?'开始游戏':me.ready?'取消准备':'准备';
  $('roomAction').disabled=r.host&&(!canStart()||r.arrange);
  if(r.arrange){netNote('在好友名单中选择队友。');return}
- if(r.members.length===1)netNote(r.service==='online'?'房间已创建，请复制邀请链接发给好友。':Date.now()-r.created>8500?'暂时连不上公网配对服务，正在重试。可在同一浏览器中用两个标签页试玩。':'正在连接配对服务…',r.service!=='online'&&Date.now()-r.created>8500);
+ if(r.members.length===1){
+ if(r.wire.issue)netNote(r.wire.issue,true);
+ else if(lanBase)netNote(r.service==='online'?'请把上面的内网链接发给同一局域网内的好友。':'正在连接本机开房服务…');
+ else netNote('复制邀请链接发给一位好友。收到配对码后粘贴到上方，点击「确认连接」。')
+ }
  else if(pk&&!r.members.some(u=>u.team!==me.team))netNote('两队都要有人。请点击「换队」调整阵营。',true);
  else netNote(canStart()?(r.host?'全员已准备，现在可以开始。':'全员已准备，等待房主开始。'):r.host?'所有好友准备后即可开始。':me.ready?'已准备，等待房主开始。':'点击「准备」，等房主开始本局。')
 }
@@ -2983,13 +3047,23 @@ function partyLost(p){
  }else shareLobby()
 }
 async function makeParty(host){
- if(room)return;
- const code=host?roomRandom():readCode($('partyCode').value);
- if(!code){netNote('请粘贴邀请链接，或输入 12 位房间码。',true);return}
+ if(room||host&&lanBase&&!deskHost||$('joinParty').disabled)return;
+ const version=++joinVersion,value=$('partyCode').value;
+ if(!lanBase&&$('ownAddress').value.trim()&&!privateIP($('ownAddress').value.trim())){
+ netNote('请填写本机内网 IPv4 地址，或留空自动识别。',true);return
+ }
+ let offer=null,code=host?roomRandom():readCode(value);
+ if(!host&&!lanBase){
+ $('joinParty').disabled=$('createParty').disabled=true;
+ try{offer=await parseLAN(value,'o');code=offer.room}
+ catch(e){if(version===joinVersion){$('joinParty').disabled=$('createParty').disabled=false;netNote(e.message,true)}return}
+ if(version!==joinVersion||room)return
+ }
+ if(!code){netNote('请粘贴房主的内网链接，或输入 12 位房间码。',true);return}
  const name=safeAlias($('alias').value)||guestName();$('alias').value=name;
  try{localStorage.setItem('osPartyNickname',name)}catch{}
  unlock();clearInvite();
- const r=room={host,code,mode:preferredMode,id:host?0:-1,created:Date.now(),members:host?[member(0,name,0)]:[],lastSeen:performance.now()};
+ const r=room={host,code,offer,mode:preferredMode,id:host?0:-1,created:Date.now(),members:host?[member(0,name,0)]:[],lastSeen:performance.now()};
  r.wire=new PartyWire(code,host,{
  status:s=>{if(room!==r)return;r.service=s;if(state==='menu'&&!battle&&r.members.length===1)drawRoom()},
  failure:e=>{if(room===r)exitParty(e)},
@@ -3017,23 +3091,38 @@ async function makeParty(host){
  sendHost({t:'ping'})
  }else if(host){
  for(let m of r.members)if(m.peer&&t-m.nowSeen>19000)r.wire.drop(m.peer);
- if(r.members.length===1&&state==='menu'&&r.service!=='online'&&Date.now()-r.created>8500)drawRoom()
+
  }
  },3500);
- try{await r.wire.open()}catch(e){if(room===r)exitParty('联机初始化失败。请用新版 Edge、Chrome 或 Safari 打开游戏网址。')}
+ try{await r.wire.open();r.started=true;if(host&&r===room&&state==='menu'&&!battle)drawRoom()}
+ catch(e){if(room===r)exitParty(e.message&&/[\u3400-\u9fff]/.test(e.message)?e.message:lanBlocked)}
 }
 $('partyOpen').onclick=()=>{entry();ding()};
 $('partyClose').onclick=$('quitParty').onclick=()=>exitParty();
 $('createParty').onclick=()=>makeParty(true);
 $('joinParty').onclick=()=>makeParty(false);
 $('partyCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();makeParty(false)}};
-$('shareParty').onclick=async()=>{
- if(!room)return;
- const link=location.href.split('#')[0]+'#join='+codeLabel(room.code);
- $('shareUrl').value=link;
- try{await navigator.clipboard.writeText(link);$('shareParty').textContent='已复制 ✓';setTimeout(()=>$('shareParty').textContent='复制邀请链接',2300)}
- catch{$('shareUrl').hidden=false;$('shareUrl').focus();$('shareUrl').select();netNote('复制上方链接或房间码，发给好友。')}
-};
+async function copyField(field,button,label){
+ const v=field.value;if(!v)return;
+ let ok=false;
+ try{await navigator.clipboard.writeText(v);ok=true}catch{
+ if(field.value!==v)return;
+ field.hidden=false;field.focus();field.select();
+ try{ok=document.execCommand('copy')}catch{}
+ }
+ if(field.value!==v)return;
+ if(!ok){netNote('已选中，请手动复制并私发给好友。');return}
+ button.textContent='已复制 ✓';
+ clearTimeout(button.restore);button.restore=setTimeout(()=>{if(field.value===v)button.textContent=label},1800)
+}
+$('shareParty').onclick=()=>copyField($('shareUrl'),$('shareParty'),lanBase?'复制内网链接':'复制邀请链接');
+$('shareUrl').onclick=()=>$('shareUrl').select();
+$('replyValue').onclick=()=>$('replyValue').select();
+$('copyReply').onclick=()=>copyField($('replyValue'),$('copyReply'),'复制配对码');
+$('replyCancel').onclick=()=>{exitParty();entry()};
+$('acceptCode').onclick=()=>{if(room?.host&&!lanBase&&!battle)return room.wire.acceptReply($('answerCode').value)};
+$('answerCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('acceptCode').click()}};
+$('freshCode').onclick=()=>{if(room?.host&&!lanBase&&!battle){netNote('已更换邀请，请发新链接给下一位好友。');return room.wire.offer()}};
 document.querySelectorAll('#friends [data-kind]').forEach(b=>b.onclick=()=>{
  if(!room){preferredMode=b.dataset.kind;let saved=$('partyCode').value;entry();$('partyCode').value=saved;return}
  if(!room.host||battle||room.mode===b.dataset.kind)return;
@@ -3050,15 +3139,21 @@ $('roomAction').onclick=()=>{
  if(!room.host){sendHost({t:'ready',ready:!myself().ready});return}
  if(canStart()&&!room.arrange){
  const round=roomRandom(10);
+ if(!lanBase)room.wire.discard();
  tellGuests({t:'begin',round});beginRound(round)
  }
 };
 window.addEventListener('pagehide',()=>{if(room)exitParty()});
 function inviteEntry(){
  try{$('alias').value=safeAlias(localStorage.getItem('osPartyNickname'))}catch{}
- if(location.hash.startsWith('#join=')){
- let key=readCode(location.hash);entry(key?'好友邀请已填好，确认昵称后点击「加入房间」。':'邀请链接不完整，请输入房间码。',!key);
- if(key)$('partyCode').value=codeLabel(key)
+ if(lanBase){
+ let key=location.hash.startsWith('#join=')?readCode(location.hash):'';
+ entry(key?'邀请已填好，确认昵称后点击「加入房间」。':'',false,key?codeLabel(key):'')
+ }else if(location.hash.startsWith('#lan=')){
+ let key=packetCode(location.hash);
+ entry(key?'已收到邀请，确认昵称后点击「加入房间」。':'邀请链接不完整，请重新复制。',!key,key)
+ }else if(location.hash.startsWith('#join=')){
+ entry('旧版邀请已经失效，请让房主更新网页并重新发送邀请。',true)
  }
 }
 window.addEventListener('hashchange',()=>{if(state==='menu'&&!room)inviteEntry()});
