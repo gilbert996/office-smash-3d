@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#111727">
-<link rel="icon" href="data:,"><title>工位大拆迁 · 城市漫游</title>
+<link rel="icon" href="data:,"><title>工位大拆迁 · 好友联机</title>
 <style>
 :root{--ink:#091120;--warm:#ffda20;--edge:clamp(16px,2.7vw,50px);--btn:clamp(40px,3.5vw,58px);font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);font-weight:900}
 *{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -302,10 +302,113 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
  body:not(.touch) #energy{padding-block:7px}
 }
 
+
+/* Friend rooms */
+#partyOpen{margin:4% auto 0;transform:skew(-7deg);width:87.4%;height:min(4.55vw,8vh);font-size:min(1.8vw,3.32vh);color:#092236;background:linear-gradient(#78ffee,#27d6cd);box-shadow:2px 4px 0 #091120,inset 0 3px #cafff5;gap:.52em;letter-spacing:.08em}
+#partyOpen span{font:italic 900 .71em 'Microsoft YaHei',sans-serif;letter-spacing:0;background:#0c2939;border-radius:4px;color:#96fff1;padding:.14em .64em}
+#partyOpen:hover{filter:brightness(1.1);transform:skew(-7deg) translateY(-2px)}
+.hero{width:min(44vw,65vh)}
+#friends{z-index:8;background:#04122cc4;backdrop-filter:blur(5px);display:grid;place-items:center}
+.partyBox,.partyBox *{touch-action:pan-y}
+.partyBox{position:relative;overflow:auto;max-height:94vh;max-height:94dvh;overscroll-behavior:contain;width:min(538px,93vw);padding:0 clamp(15px,3.2vw,28px) 22px;border:4px solid var(--ink);border-radius:17px;box-shadow:6px 8px 0 #030917;background:radial-gradient(#a0b4cc52 .8px,transparent 1px) 0 0/7px 7px,#fffef5;scrollbar-width:thin}
+.partyBox header{display:flex;align-items:center;justify-content:space-between;padding:17px 0 16px}
+.partyBox h2{margin:0;font-size:clamp(25px,4.2vh,34px);transform:skew(-6deg);text-shadow:2px 2px white,3px 4px 0 #ffd22d}
+#partyClose{width:34px;height:34px;background:white;border-width:2px;box-shadow:none}
+.partyBox input,.partyBox button{font:900 16px "Microsoft YaHei",sans-serif}
+.partyBox input{display:block;width:100%;min-width:0;padding:10px 13px;border:2px solid #a1afc2;border-radius:7px;color:#11233d;background:#fff;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.partyBox input:focus{outline:3px solid #3bbcce4d;border-color:#007d92}
+.partyBox button:disabled{cursor:default;transform:none;filter:none}
+.partyBox button:hover:not(:disabled){transform:translateY(-1px)}
+#entry label{font-size:14px;margin-bottom:5px;color:#35506a;display:block}
+#modeCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+#modeCards button{display:grid;grid-template-columns:1fr;gap:4px;background:linear-gradient(125deg,#14283e,#173952);justify-items:center;color:white;position:relative;padding:15px 3px;border:3px solid var(--ink);overflow:hidden}
+#modeCards button[data-kind=pk]{background:linear-gradient(125deg,#2d1e38,#602839)}
+#modeCards button[aria-pressed=true]{border-color:var(--warm);box-shadow:0 0 0 2px var(--ink),0 5px var(--ink)}
+#modeCards button[aria-pressed=true]:after{content:"✓";background:var(--warm);position:absolute;right:0;top:0;color:var(--ink);border-radius:0 0 0 9px;padding:0 5px 3px}
+#modeCards svg{font-size:29px;color:#68ffef}
+#modeCards button[data-kind=pk] svg{color:#ffae61}
+#modeCards b{font-size:21px}
+#modeCards small,#netPolicy,#roomRules,#netNote{font-size:13px;line-height:1.55}
+#modeCards small{color:#e5f4ff}
+.wide{width:100%;height:49px;font-size:19px!important}
+.joinLine,.roomFooter,#roomModes{display:flex;gap:10px;margin-top:14px}
+.joinLine{padding-top:14px;border-top:2px dashed #b8c4cd}
+.joinLine button{padding:0 17px;background:#113451;color:white}
+#netPolicy,#roomRules{font-weight:700;color:#456079;margin:14px 0 0}
+#netNote{margin-top:14px;padding:8px 10px;background:#e5eff4;border-radius:5px;color:#254865}
+#netNote.problem{color:#92451d;background:#fff0c4}
+#codePanel{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:13px 16px;color:white;border-radius:9px;background:repeating-linear-gradient(130deg,#ffffff06 0 5px,transparent 5px 11px),#0f2640}
+#codePanel small{color:#9ce5e5;display:block}
+#codePanel strong{display:block;font:900 clamp(16px,3.35vw,23px) monospace;letter-spacing:.02em;user-select:all;-webkit-user-select:all}
+#shareParty{padding:8px;font-size:14px}
+#shareUrl{margin:8px 0;font-size:13px}
+#roomModes button{flex:1;padding:7px 4px;border-width:2px;font-size:15px;box-shadow:none;background:#e6edf2}
+#roomModes button[aria-pressed=true]{background:#112a42;color:#ffe34e}
+#roomModes #flipTeam{background:#ffd98c}
+#roomRules{margin:12px 0}
+#roster{display:grid;gap:7px}
+.playerSlot{display:flex;align-items:center;gap:11px;padding:8px 10px;font-size:16px;background:#e4eef4;border-radius:6px;border-left:6px solid #169aaa}
+.playerSlot i{font:italic 1000 20px Arial;color:#fff;background:#15869b;min-width:31px;text-align:center;padding:5px 0;border-radius:6px}
+.playerSlot strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.playerSlot span{margin-left:auto;color:#1f536a;white-space:nowrap;font-size:13px}
+.playerSlot.me{box-shadow:inset 0 0 0 2px #11778c}
+.playerSlot.orange{border-color:#ff8e37;background:#ffe3c4}
+.playerSlot.orange i{background:#e67830}
+.playerSlot.orange.me{box-shadow:inset 0 0 0 2px #f48c30}
+.playerSlot.vacant{color:#607084;font-size:14px;background:#f1f3f7;border-color:#bcc9d4}
+.playerSlot.vacant i{background:#acbed0}
+#roomAction{flex:2;height:46px}
+#roomAction:disabled{background:#d8dee7;box-shadow:none;color:#4f6072;border-color:#8797a6}
+#quitParty{flex:1;box-shadow:none;font-size:15px}
+#teamBar,#matchPrompt,#matchFeed{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none}
+#teamBar{top:calc(var(--edge) + clamp(50px,5vw,74px));font-size:15px;min-width:140px;max-width:54vw}
+#matchTop,#matchFeed{font-weight:900;background:#0a172bef;white-space:nowrap;padding:5px 13px;border-radius:5px;color:#ffe76e}
+#matchTop b{color:#69faff}#matchTop em{color:#ffac6f;font-style:normal}
+#shieldBar{position:relative;height:20px;margin-top:4px;background:#101b2cde;border:2px solid #08162c;border-radius:5px;overflow:hidden;line-height:16px;font-size:12px}
+#shieldBar b{position:absolute;left:0;inset-block:0;width:100%;background:#0b909b;transition:width .15s}
+#shieldBar span{position:relative}
+#matchPrompt{top:32%;padding:9px 19px;white-space:nowrap;border-radius:8px;color:#fff;text-shadow:2px 3px #040c1b;background:#0b172adf;font-size:clamp(18px,3.1vw,31px)}
+#matchFeed{top:calc(50% + 81px);max-width:85vw;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+@media(max-aspect-ratio:1/1){
+ .hero{width:min(88vw,53vh)}
+ #partyOpen{width:95.4%;height:min(10.4vw,6vh);font-size:min(4.3vw,2.71vh)}
+}
+@media(max-width:580px){
+ .partyBox{padding:0 13px 17px}.partyBox header{padding:12px 0}
+ #modeCards b{font-size:18px}#modeCards small{font-size:11px}
+ #codePanel{padding:10px 8px}#shareParty{font-size:12px;padding:7px 5px}
+ #codePanel strong{font-size:min(4.5vw,20px)}.joinLine button{padding:0 9px}
+ #teamBar{top:calc(var(--edge) + 48px);font-size:11px;min-width:108px}
+ #matchTop{padding:4px 6px}#shieldBar{font-size:10px}
+ .touch.inMatch #equipped{top:calc(var(--edge) + 103px)}
+ #matchFeed{font-size:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .hero{width:min(44vw,62vh)}
+ .partyBox{width:min(95vw,602px);padding-bottom:11px}.partyBox header{padding:7px 0}
+ .partyBox h2{font-size:23px}.partyBox input{padding:6px 10px}
+ #entry label{display:none}#modeCards{margin:9px 0}#modeCards button{padding:6px;display:flex;gap:5px}
+ #modeCards b{font-size:15px}#modeCards small{font-size:11px}#modeCards svg{display:none}
+ #modeCards button[aria-pressed=true]:after{display:none}.wide{height:37px}
+ .joinLine,#roomModes,.roomFooter{margin-top:9px}.joinLine{padding-top:8px}
+ #roomRules,#netNote,#netPolicy{margin:8px 0 0;font-size:12px}#roomRules{margin-bottom:6px}
+ #codePanel{padding:5px 10px}#codePanel small{display:none}
+ #roster{grid-template-columns:1fr 1fr}#roomAction{height:34px}
+ #roomModes button{padding:3px}#shareParty{padding:4px 10px}
+ .playerSlot{font-size:13px;padding:4px 7px;gap:6px}.playerSlot i{font-size:15px;min-width:24px}
+ .playerSlot span{font-size:11px}
+ #teamBar{top:calc(var(--edge) + 42px);font-size:12px}
+ #matchTop{padding:3px 6px}#matchPrompt{top:34%;font-size:16px;padding:5px 11px}
+ #matchFeed{top:calc(50% + 50px);font-size:12px;padding:3px 7px}
+}
+
+.playerSlot.choice{cursor:pointer;outline:1px dashed #375671;outline-offset:-2px}.playerSlot.choice:hover,.playerSlot.choice:focus-visible{background:#fff1a9;outline:2px solid #ce9412}
 </style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="crew" viewBox="0 0 24 24"><circle cx="9" cy="7.6" r="3.5"/><path d="M2 20v-2a7 6 0 0 1 14 0v2zM16 4.5a3.6 3.6 0 0 1 0 6.7M18 14a5.9 5 0 0 1 4 5"/></symbol>
+<symbol id="vs" viewBox="0 0 24 24"><path d="m3 3 4 1 13 16m-4-1 4-4m1-12-4 1-5 6M4 20l6-7M4 15l4 4"/></symbol>
 <symbol id="pack" viewBox="0 0 24 24"><path d="M8 7V4h8v3M3 8h18v12H3zM3 12h18M8 11v4m8-4v4"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1116 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
 <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v3m0 4v5l3 2M18 7l2-2"/></symbol>
@@ -348,6 +451,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="big yellow" id="timed"><svg><use href="#clock"/></svg>60秒挑战</button>
 <button class="big" id="free"><svg><use href="#inf"/></svg>自由模式</button>
 </div>
+<button id="partyOpen"><svg><use href="#crew"/></svg>好友联机 <span>组队 / PK</span></button>
 <div id="configure"><button id="gearMenu"><svg><use href="#pack"/></svg>装备库</button><button id="zoneMenu"><svg><use href="#pin"/></svg><span id="spawn">接待大厅</span></button></div>
 <div class="record"><svg><use href="#cup"/></svg>挑战最高分 <strong id="best">0</strong></div>
 </div>
@@ -356,6 +460,8 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div class="scores"><small id="modeLabel">拆迁得分</small><b id="score">0</b><div id="amount">已拆 0 / 0</div></div>
 <div id="timebox"><svg><use href="#clock"/></svg><b id="time">60</b></div>
 <div id="target"></div>
+<div id="teamBar" hidden><div id="matchTop"></div><div id="shieldBar"><b></b><span></span></div></div>
+<div id="matchPrompt" hidden></div><div id="matchFeed" hidden></div>
 <div id="combo"><b id="chain"></b><span>连击</span><i></i></div>
 <div id="energy"><svg><use href="#bolt"/></svg><div><b id="power"></b></div><span id="energyText">冲击波</span></div>
 <button id="equipped" title="更换装备" aria-label="更换装备"><canvas id="equippedThumb"></canvas><span><strong id="weaponTitle"></strong><small id="weaponHint"></small></span></button>
@@ -382,6 +488,31 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div id="gearGrid"></div><div id="areas" hidden></div>
 <div id="pickHint"></div>
 </div></section>
+<section id="friends" hidden>
+<div class="partyBox" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+<header><h2 id="roomTitle">好友联机</h2><button id="partyClose" aria-label="关闭联机"><svg><use href="#cross"/></svg></button></header>
+<div id="entry">
+<label for="alias">你的昵称</label>
+<input id="alias" maxlength="10" placeholder="输入昵称" autocomplete="off">
+<div id="modeCards">
+<button data-kind="coop" aria-pressed="true"><svg><use href="#crew"/></svg><b>组队拆迁</b><small>一起拆掉 120 件</small></button>
+<button data-kind="pk" aria-pressed="false"><svg><use href="#vs"/></svg><b>分队 PK</b><small>蓝橙对战 · 先得 5 分</small></button>
+</div>
+<button class="yellow wide" id="createParty">创建好友房</button>
+<div class="joinLine"><input id="partyCode" placeholder="好友房间码或邀请链接" aria-label="房间码或邀请链接" autocapitalize="characters" autocomplete="off" maxlength="320" spellcheck="false"><button id="joinParty">加入房间</button></div>
+<p id="netPolicy">2～4 人 · 免登录。联机会通过公共服务配对，浏览器之间建立连接。只把邀请发给认识的好友。</p>
+</div>
+<div id="waiting" hidden>
+<div id="codePanel"><div><small>房间码</small><strong id="codeText"></strong></div><button id="shareParty" class="yellow">复制邀请链接</button></div>
+<input id="shareUrl" readonly hidden aria-label="邀请链接">
+<div id="roomModes"><button data-kind="coop">组队拆迁</button><button data-kind="pk">分队 PK</button><button id="flipTeam">换队</button></div>
+<div id="roomRules"></div>
+<div id="roster"></div>
+<div class="roomFooter"><button id="quitParty">退出房间</button><button id="roomAction" class="yellow">开始游戏</button></div>
+</div>
+<div id="netNote" role="status" hidden></div>
+</div>
+</section>
 <section id="overlay" hidden>
 <div class="dialog">
 <button id="close" title="关闭" aria-label="关闭"><svg><use href="#cross"/></svg></button>
@@ -1753,7 +1884,7 @@ function pauseDetails(){
  return '<div>当前装备<span>'+gear.name+'</span></div><p>'+gear.desc+'</p><p>'+(flying?flightHint():touchMode?'滑动转向，摇杆移动。按住 ▲ 上升，松开下落。':'WASD 移动，左键或 J 使用装备。按住空格上升，松开自动下落。')+'</p>'
 }
 function pauseGame(){
- if(state!=='play')return;state='pause';clearControls();dialog('暂停营业',pauseDetails(),'继续拆迁',resume,true)
+ if(state!=='play')return;state='pause';clearControls();dialog(battle?'对局仍在进行':'暂停营业',pauseDetails(),battle?'返回对局':'继续拆迁',resume,true);$('retry').hidden=!!battle
 }
 function finishGame(){
  state='end';hud();clearControls();let record=timed&&score>best;remember();
@@ -1761,14 +1892,15 @@ function finishGame(){
  dialog(broken===things.length?'全场拆完！':record?'刷新纪录！':'到点下班！','<b>'+score.toLocaleString()+'</b><div>已破窗户<span>'+shattered+' / '+panes.length+'</span></div><div>已拆大楼<span>'+downCount+' / '+skyBlocks.length+'</span></div><div>车辆 / 机器人行人<span>'+carsGone+' 辆 · '+walkersGone+' 个</span></div><div>已拆物品<span>'+broken+' / '+things.length+'</span></div><div>最高连击<span>'+bestChain+' 次</span></div>'+(timed?'<div>挑战最高分<span>'+best.toLocaleString()+'</span></div>':''),'再来一局',()=>start(timed),true,false);
  $('retry').hidden=true
 }
-$('back').onclick=()=>{back();$('retry').hidden=false};
-$('retry').onclick=()=>start(timed);
+$('back').onclick=()=>{if(room){exitParty();return}back();$('retry').hidden=false};
+$('retry').onclick=()=>{if(!room)start(timed)};
 $('timed').onclick=()=>start(true);$('free').onclick=()=>start(false);$('pause').onclick=pauseGame;
 function look(dx,dy){let sensitivity=1-.68*lens;dx*=sensitivity;dy*=sensitivity;yaw+=clamp(dx,-200,200)*.00285;pitch=clamp(pitch-dy*.00285,-1.34,1.18)}
 window.addEventListener('keydown',e=>{
+ if(!$('friends').hidden){if(e.code==='Escape')exitParty();return}
  if(selectKey(e))return;
  if(state==='play'&&gear.id===ZOOM&&e.code==='KeyF'){if(!e.repeat)toggleLens();return}
- if(e.code==='KeyR'&&flying&&state==='play'){if(!e.repeat)safeReturn();return}
+ if(e.code==='KeyR'&&flying&&state==='play'&&fighting()){if(!e.repeat)safeReturn();return}
  if(e.code==='Escape'||e.code==='KeyP'){
  if(!e.repeat){if(state==='pause')resume();else if(state==='play')pauseGame();else if(state==='menu')$('overlay').hidden=true}return
  }
@@ -1782,7 +1914,7 @@ window.addEventListener('blur',pauseGame);document.addEventListener('visibilityc
 document.addEventListener('contextmenu',e=>e.preventDefault());
 world.addEventListener('pointerdown',e=>{
  if(state!=='play')return;unlock();if(e.button===2){if(gear.id===ZOOM)toggleLens();else blast();return}
- if(e.pointerType!=='touch'){hold=true;strike();capture()}
+ if(e.pointerType!=='touch'){hold=true;strike();if(!locked)shouldLock=true;capture()}
  if(!locked){drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{world.setPointerCapture(e.pointerId)}catch{}}
 });
 window.addEventListener('mousemove',e=>{if(state==='play'&&locked)look(e.movementX,e.movementY)});
@@ -1854,7 +1986,7 @@ function traceGear(d){
  return cast(d,useRange(gear),gear.id===COMET?.041:.023)
 }
 function aim(){
- return traceGear(forward()).o
+ let d=forward(),ray=traceGear(d);return battle?matchAim(ray,d):ray.o
 }
 function puff(o,n){
  const p=o.p,glass=o.type==='screen',paper=['files','printer','poster','desk'].includes(o.type);
@@ -1889,7 +2021,7 @@ function signal(mode,p,q,hex,life=.29,weight=1){
  fxList.push({mode,p,q,hex,life,total:life,weight})
 }
 function strike(){
- if(attack>0||state!=='play')return;
+ if(attack>0||state!=='play'||!fighting())return;
  attack=gear.cycle;hitDue=true;
  if(gear.id===SLICE)bladeSide*=-1;
  if(!gear.ranged)sound(1480,145,min(.245,gear.cycle*.45),.145,'noise')
@@ -1901,6 +2033,7 @@ function voice(g){
  if(g.id===ZOOM){sound(1840,71,.319,.18,'noise');sound(992,74,.4,.09,'triangle',.047)}
 }
 function hit(){
+ if(battle){localAction();return}
  const g=gear,id=g.id,hex=g.hex,d=forward(),ray=traceGear(d);
  const targets=new Set(),include=o=>{if(o)targets.add(o)};
  voice(g);
@@ -1939,8 +2072,9 @@ function updateFX(dt){
  fxList=fxList.filter(v=>(v.life-=dt)>0);
 }
 function blast(){
- if(state!=='play')return;
+ if(state!=='play'||!fighting())return;
  if(power<100){notice='能量 '+power+'% · 继续拆除物品充能';guide=1.7;sound(180,130,.12,.05);return}
+ if(battle){localMove(true);return}
  let victims=nearArea(player,flying?12.5:3.48);
  if(!victims.length){notice=flying?'靠近可拆物品再释放':'靠近工位再释放';guide=1.7;return}
  register();let before=broken,pts=0;for(let o of victims)pts+=destroy(o,true);
@@ -1948,7 +2082,7 @@ function blast(){
  popups.push({label:'一击拆掉 '+(broken-before)+' 件   +'+pts.toLocaleString(),t:1.05});sound(168,24,.82,.55);sound(2900,63,.72,.53,'noise');sound(690,65,.36,.12,'triangle')
 }
 function simulate(dt){
- elapsed+=dt;updateDistrict(dt);walk(dt);target=aim();updateFX(dt);
+ elapsed+=dt;updateDistrict(dt);if(fighting())walk(dt);target=aim();updateFX(dt);
  shake*=Math.exp(-13*dt);flash=max(0,flash-dt);shock=max(0,shock-dt);hitMark=max(0,hitMark-dt);guide=max(0,guide-dt);streak=max(0,streak-dt);
  attack=max(0,attack-dt);if(attack<=gear.cycle*(gear.ranged?.955:.61)&&hitDue){hitDue=false;hit()}
  if(hold||keys.KeyJ)strike();
@@ -1971,6 +2105,7 @@ function simulate(dt){
  if(g.p[1]<ground){g.p[1]=ground;g.v[1]*=g.pageBit?-.09:-.34;g.v[0]*=.52;g.v[2]*=.52;if(g.v[1]<.62){g.rest=true;g.angle[0]=g.angle[2]=0}}
  }
  particles=particles.filter(g=>g.life>0);dust=dust.filter(s=>{s.x+=dt*s.dx;s.y+=dt*s.dy;s.dy+=dt*760;return (s.life-=dt)>0});popups=popups.filter(p=>(p.t-=dt)>0);
+ if(battle)return;
  if(broken===things.length)ending+=dt;
  if(ending>.72||timed&&elapsed>=60)finishGame()
 }
@@ -1989,12 +2124,13 @@ function hud(){
  let t=max(0,Math.ceil(60-elapsed));$('time').textContent=String(t).padStart(2,'0');$('time').style.color=t<=10?'#ffac34':'white';
  let tower=target?.tower;
  let seen=(!target&&!gear.ranged&&(flying||nearWindow))?cast(forward(),90).o?.tower:null;
- $('target').textContent=target&&target.alive?(tower?tower.style+' · '+tower.left+' / '+tower.n:types[target.type][0]):seen?(flying?'飞近楼体':touchMode?'点装备名换远程装备':'按 Q 换远程装备'):'';
+ $('target').textContent=target&&target.alive?(target.enemy?target.enemy.name+' · 护盾 '+target.enemy.hp:tower?tower.style+' · '+tower.left+' / '+tower.n:types[target.type][0]):seen?(flying?'飞近楼体':touchMode?'点装备名换远程装备':'按 Q 换远程装备'):'';
  $('target').classList.toggle('building',!!tower&&target.alive);
  if(tower)$('target').style.setProperty('--health',100*tower.left/tower.n+'%');
  $('hints').hidden=guide<=0;
  if(flying&&guide<=0&&!gear.ranged&&!target&&airAge<15&&seen){$('hints').hidden=false;$('hints').textContent=touchMode?'点击装备名可切换远程装备':'按 Q 换远程装备　滚轮快速切换'}
  if(guide>0)$('hints').textContent=notice?notice:touchMode?'滑屏瞄准 · 点装备名换装 · 按住 ▲ 上升':locked?'WASD 移动　左键使用　空格上升　Q 换装':'WASD 移动　拖动瞄准　左键或 J 使用　空格上升';
+ if(battle)matchHUD();
 }
 
 </script>
@@ -2022,7 +2158,7 @@ function resetDistrict(){
  }
 }
 function safeReturn(){
- if(state!=='play'||!flying)return;
+ if(state!=='play'||!flying||!fighting())return;
  let a=zones[0];
  if(lastExit){
  let o=lastExit,p=add(o.p,o.west?[.782,-.045,0]:[0,-.045,.782]);
@@ -2163,7 +2299,7 @@ function fracture(o,finishing=false){
  return points
 }
 function updateDistrict(dt){
- cityClock+=dt;advanceTraffic(dt);transition=max(0,transition-dt);
+ cityClock+=dt;if(battle)streetClock=max(0,battle.time)-dt;advanceTraffic(dt);transition=max(0,transition-dt);
  for(let t of skyBlocks){
  t.shake=max(0,t.shake-dt);t.fallTime=max(0,t.fallTime-dt);
  let top=streetY;
@@ -2390,6 +2526,7 @@ function drawPlay(t){
  let z=shock/.64;
  begin(add(player,[between(-shake,shake)*.3,between(-shake,shake)*.3+(grounded?.021*sin(moveTime)*moveSpeed:0)-landing,0]),yaw+between(-shake,shake)*.11,pitch+between(-shake,shake)*.15,clamp(1.22+(1.32-aspect)*.27,1.15,1.61)/(1+1.81*lens)+z*.117,shake*.15*sin(t*135));
  office();
+ if(battle)drawFriends();
  for(let g of particles){
  if(dot(sub(g.p,cam),view[2])<-.3)continue;
  let s=min(1,g.life*2.1),R=rot(...g.angle).map((v,i)=>mul(v,g.s[i]*s));render(g.m,g.p,R)
@@ -2416,7 +2553,8 @@ function drawPlay(t){
  for(let i=0;i<30;i++){let a=i*PI/15,r=(1-z)*W*.55;ctx.beginPath();ctx.moveTo(W/2+cos(a)*r,H/2+sin(a)*r);ctx.lineTo(W/2+cos(a)*(r+55),H/2+sin(a)*(r+55));ctx.lineWidth=z*3;ctx.stroke()}
  }
  drawRumble(t,k);drawCometTrail(t,k);drawEffects(t,k);lensOverlay(k);
- if(!timed&&things.length-broken<=15&&broken<things.length){
+ if(battle)friendTags();
+ if(!battle&&!timed&&things.length-broken<=15&&broken<things.length){
  let next=things.filter(o=>o.alive).sort((a,b)=>hypot(...sub(a.p,player))-hypot(...sub(b.p,player)))[0];
  let [px,py,dist]=project(next.p);
  if(dist<0){px=px<W/2?W-38:38;py=H/2}
@@ -2439,6 +2577,10 @@ function drawPlay(t){
 let prevDraw=-500,lastHud=0;
 function frame(ms){
  let delta=max(.0001,(ms-last)*.001);last=ms;now=ms*.001;
+ if(battle){
+ stepNetwork(ms);
+ if(battle){power=myself().power;if(state!=='play')updateDistrict(min(.1,delta))}
+ }
  if(state==='play'){
  let dt=min(delta,.1);
  if(delta>dt)elapsed+=delta-dt;
@@ -2451,6 +2593,859 @@ function frame(ms){
  prevDraw=ms
  }
  requestAnimationFrame(frame)
+}
+
+</script>
+<script>
+'use strict';
+// Opaque rendezvous messages. Room names, nicknames and game updates are never published to signaling services.
+const codeChars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function roomRandom(n=12){
+ return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>codeChars[b&31]).join('')
+}
+const utf=new TextEncoder(),decodeUtf=new TextDecoder();
+const bytes64=b=>btoa(String.fromCharCode(...b));
+const toHex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+async function roomHash(s){return new Uint8Array(await crypto.subtle.digest('SHA-256',utf.encode(s)))}
+// MQTT 3.1.1 over secure WebSocket is an alternate rendezvous path, never a game relay.
+function mqttSignal(id,onPacket,onReady){
+ const topic=dst=>'officesmash/party6/'+dst;
+ const ws=new WebSocket('wss://broker.emqx.io:8084/mqtt','mqtt');
+ let carry=new Uint8Array(),open=false;
+ const field=s=>{let b=utf.encode(s);return [b.length>>8,b.length&255,...b]};
+ function push(op,bytes){
+ if(ws.readyState!==1)return;
+ let n=bytes.length,h=[op];do{let v=n%128;n>>>=7;h.push(v+(n?128:0))}while(n);
+ ws.send(new Uint8Array([...h,...bytes]))
+ }
+ ws.binaryType='arraybuffer';
+ ws.onopen=()=>push(16,[...field('MQTT'),4,2,0,45,...field('os-'+roomRandom(16))]);
+ ws.onmessage=e=>{
+ if(!(e.data instanceof ArrayBuffer)||e.data.byteLength>65536){ws.close();return}
+ const b=new Uint8Array(carry.length+e.data.byteLength);
+ b.set(carry);b.set(new Uint8Array(e.data),carry.length);carry=b;
+ while(carry.length>=2){
+ let op=carry[0]>>4,n=0,r=1,i=1,j;
+ do{if(i>=carry.length)return;if(i>4){ws.close();return}j=carry[i++];n+=(j&127)*r;r*=128}while(j&128);
+ if(n>49152){ws.close();return}if(i+n>carry.length)return;
+ let p=carry.subarray(i,i+n);carry=carry.slice(i+n);
+ if(op===2&&p[1]===0)push(130,[0,1,...field(topic(id)),0]);
+ if(op===9&&p[2]===0){open=true;onReady()}
+ if(op===3){let start=2+p[0]*256+p[1];if(start<n)onPacket(decodeUtf.decode(p.subarray(start)))}
+ }
+ };
+ ws.onclose=()=>{open=false};ws.onerror=()=>{};
+ return {get active(){return open&&ws.readyState===1},send(dst,data){if(this.active)push(48,[...field(topic(dst)),...utf.encode(data)])},ping(){if(open)push(192,[])},close(){if(open)push(224,[]);ws.close()}}
+}
+class PartyWire{
+ constructor(code,host,hook){
+ this.host=host;this.code=code;this.hook=hook;
+ this.token=roomRandom(20);this.peers=new Map();this.closed=false;this.born=Date.now();
+ this.retryAt=0;this.lastPulse=0;this.status='';this.cache=new Set();
+ }
+ async open(){
+ if(!window.RTCPeerConnection||!window.crypto?.subtle)throw Error('当前浏览器不支持联机，请用新版 Chrome、Edge 或 Safari 打开。');
+ const secret=await roomHash('office-friends/6/key/'+this.code);
+ this.key=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['encrypt','decrypt']);
+ this.hub='of6-'+toHex((await roomHash('office-friends/6/address/'+this.code)).slice(0,14));
+ if(this.closed)return;
+ this.id=this.host?this.hub:'of6-'+roomRandom(19);
+ if(window.BroadcastChannel)try{
+ // Tabs sharing one browser profile can also play while the internet is offline.
+ this.bus=new BroadcastChannel('os-local-'+toHex((await roomHash('office-friends/6/tab/'+this.code)).slice(0,19)));
+ this.bus.onmessage=e=>this.localPacket(e.data)
+ }catch{}
+ if(this.closed){this.bus?.close();return}
+ if(this.host)this.connectBroker();
+ else{
+ if(this.bus)this.bus.postMessage({src:this.id,dst:this.hub,kind:'knock'});
+ setTimeout(()=>{if(!this.closed&&!this.joined){this.connectBroker();this.dial(this.hub)}},this.bus?320:0)
+ }
+ this.loop=setInterval(()=>this.tick(),700);
+ }
+ localPacket(m){
+ if(!m||this.closed||m.dst!==this.id||typeof m.src!=='string'||m.src===this.id||!this.host&&m.src!==this.hub)return;
+ let p=this.peers.get(m.src);
+ if(m.kind==='knock'&&this.host){
+ if(p||this.peers.size>=8)return;
+ this.bus.postMessage({src:this.hub,dst:m.src,kind:'ack'});
+ return
+ }
+ if(!p&&((this.host&&m.kind==='link')||(!this.host&&m.kind==='ack'))){
+ if(this.peers.size>=8)return;
+ p={id:m.src,local:true,open:true,created:Date.now()};
+ this.peers.set(m.src,p);
+ if(!this.host){this.joined=true;this.bus.postMessage({src:this.id,dst:this.hub,kind:'link'})}
+ this.hook.connected(p);return
+ }
+ if(p?.local&&m.kind==='data'&&typeof m.msg?.t==='string')this.hook.data(p,m.msg)
+ }
+ connectBroker(){
+ if(this.closed)return;
+ this.retryAt=Date.now()+12000;
+ let ws;
+ try{ws=new WebSocket('wss://0.peerjs.com/peerjs?key=peerjs&id='+this.id+'&token='+this.token+'&version=1.5.5')}catch{return}
+ this.ws=ws;this.brokerReady=false;
+ ws.onmessage=e=>{
+ if(this.ws!==ws||this.closed||typeof e.data!=='string'||e.data.length>49000)return;
+ let m;try{m=JSON.parse(e.data)}catch{return}
+ if(m.type==='OPEN'){this.brokerReady=true;this.publishAll();this.report()}
+ else if(m.type==='OFFER'||m.type==='ANSWER')this.receive(m.payload?.box);
+ };
+ ws.onerror=()=>{};
+ ws.onclose=()=>{if(this.ws===ws){this.brokerReady=false;this.report()}}
+ }
+ report(){
+ if(this.closed||!this.host)return;
+ const next=(this.brokerReady||this.alt?.active)?'online':'pending';
+ if(this.status!==next){this.status=next;this.hook.status(next)}
+ }
+ tick(){
+ const t=Date.now(),age=t-this.born;
+ if(this.closed)return;
+ if(!this.host&&!this.joined&&age>26000){this.hook.failure('没有连上房间。请核对房间码，确认房主还在房内，或切换网络再试。');return}
+ for(let peer of this.peers.values()){
+ if(!peer.open&&t-peer.created>30000)this.drop(peer);
+ if(peer.open&&!peer.local&&peer.dc.readyState!=='open')this.drop(peer)
+ }
+ if(this.closed||!this.host&&this.joined)return;
+ if(t>this.retryAt&&this.ws?.readyState!==1&&this.ws?.readyState!==0)this.connectBroker();
+ if(t-this.lastPulse>5000){
+ if(this.brokerReady&&this.ws?.readyState===1)this.ws.send('{"type":"HEARTBEAT"}');
+ this.alt?.ping();this.lastPulse=t
+ }
+ if(age>1800&&!this.alt?.active&&t>(this.altRetry||0)){
+ this.altRetry=t+21000;
+ try{this.alt?.close();this.alt=mqttSignal(this.id,b=>this.receive(b),()=>{this.publishAll();this.report()})}catch{}
+ }
+ this.report();
+ if(!this.host&&t-(this.lastSend||0)>2400)this.publishAll()
+ }
+ async receive(box){
+ if(this.closed||!this.key||typeof box!=='string'||box.length<45||box.length>30000||this.cache.has(box))return;
+ try{
+ const bytes=Uint8Array.from(atob(box),c=>c.charCodeAt(0));
+ const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},this.key,bytes.slice(12));
+ if(this.closed||this.cache.has(box))return;
+ this.cache.add(box);if(this.cache.size>72)this.cache.delete(this.cache.values().next().value);
+ let m=JSON.parse(decodeUtf.decode(raw));
+ if(m.to!==this.id||typeof m.from!=='string'||m.from===this.id||!/^of6-[A-Za-z0-9]{18,30}$/.test(m.from)||!this.host&&m.from!==this.hub)return;
+ if(Math.abs(Date.now()-m.date)>86400000||!m.desc||m.desc.type!==(this.host?'offer':'answer')||!Array.isArray(m.ice))return;
+ let p=this.peers.get(m.from);
+ if(!p&&this.host&&this.peers.size<8)p=this.make(m.from);
+ if(!p||p.open||p.closed)return;
+ p.tasks=p.tasks.then(async()=>{
+ if(p.closed||p.open)return;
+ if(!p.pc.remoteDescription){
+ await p.pc.setRemoteDescription(m.desc);
+ if(this.host){
+ const answer=await p.pc.createAnswer();await p.pc.setLocalDescription(answer);
+ this.publish(p)
+ }
+ }else if(this.host&&Date.now()-p.sent>700)this.publish(p);
+ for(let ice of m.ice.slice(0,22)){
+ if(!ice?.candidate||p.seen.has(ice.candidate)||p.closed)continue;
+ p.seen.add(ice.candidate);await p.pc.addIceCandidate(ice).catch(()=>{})
+ }
+ }).catch(()=>{if(!p.open)this.drop(p)})
+ }catch{}
+ }
+ publishAll(){for(let p of this.peers.values())if(!p.open)this.publish(p)}
+ async publish(p){
+ if(p.closed||p.open||!p.pc.localDescription||this.closed)return;
+ try{
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const msg={from:this.id,to:p.id,date:Date.now(),desc:p.pc.localDescription.toJSON(),ice:p.ice};
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,utf.encode(JSON.stringify(msg)));
+ if(this.closed||p.closed||p.open)return;
+ let box=bytes64([...iv,...new Uint8Array(c)]);
+ this.lastSend=p.sent=Date.now();
+ 
+ if(this.ws?.readyState===1&&this.brokerReady){
+ const payload={connectionId:'dc-'+(this.host?p.id:this.id),type:'data',box};
+ this.ws.send(JSON.stringify({dst:p.id,type:this.host?'ANSWER':'OFFER',payload}))
+ }
+ this.alt?.send(p.id,box)
+ }catch{}
+ }
+ make(id){
+ // PeerJS public ICE configuration. Only a data channel is requested.
+ const pc=new RTCPeerConnection({iceServers:[
+ {urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
+ ]});
+ const p={id,pc,ice:[],seen:new Set(),tasks:Promise.resolve(),created:Date.now(),sent:0};
+ this.peers.set(id,p);
+ pc.onicecandidate=e=>{
+ if(p.closed||p.open)return;
+ if(e.candidate&&p.ice.length<22)p.ice.push(e.candidate.toJSON());
+ clearTimeout(p.emit);p.emit=setTimeout(()=>this.publish(p),95)
+ };
+ pc.onconnectionstatechange=()=>{
+ if(['failed','closed'].includes(pc.connectionState))this.drop(p);
+ if(pc.connectionState==='disconnected'){
+ clearTimeout(p.expire);
+ p.expire=setTimeout(()=>{if(pc.connectionState==='disconnected')this.drop(p)},9000)
+ }
+ };
+ pc.ondatachannel=e=>{if(this.host&&e.channel.label==='office6'&&!p.dc)this.attach(p,e.channel);else e.channel.close()};
+ return p
+ }
+ async dial(id){
+ try{
+ const p=this.make(id);this.attach(p,p.pc.createDataChannel('office6',{ordered:true}));
+ const offer=await p.pc.createOffer();await p.pc.setLocalDescription(offer);this.publish(p)
+ }catch{if(!this.closed)this.hook.failure('无法建立浏览器联机通道，请更换浏览器后重试。')}
+ }
+ attach(p,dc){
+ p.dc=dc;
+ dc.onmessage=e=>{
+ if(this.closed||p.closed||typeof e.data!=='string'||e.data.length>24000)return;
+ let msg;try{msg=JSON.parse(e.data)}catch{return}
+ if(msg&&typeof msg.t==='string')this.hook.data(p,msg)
+ };
+ dc.onclose=dc.onerror=()=>this.drop(p);
+ dc.onopen=()=>{
+ if(this.closed||p.closed||p.open)return;p.open=true;
+ if(!this.host){this.joined=true;this.stopBrokers()}
+ this.hook.connected(p)
+ };
+ if(dc.readyState==='open')dc.onopen()
+ }
+ send(p,msg){
+ if(!p||p.closed)return;
+ if(p.local){this.bus?.postMessage({src:this.id,dst:p.id,kind:'data',msg});return}
+ if(p.dc?.readyState!=='open')return;
+ if((msg.t==='pose'||msg.t==='frame')&&p.dc.bufferedAmount>24000)return;
+ try{p.dc.send(JSON.stringify(msg))}catch{this.drop(p)}
+ }
+ drop(p){
+ if(p.closed)return;
+ p.closed=true;this.peers.delete(p.id);clearTimeout(p.emit);clearTimeout(p.expire);
+ p.dc?.close();p.pc?.close();
+ if(!this.closed&&(p.open||!this.host))this.hook.lost(p)
+ }
+ stopBrokers(){
+ this.brokerReady=false;this.ws?.close();this.alt?.close();this.bus?.close();this.bus=null
+ }
+ close(){
+ this.closed=true;clearInterval(this.loop);this.stopBrokers();
+ for(let p of this.peers.values())this.drop(p)
+ }
+}
+</script>
+<script>
+'use strict';
+let room=null,battle=null,preferredMode='coop';
+const isRound=()=>!!battle,dueling=()=>!!battle&&room?.mode==='pk';
+const myself=()=>room?.members.find(m=>m.id===room.id);
+const guestName=()=>'玩家'+roomRandom(3);
+function safeAlias(s){
+ return Array.from(String(s||'').replace(/[^\u3400-\u9fffA-Za-z0-9_-]/g,'')).slice(0,9).join('')
+}
+function readCode(s){
+ let str=String(s).trim().split(/#join=/i).pop().toUpperCase().replace(/[\s-]/g,'');
+ return str.length===12&&Array.from(str).every(c=>codeChars.includes(c))?str:''
+}
+function codeLabel(v){return v.match(/.{1,4}/g).join('-')}
+function netNote(text,error=false){
+ $('netNote').hidden=!text;$('netNote').classList.toggle('problem',error);$('netNote').textContent=text
+}
+function entry(note='',error=false){
+ $('friends').hidden=false;$('entry').hidden=false;$('waiting').hidden=true;
+ $('roomTitle').textContent='好友联机';$('partyClose').setAttribute('aria-label','关闭联机');
+ $('entry').querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===preferredMode));
+ $('joinParty').disabled=$('createParty').disabled=false;
+ $('shareUrl').hidden=true;$('shareParty').textContent='复制邀请链接';
+ $('partyCode').value='';netNote(note,error);
+ if(!$('alias').value)$('alias').value=guestName()
+}
+function clearInvite(){
+ if(location.hash.startsWith('#join='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+function exitParty(message=''){
+ let old=room;room=null;
+ if(old){
+ clearTimeout(old.deadline);clearInterval(old.pulse);clearInterval(old.background);
+ for(let p of old.wire.peers.values())old.wire.send(p,{t:'leave'});
+ old.wire.close()
+ }
+ battle=null;clearInvite();hideMatch();
+ $('friends').hidden=true;$('picker').hidden=true;$('overlay').hidden=true;
+ $('back').textContent='返回主界面';$('retry').hidden=false;
+ if(state!=='menu')back();
+ if(message)entry(message,true)
+}
+function member(id,name,team,peer=null){
+ return {id,name,team,peer,ready:id===0,nowSeen:performance.now()}
+}
+function sendHost(msg){room?.wire.send(room.direct,msg)}
+function tellGuests(msg){if(room?.host)for(let u of room.members)if(u.peer)room.wire.send(u.peer,msg)}
+function canStart(){
+ if(!room||room.members.length<2)return false;
+ if(room.mode==='pk'&&new Set(room.members.map(m=>m.team)).size<2)return false;
+ return room.members.every(u=>u.ready)
+}
+function shareLobby(){
+ const players=room.members.map(({id,name,team,ready})=>({id,name,team,ready}));
+ for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode});
+ if(state==='menu')drawRoom()
+}
+function drawRoom(){
+ if(!room||!myself())return;
+ const r=room,pk=r.mode==='pk',me=myself();
+ if(!pk||r.members.length!==4||!r.host)r.arrange=false;
+ $('entry').hidden=true;$('waiting').hidden=false;$('friends').hidden=false;
+ $('roomTitle').textContent='好友房  '+r.members.length+' / 4';$('codeText').textContent=codeLabel(r.code);
+ $('partyClose').setAttribute('aria-label','退出房间');
+ $('roomModes').querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kind===r.mode);b.disabled=!r.host});
+ $('flipTeam').hidden=!pk||(!r.host&&r.members.length===4);
+ $('flipTeam').textContent=r.members.length===4?(r.arrange?'取消':'调队'):'换队';
+ $('roomRules').textContent=pk?'120 秒内先得 5 分的队伍获胜。击破对方护盾得 1 分，队友互不伤害。':'120 秒内合力拆掉 120 件物品。共享场景，可切换区域，队友互不伤害。';
+ if(r.arrange)$('roomRules').textContent='点选一位好友与你同队，另外两人自动组队。调队后所有好友需重新准备。';
+ const list=$('roster');list.replaceChildren();
+ for(let n=0;n<4;n++){
+ const u=r.members[n],row=document.createElement('div'),badge=document.createElement('i'),a=document.createElement('strong'),b=document.createElement('span');
+ row.className='playerSlot'+(!u?' vacant':(u===me?' me':'')+(pk&&u.team?' orange':''));
+ badge.textContent=u?(pk?u.team?'橙':'蓝':String(u.id+1).padStart(2,'0')):'+';
+ a.textContent=u?u.name+(u===me?' (我)':''):'等待好友加入';
+ b.textContent=u?u.id===0?'房主':u.ready?'已准备':'未准备':'';
+ if(r.arrange&&u&&u!==me){
+ row.classList.add('choice');row.tabIndex=0;row.setAttribute('role','button');b.textContent='选为队友';
+ row.onclick=()=>{
+ if(!room?.host||!r.arrange)return;
+ for(let v of r.members){v.team=v===me||v===u?me.team:1-me.team;v.ready=v===me}
+ r.arrange=false;shareLobby()
+ };
+ row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}}
+ }
+ row.append(badge,a,b);list.append(row)
+ }
+ $('roomAction').textContent=r.host?'开始游戏':me.ready?'取消准备':'准备';
+ $('roomAction').disabled=r.host&&(!canStart()||r.arrange);
+ if(r.arrange){netNote('在好友名单中选择队友。');return}
+ if(r.members.length===1)netNote(r.service==='online'?'房间已创建，请复制邀请链接发给好友。':Date.now()-r.created>8500?'暂时连不上公网配对服务，正在重试。可在同一浏览器中用两个标签页试玩。':'正在连接配对服务…',r.service!=='online'&&Date.now()-r.created>8500);
+ else if(pk&&!r.members.some(u=>u.team!==me.team))netNote('两队都要有人。请点击「换队」调整阵营。',true);
+ else netNote(canStart()?(r.host?'全员已准备，现在可以开始。':'全员已准备，等待房主开始。'):r.host?'所有好友准备后即可开始。':me.ready?'已准备，等待房主开始。':'点击「准备」，等房主开始本局。')
+}
+function swapTeam(u){
+ if(room.mode!=='pk'||battle||state!=='menu'||room.members.filter(m=>m.team!==u.team).length>=2)return;
+ u.team=1-u.team;for(let v of room.members)v.ready=v.id===0;shareLobby()
+}
+function receiveLobby(m){
+ if(!Array.isArray(m.players)||m.players.length>4||!m.players.some(p=>p.id===m.id))return;
+ if(new Set(m.players.map(v=>v.id)).size!==m.players.length||!m.players.every(v=>[0,1,2,3].includes(v.id)))return;
+ room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
+ room.members=m.players.map(v=>({...member(v.id,safeAlias(v.name),v.team?1:0),ready:!!v.ready}));
+ clearTimeout(room.deadline);
+ if(!battle&&state==='menu')drawRoom()
+}
+function netPacket(p,m){
+ let r=room;
+ if(r.host){
+ let u=r.members.find(v=>v.peer===p);
+ if(!u){
+ if(m.t!=='hi')return;
+ let reason=state!=='menu'?'这一局还没结束，请等房主回到房间后再加入。':r.members.length>=4?'房间已满，最多可加入 4 人。':'';
+ if(reason){r.wire.send(p,{t:'refuse',reason});setTimeout(()=>r.wire.drop(p),500);return}
+ let id=[1,2,3].find(i=>!r.members.some(a=>a.id===i)),name=safeAlias(m.name)||guestName();
+ if(r.members.some(a=>a.name===name))name=name.slice(0,7)+'_'+(id+1);
+ let team=r.members.filter(a=>!a.team).length>r.members.length/2?1:0;
+ u=member(id,name,team,p);r.members.push(u);ding();shareLobby();return
+ }
+ u.nowSeen=performance.now();
+ if(m.t==='leave'){r.wire.drop(p);return}
+ if(m.t==='ping'){r.wire.send(p,{t:'pong'});return}
+ if(!battle&&(state==='menu'||state==='end')){
+ if(m.t==='ready'){u.ready=!!m.ready;shareLobby()}
+ if(m.t==='team')swapTeam(u)
+ }
+ if(battle&&m.round===battle.id)hostInput(u,m)
+ }else{
+ if(p!==r.direct)return;
+ r.lastSeen=performance.now();
+ if(m.t==='pong')return;
+ if(m.t==='leave'||m.t==='refuse'){exitParty(m.t==='refuse'?String(m.reason).slice(0,64):'房主已关闭房间。');return}
+ if(m.t==='lobby'&&!battle)receiveLobby(m);
+ if(m.t==='begin'&&!battle&&myself()&&typeof m.round==='string')beginRound(m.round);
+ if(battle&&m.round===battle.id)guestUpdate(m)
+ }
+}
+function partyLost(p){
+ if(!room)return;
+ if(!room.host){exitParty('与房主的连接已中断，请重新加入房间。');return}
+ let u=room.members.find(v=>v.peer===p);if(!u)return;
+ room.members=room.members.filter(v=>v!==u);
+ if(battle){
+ tellGuests({t:'gone',round:battle.id,id:u.id});
+ matchNews(u.name+' 离开了房间');
+ if(room.members.length<2||dueling()&&!room.members.some(v=>v.team!==myself().team))finishRound('interrupted')
+ }else shareLobby()
+}
+async function makeParty(host){
+ if(room)return;
+ const code=host?roomRandom():readCode($('partyCode').value);
+ if(!code){netNote('请粘贴邀请链接，或输入 12 位房间码。',true);return}
+ const name=safeAlias($('alias').value)||guestName();$('alias').value=name;
+ try{localStorage.setItem('osPartyNickname',name)}catch{}
+ unlock();clearInvite();
+ const r=room={host,code,mode:preferredMode,id:host?0:-1,created:Date.now(),members:host?[member(0,name,0)]:[],lastSeen:performance.now()};
+ r.wire=new PartyWire(code,host,{
+ status:s=>{if(room!==r)return;r.service=s;if(state==='menu'&&!battle&&r.members.length===1)drawRoom()},
+ failure:e=>{if(room===r)exitParty(e)},
+ connected:p=>{
+ if(room!==r)return;
+ if(!host){
+ r.direct=p;r.lastSeen=performance.now();sendHost({t:'hi',name});
+ r.deadline=setTimeout(()=>{if(room===r&&!myself())exitParty('房主没有回应，请稍后重试。')},8000)
+ }else setTimeout(()=>{if(room===r&&!r.members.some(u=>u.peer===p))r.wire.drop(p)},12000)
+ },
+ lost:p=>{if(room===r)partyLost(p)},data:(p,m)=>{if(room===r)netPacket(p,m)}
+ });
+ if(host)drawRoom();
+ else{
+ $('joinParty').disabled=$('createParty').disabled=true;netNote('正在连接好友房，点击右上角可取消…')
+ }
+ r.background=setInterval(()=>{
+ if(room===r&&battle&&performance.now()-battle.lastPulse>240)stepNetwork(performance.now())
+ },250);
+ r.pulse=setInterval(()=>{
+ if(room!==r)return;
+ let t=performance.now();
+ if(!host&&r.direct){
+ if(t-r.lastSeen>16000){exitParty('房主长时间没有回应，请重新加入。');return}
+ sendHost({t:'ping'})
+ }else if(host){
+ for(let m of r.members)if(m.peer&&t-m.nowSeen>19000)r.wire.drop(m.peer);
+ if(r.members.length===1&&state==='menu'&&r.service!=='online'&&Date.now()-r.created>8500)drawRoom()
+ }
+ },3500);
+ try{await r.wire.open()}catch(e){if(room===r)exitParty('联机初始化失败。请用新版 Edge、Chrome 或 Safari 打开游戏网址。')}
+}
+$('partyOpen').onclick=()=>{entry();ding()};
+$('partyClose').onclick=$('quitParty').onclick=()=>exitParty();
+$('createParty').onclick=()=>makeParty(true);
+$('joinParty').onclick=()=>makeParty(false);
+$('partyCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();makeParty(false)}};
+$('shareParty').onclick=async()=>{
+ if(!room)return;
+ const link=location.href.split('#')[0]+'#join='+codeLabel(room.code);
+ $('shareUrl').value=link;
+ try{await navigator.clipboard.writeText(link);$('shareParty').textContent='已复制 ✓';setTimeout(()=>$('shareParty').textContent='复制邀请链接',2300)}
+ catch{$('shareUrl').hidden=false;$('shareUrl').focus();$('shareUrl').select();netNote('复制上方链接或房间码，发给好友。')}
+};
+document.querySelectorAll('#friends [data-kind]').forEach(b=>b.onclick=()=>{
+ if(!room){preferredMode=b.dataset.kind;let saved=$('partyCode').value;entry();$('partyCode').value=saved;return}
+ if(!room.host||battle||room.mode===b.dataset.kind)return;
+ room.mode=preferredMode=b.dataset.kind;
+ room.members.forEach((u,i)=>{u.ready=u.id===0;u.team=i%2});shareLobby()
+});
+$('flipTeam').onclick=()=>{
+ if(room.host&&room.members.length===4){room.arrange=!room.arrange;drawRoom();return}
+ if(room.members.filter(u=>u.team!==myself().team).length>=2){netNote('对面已有两人，暂时无法换队。');return}
+ if(room.host)swapTeam(myself());else sendHost({t:'team'})
+};
+$('roomAction').onclick=()=>{
+ if(!room||battle)return;unlock();
+ if(!room.host){sendHost({t:'ready',ready:!myself().ready});return}
+ if(canStart()&&!room.arrange){
+ const round=roomRandom(10);
+ tellGuests({t:'begin',round});beginRound(round)
+ }
+};
+window.addEventListener('pagehide',()=>{if(room)exitParty()});
+function inviteEntry(){
+ try{$('alias').value=safeAlias(localStorage.getItem('osPartyNickname'))}catch{}
+ if(location.hash.startsWith('#join=')){
+ let key=readCode(location.hash);entry(key?'好友邀请已填好，确认昵称后点击「加入房间」。':'邀请链接不完整，请输入房间码。',!key);
+ if(key)$('partyCode').value=codeLabel(key)
+ }
+}
+window.addEventListener('hashchange',()=>{if(state==='menu'&&!room)inviteEntry()});
+
+</script>
+<script>
+'use strict';
+const roundSecs=120,jobGoal=120,pkGoal=5;
+const validVec=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isFinite(n)&&abs(n)<400);
+const shortVec=v=>v.map(n=>round(n*1000)*.001);
+const squadColor=u=>!dueling()||!u.team?'#5befff':'#ff994e';
+const livePlayer=()=>battle&&battle.time>=0&&myself()?.hp>0;
+const fighting=()=>!battle||livePlayer();
+function matchNews(s){
+ if(!battle)return;
+ $('matchFeed').textContent=s;$('matchFeed').hidden=false;battle.feedUntil=performance.now()+1990
+}
+function hideMatch(){
+ document.body.classList.remove('inMatch');
+ for(let key of ['matchPrompt','teamBar','matchFeed'])$(key).hidden=true
+}
+function spawnMember(u,again=false){
+ const pk=dueling(),rank=room.members.filter(v=>v.team===u.team).indexOf(u);
+ let x=pk?(u.team?4.14:-3.18):[-.12,1.23,-1.42,2.45][u.id];
+ let z=pk?(rank===0?5.65:4.12):5.68;
+ if(pk&&again)z=rank===0?4.18+Math.random()*1.78:4.83;
+ u.p=[x,1.51,z];u.yaw=pk?(u.team?-PI/2:PI/2):0;u.pitch=pk?-.066:-.154;
+ u.hp=100;u.gen=(u.gen||0)+1;u.shield=again?battle.time+2.2:0;u.revive=0;u.draw=null;
+ if(u===myself())placeLocal(u)
+}
+function placeLocal(u){
+ player=u.p.slice();yaw=u.yaw;pitch=u.pitch;setTravel(zones[2]);
+ keys={};hold=false;hitDue=false;attack=0;focusLens(false);lens=0;target=null;
+ lastExit=null;moveSpeed=moveTime=0;drag=null;joy=null;jx=jz=0;
+ $('stick').firstElementChild.style.transform=''
+}
+function beginRound(id){
+ if(!room||battle)return;
+ const r=room;
+ battle={id,time:-3,clock:performance.now()+3000,lastPulse:0,points:[0,0],shots:[],warmup:true,feedUntil:0,flash:0};
+ $('friends').hidden=true;$('picker').hidden=true;document.body.classList.add('inMatch');
+ for(let u of r.members){
+ Object.assign(u,{weapon:0,hp:100,gen:0,power:0,kills:0,points:0,items:0,run:0,lastHit:-10,nextShot:0,surge:0,lastPose:-10,step:0,anim:0,blink:0});
+ spawnMember(u)
+ }
+ const z=zone;zone=2;start(false);zone=z;placeLocal(myself());
+ $('location').disabled=dueling();$('timebox').hidden=false;
+ $('teamBar').hidden=false;$('shieldBar').hidden=!dueling();
+ $('modeLabel').textContent=dueling()?(myself().team?'橙队 · PK':'蓝队 · PK'):'组队拆迁';
+ $('back').textContent='退出房间';
+ notice=dueling()?'击破对方护盾得 1 分 · 先得 5 分获胜':touchMode?'合力拆掉 120 件 · 点区域名换区':'合力拆掉 120 件 · M 切换区域';
+ guide=6;matchHUD();ding()
+}
+function packPose(){
+ return {p:shortVec(player),a:round(yaw*1000)*.001,b:round(pitch*1000)*.001,w:gear.id,z:zoomed,g:myself().gen}
+}
+function moveMember(u,v){
+ if(!v||u.hp<=0||v.g!==u.gen||!validVec(v.p)||!Number.isFinite(v.a)||!Number.isFinite(v.b)||![0,1,2,3].includes(v.w))return false;
+ let [x,y,z]=v.p;
+ if(x<cityLimit[0]-.02||x>cityLimit[1]+.02||z<cityLimit[2]-.02||z>cityLimit[3]+.02||y<streetY||y>27.6)return false;
+ if(dueling()&&hypot(...sub(u.p,v.p))>3+25*max(.04,battle.time-u.lastPose)&&!(v.p[0]<-10&&section(x,z)))return false;
+ u.lastPose=battle.time;u.p=v.p.slice();u.yaw=v.a%(2*PI);u.pitch=clamp(v.b,-1.34,1.18);
+ if(u.weapon!==v.w)u.surge=0;u.weapon=v.w;u.zoom=u.weapon===ZOOM&&!!v.z;return true
+}
+function hostInput(u,m){
+ if(m.t!=='pose'&&m.t!=='act')return;
+ if(!moveMember(u,m.pose)||battle.time<0)return;
+ if(m.t==='act')playMove(u,m.special===true)
+}
+function localMove(special=false){
+ if(!battle||state!=='play'||!livePlayer())return;
+ let message={t:'act',round:battle.id,pose:packPose(),special};
+ if(room.host)hostInput(myself(),message);else sendHost(message)
+}
+function packFrame(){
+ return {t:'frame',round:battle.id,time:battle.time,scores:battle.points,
+ members:room.members.map(u=>[u.id,shortVec(u.p),u.yaw,u.pitch,u.weapon,u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power])}
+}
+function applyFrame(m){
+ if(!Array.isArray(m.members)||!Number.isFinite(m.time)||!Array.isArray(m.scores))return;
+ let drift=m.time-battle.time;
+ battle.clock-=1000*drift*(abs(drift)>.42?1:.19);
+ battle.points=m.scores.slice(0,2).map(q=>clamp(Number(q)||0,0,200));
+ for(let a of m.members.slice(0,4)){
+ if(!Array.isArray(a)||!validVec(a[1])||!a.slice(2).every(Number.isFinite))continue;
+ let u=room.members.find(v=>v.id===a[0]);if(!u)continue;
+ let repop=u.gen!==a[6];
+ if(u!==myself()||repop){
+ u.p=a[1];u.yaw=a[2];u.pitch=a[3];u.weapon=clamp(round(a[4]),0,3)
+ }
+ if(u===myself()&&u.hp>a[5])battle.flash=performance.now()+270;
+ [u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power]=a.slice(5,13);
+ if(repop){u.draw=null;if(u===myself())placeLocal(u)}
+ }
+}
+function guestUpdate(m){
+ if(m.t==='frame')applyFrame(m);
+ if(m.t==='gone')room.members=room.members.filter(u=>u.id!==m.id);
+ if(m.t==='effect'&&validVec(m.p)&&validVec(m.q)&&Array.isArray(m.dead))showAction(m);
+ if(m.t==='end'&&m.last){applyFrame(m.last);finishRound(m.reason)}
+}
+function stepNetwork(ms){
+ if(!battle)return;
+ let b=battle;b.time=(ms-b.clock)/1000;
+ const u=myself();
+ if(b.time>=0&&b.warmup){b.warmup=false;ding();guide=3.6}
+ if(room.host){
+ if(b.time>=0){
+ for(let v of room.members)if(v.hp<=0&&b.time>=v.revive)spawnMember(v,true);
+ advanceShots();
+ if(!dueling()&&broken>=jobGoal||dueling()&&max(...b.points)>=pkGoal||b.time>=roundSecs){finishRound('done');return}
+ }
+ }
+ if(!battle||ms-b.lastPulse<58)return;
+ b.lastPulse=ms;
+ if(room.host){moveMember(u,packPose());tellGuests(packFrame())}
+ else if(u.hp>0)sendHost({t:'pose',round:b.id,pose:packPose()})
+}
+function matchHUD(){
+ if(!battle)return;
+ const b=battle,u=myself(),pk=dueling(),t=max(0,Math.ceil(roundSecs-max(0,b.time)));
+ $('time').textContent=floor(t/60)+':'+String(t%60).padStart(2,'0');$('time').style.color=t<=15?'#ffae44':'white';
+ $('amount').textContent=pk?'击破 '+u.kills+' · 拆除 '+u.items:'个人拆除 '+u.items;
+ $('score').textContent=u.points.toLocaleString();
+ $('location').title=pk?'PK 中不可切换区域':'切换区域';
+ if(pk){
+ $('area').textContent=$('area').textContent.replace(' · M','');
+ $('matchTop').innerHTML='<b>蓝 '+b.points[0]+'</b>　先得 5　<em>'+b.points[1]+' 橙</em>';
+ $('shieldBar').firstElementChild.style.width=clamp(u.hp,0,100)+'%';
+ $('shieldBar').firstElementChild.style.background=u.team?'#e5752e':'#078fa7';
+ $('shieldBar').lastElementChild.textContent=b.time>=0&&u.shield>b.time?'复活保护':'护盾 '+max(0,u.hp)
+ }else $('matchTop').textContent='团队 '+broken+' / '+jobGoal;
+ let msg=b.time<0?'准备　'+Math.ceil(-b.time):!u.hp?'重返大堂　'+max(1,Math.ceil(u.revive-b.time)):'';
+ $('matchPrompt').hidden=!msg;$('matchPrompt').textContent=msg;
+ $('matchFeed').hidden=performance.now()>b.feedUntil;
+ if(!u.hp||b.time<0){$('target').textContent='';$('hints').hidden=true}
+}
+function finishRound(reason){
+ if(!battle)return;
+ let r=room,pk=dueling(),b=battle,interrupted=reason==='interrupted';
+ if(r.host)tellGuests({t:'end',round:b.id,reason,last:packFrame()});
+ let result=interrupted?'好友已离开':pk?b.points[0]===b.points[1]?'双方平局':b.points[myself().team]>b.points[1-myself().team]?'我方获胜！':'对方获胜':broken>=jobGoal?'组队成功！':'时间到！';
+ let rows='<b>'+(pk?b.points.join(' : '):broken+' / '+jobGoal)+'</b><p>'+(pk?'蓝队　对战　橙队':'本局团队拆除')+'</p>';
+ for(let u of r.members.slice().sort((a,b)=>pk?b.kills-a.kills:b.items-a.items)){
+ rows+='<div>'+(pk?(u.team?'橙 · ':'蓝 · '):'')+safeAlias(u.name)+(u===myself()?' (我)':'')+'<span>'+(pk?u.kills+' 次击破':u.items+' 件')+' · '+u.points.toLocaleString()+' 分</span></div>';
+ u.ready=u.id===0
+ }
+ state='end';battle=null;hideMatch();$('picker').hidden=true;clearControls();
+ ding();dialog(result,rows,'回到房间',()=>{
+ back();drawRoom();if(r.host)shareLobby()
+ },true,false);$('retry').hidden=true
+}
+
+
+// The room owner resolves each interaction against one copy of the map.
+function opponentBox(u){
+ return {p:add(u.p,[0,-.59,0]),size:[.74,1.77,.68],enemy:u,alive:u.hp>0}
+}
+function rivalHit(u,p,d,limit,pad=0){
+ if(!dueling())return null;
+ let hit=null;
+ for(let v of room.members)if(v.hp>0&&u.team!==v.team){
+ const box=opponentBox(v),dist=intersects(p,d,box,limit,pad);
+ if(dist<limit){hit={box,dist};limit=dist}
+ }
+ return hit
+}
+function matchAim(ray,d){
+ if(!dueling()||!livePlayer())return ray.o;
+ let t=hypot(...sub(ray.end,player));return rivalHit(myself(),player,d,t,.023)?.box||ray.o
+}
+function matchTrace(u,p,d,len,pad=.023,penetrate=false){
+ const limit=boundary(p,d,len+.00001);
+ let hits=[];
+ for(let o of things)if(o.alive){
+ let dist=intersects(p,d,o,limit,pad);if(dist<limit)hits.push({o,dist})
+ }
+ let rival=rivalHit(u,p,d,limit,pad);
+ if(rival)hits.push({u:rival.box.enemy,dist:rival.dist});
+ hits.sort((a,b)=>a.dist-b.dist);
+ hits.length=min(hits.length,penetrate?2:1);
+ let last=hits[hits.length-1],dist=last?last.dist:min(limit,len);
+ return {hits,q:add(p,mul(d,dist)),blocked:!!last||limit<=len}
+}
+function playMove(u,special){
+ let b=battle;if(u.hp<=0||b.time<0)return;
+ let w=u.weapon,g=loadout[w],p=u.p.slice(),a=u.yaw,f=u.pitch,d=[sin(a)*cos(f),sin(f),-cos(a)*cos(f)];
+ if(special){
+ if(u.power<100)return;
+ u.power=0;u.shield=0;areaMove(u,p,p,false,true);return
+ }
+ if(b.time+.038<u.nextShot)return;
+ u.nextShot=max(u.nextShot,b.time)+g.cycle;u.shield=0;
+ if(w===COMET){
+ b.shots.push({u,p,d,left:g.reach,last:b.time});
+ actionFx({id:u.id,w,p,q:add(p,mul(d,6)),dead:[],launch:true});return
+ }
+ const hot=w===SURGE&&++u.surge%4===0;
+ let ray=matchTrace(u,p,d,g.reach,.023,hot);
+ const amount=[hot?29:19,u.zoom?85:62,0,55][w];
+ settleMove(u,w,p,ray.q,ray.hits.filter(i=>i.o).map(i=>i.o),ray.hits.filter(i=>i.u).map(i=>[i.u,amount]),hot)
+}
+function advanceShots(){
+ let b=battle;
+ for(let shot of b.shots){
+ if(!room.members.includes(shot.u)){shot.left=0;continue}
+ let dist=min(shot.left,47*max(0,b.time-shot.last));if(dist<.0001)continue;
+ let ray=matchTrace(shot.u,shot.p,shot.d,dist,.041);
+ shot.last=b.time;shot.left-=dist;
+ if(ray.blocked){
+ areaMove(shot.u,shot.p,add(ray.q,mul(shot.d,-.048)),ray.hits[0],false);
+ shot.left=0
+ }else shot.p=ray.q
+ }
+ b.shots=b.shots.filter(s=>s.left>.0001)
+}
+function areaMove(u,p,q,direct,special){
+ let r=special?(u.p[1]<0||!section(u.p[0],u.p[2])?12.5:3.48):direct?.o?.tower?6.35:4.58;
+ let group=new Set(nearArea(q,r));if(direct?.o)group.add(direct.o);
+ let hit=[];
+ if(dueling())for(let v of room.members)if(v.hp>0&&v.team!==u.team){
+ const center=opponentBox(v).p,x=hypot(...sub(center,q));
+ if(v===direct?.u||x<=min(r,4.58)&&linked(center,q)){
+ hit.push([v,special?45:v===direct?.u?100:round(89-14*x)])
+ }
+ }
+ settleMove(u,special?4:COMET,p,q,Array.from(group),hit,false)
+}
+function settleMove(u,w,p,q,objects,hit,hot){
+ let b=battle,oldScore=score,oldCombo=combo,before=broken,dead=[],tags=[],points=0;
+ let count=0;
+ for(let [v,loss] of hit){
+ if(v.hp<=0||v.shield>b.time)continue;
+ v.hp=max(0,v.hp-loss);
+ if(!v.hp){
+ v.revive=b.time+2.75;v.run=0;u.kills++;b.points[u.team]++;points+=400
+ }
+ tags.push([v.id,v.hp]);count++
+ }
+ if(count||objects.length){
+ u.run=b.time-u.lastHit<=2.45?u.run+1:1;u.lastHit=b.time;combo=u.run;
+ for(let o of objects)if(o.alive){
+ dead.push(things.indexOf(o));points+=destroy(o,objects.length>4)
+ }
+ if(w===ZOOM&&u.zoom)points*=2;
+ u.items+=broken-before;u.points+=points;score=oldScore;combo=oldCombo;
+ if(w!==4)u.power=min(100,u.power+(w===SLICE?32:14+min(6,u.run)))
+ }
+ actionFx({id:u.id,w,p,q,dead,tags,points,hot,run:u.run,energy:u.power})
+}
+function actionFx(e){
+ e.t='effect';e.round=battle.id;
+ tellGuests(e);showAction(e)
+}
+function showAction(e){
+ const u=room.members.find(v=>v.id===e.id);if(!u||![0,1,2,3,4].includes(e.w))return;
+ let self=u===myself(),w=e.w,g=loadout[w],color=e.hot?'#66fcff':g?.hex||'#82eaff';
+ if(!room.host)for(let n of e.dead)if(Number.isInteger(n)&&things[n]?.alive)destroy(things[n],e.dead.length>4);
+ if(!self||w===COMET)u.anim=performance.now()+160;
+ if(e.launch){signal('stream',self?null:e.p,e.q,color,.18,1.6);return}
+ if(w===COMET||w===4){
+ signal('fire',e.q,e.q,color,.42,1.23);signal('pixels',e.q,e.q,color,.55,1.81);
+ sound(151,34,.35,.23);if(w===4&&self)shock=.64
+ }else if(w!==SLICE){
+ if(!self||e.hot)signal('stream',self?null:add(e.p,[0,-.23,0]),e.q,color,.139,1);
+ if(e.dead.length||e.tags?.length)signal('pixels',e.q,e.q,color,.23,.52)
+ }else if(!self)signal('pixels',e.q,e.q,color,.18,.49);
+ if(!self&&hypot(...sub(e.p,player))<14)sound(489,111,.082,.044,'triangle');
+ if(self){
+ if(Number.isFinite(e.energy))power=u.power=clamp(e.energy,0,100);
+ if(e.points||e.tags?.length){
+ hitMark=.16;flash=w===COMET?.114:.044;shake=[.012,.036,.075,.011,.093][w];
+ combo=Number(e.run)||1;streak=2.45;bestChain=max(combo,bestChain,0);
+ let txt=e.tags?.length?e.tags.some(t=>!t[1])?'击破！ +'+e.points:'护盾命中':'+'+Number(e.points).toLocaleString();
+ popups.push({label:txt,t:.68});sound(511,826,.104,.081,'triangle')
+ }
+ }
+ for(let row of e.tags||[]){
+ const v=room.members.find(m=>m.id===row[0]);if(!v)continue;
+ v.blink=performance.now()+130;
+ if(v===myself()){battle.flash=performance.now()+290;sound(230,66,.15,.14)}
+ if(!row[1]){
+ matchNews(u.name+' 击破了 '+v.name+' 的护盾');
+ signal('pixels',v.p,v.p,squadColor(v),.58,1.8);
+ if(v===myself()){hold=false;hitDue=false;attack=0;focusLens(false);keys={}}
+ }
+ }
+}
+function localAction(){
+ if(!livePlayer())return;const g=gear,d=forward();
+ voice(g);
+ if(g.id===SLICE)signal(bladeSide>0?'cutL':'cutR',null,null,g.hex,.147);
+ else if(g.id!==COMET){
+ let ray=traceGear(d),v=rivalHit(myself(),player,d,hypot(...sub(ray.end,player)),.023);
+ signal('stream',null,v?add(player,mul(d,v.dist)):ray.end,g.hex,g.id===SURGE?.076:.147,.82)
+ }else{sound(980,72,.34,.156,'noise');shake=.023}
+ localMove()
+}
+
+// Animated toy teammates. Each walking pose is built only once and shared.
+const figureCache=new Map();
+function partyFigure(team,phase){
+ let key=team*20+phase;if(figureCache.has(key))return figureCache.get(key);
+ let main=team?0xff722d:0x16cce6,trim=team?0xffca4e:0x73ffff,base=0x16263c,ivory=0xf6fbfd;
+ const swing=sin(phase*PI/5),dy=.038*abs(swing);
+ startMesh();
+ box(0,.836+dy,0,.495,.595,.334,base);
+ box(0,.94+dy,-.029,.526,.351,.327,main);
+ box(0,.631+dy,0,.491,.105,.357,0x324564);
+ box(0,.72+dy,-.208,.105,.093,.053,trim);
+ box(0,1.134+dy,0,.262,.18,.211,0x273556);
+ box(0,1.399+dy,0,.591,.485,.52,ivory);
+ box(0,1.535+dy,0,.624,.242,.564,main);
+ box(0,1.665+dy,0,.465,.062,.443,main);
+ box(0,1.411+dy,-.248,.558,.285,.112,base);
+ box(0,1.564+dy,-.306,.637,.063,.121,trim);
+ box(0,1.337+dy,-.306,.094,.019,.017,trim);
+ for(let k of [-1,1]){
+ const s=k*swing,lift=max(0,s)*.139;
+ box(.122*k,1.425+dy,-.307,.043,.097,.018,trim);
+ box(.309*k,1.404+dy,0,.093,.217,.189,base);
+ box(.361*k,1.424+dy,0,.04,.126,.112,trim);
+ box(.123*k,.392+dy+lift*.45,.094*s,.199,.41,.213,0x314363,0,rot(s*.44));
+ box(.122*k,.247+lift,.179*s,.203,.189,.219,main);
+ box(.127*k,.104+lift,.202*s-.052,.228,.187,.348,base);
+ box(.127*k,.046+lift,.202*s-.086,.226,.046,.298,ivory);
+ box(.318*k,.981+dy,0,.189,.208,.281,ivory);
+ box(.313*k,.85+dy,-.105,.162,.315,.178,main,0,rot(.63));
+ box(.29*k,.786+dy,-.255,.165,.19,.34,base,0,rot(.19));
+ box(.263*k,.827+dy,-.443,.158,.162,.16,ivory);
+ box(.139*k,.921+dy,.208,.201,.436,.182,0x243959);
+ box(.14*k,.88+dy,.309,.123,.231,.027,trim);
+ box(.24*k,1.004+dy,-.197,.121,.061,.041,trim)
+ }
+ box(0,.962+dy,-.209,.145,.145,.035,base,0,rot(0,0,PI/4));
+ box(0,.962+dy,-.235,.082,.082,.031,ivory,0,rot(0,0,PI/4));
+ let m=finish();figureCache.set(key,m);return m
+}
+function drawFriends(){
+ const me=myself(),ms=performance.now();if(!me)return;
+ for(let u of room.members)if(u!==me&&u.hp>0){
+ const team=dueling()?u.team:0;
+ let step=clamp((ms-(u.drawAt||ms))*.001,0,.14);u.drawAt=ms;
+ if(!u.draw||hypot(...sub(u.draw,u.p))>4.3)u.draw=u.p.slice();
+ let v=sub(u.p,u.draw);u.draw=add(u.draw,mul(v,1-Math.exp(-step*24)));
+ let moving=hypot(v[0],v[2])>.04;
+ if(moving)u.step+=step*13;
+ const phase=moving?floor(u.step)%10:0;
+ let pos=add(u.draw,[0,-1.51,0]),R=rot(0,-u.yaw);
+ if(dot(sub(pos,cam),view[2])<-.52)continue;
+ render(partyFigure(team,phase),pos,R);
+ const gearView=loadout[u.weapon]||loadout[0];
+ let k=gearView.ranged?.695:.59,kick=clamp((u.anim-ms)*.006,0,1);
+ let limb=add(pos,turn(R,[.195,.99+kick*.035,-.566+kick*.106]));
+ let tilt=rot(clamp(u.pitch,-.58,.58),0,0),axes=gearView.ranged?rot(0,-PI/2):rot(-.7,0,.4);
+ render(gearView.mesh,limb,axes.map(a=>mul(turn(R,turn(tilt,a)),k)))
+ }
+}
+function friendTags(){
+ const ms=performance.now(),me=myself();if(!me)return;
+ for(let u of room.members)if(u!==me&&u.hp>0&&u.draw){
+ const friend=!dueling()||me.team===u.team;
+ const p=add(u.draw,[0,.38,0]);let [x,y,z]=project(p),off=z<.13||x<35||x>W-35||y<7||y>H-22;
+ if(!friend){
+ if(off||!linked(player,u.p))continue;
+ let r=sub(u.p,player),dist=hypot(...r);if(dist>.3&&cast(unit(r),dist-.25,.005).o)continue
+ }
+ let tint=squadColor(u),f=clamp(H*.021,12,18),caption=u.name;
+ if(off){
+ if(!friend)continue;
+ const dx=dot(sub(p,cam),view[0]),dn=dot(sub(p,cam),view[1]);
+ x=dx<0?W*.14:W*.86;y=clamp(H*.48-dn*7,H*.33,H*.63);
+ caption=dx<0?'◀ '+caption:caption+' ▶'
+ }
+ ctx.save();ctx.font='900 '+f+'px "Microsoft YaHei",sans-serif';ctx.textAlign='center';
+ let w=ctx.measureText(caption).width+22,h=f+12;
+ x=clamp(x,.5*w+3,W-.5*w-3);y=clamp(y,h+6,H-7);
+ ctx.translate(x,y);ctx.fillStyle='#061529e3';ctx.fillRect(-w*.5,-h,w,h);
+ ctx.fillStyle=u.blink>ms?'#fff':tint;ctx.fillText(caption,0,-8);
+ ctx.fillStyle=u.shield>battle.time?'#fffda8':tint;ctx.fillRect(-w*.5,-3,w*clamp(u.hp*.01,0,1),3);
+ if(!off)poly([[-5,3],[5,3],[0,9]],tint);ctx.restore()
+ }
+ if(battle.flash>ms){
+ ctx.save();let grad=ctx.createRadialGradient(W/2,H/2,H*.17,W/2,H/2,max(W,H)*.55);
+ grad.addColorStop(0,'#ff691500');grad.addColorStop(1,'#ff6839');
+ ctx.globalAlpha=min(.65,(battle.flash-ms)/390);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);ctx.restore()
+ }
 }
 
 </script>
@@ -2529,7 +3524,7 @@ function grid(){
 }
 function showPicker(mode){
  if(!['menu','play','pause'].includes(state))return;
- if(mode==='place'&&state!=='menu'&&timed)return;
+ if(mode==='place'&&state!=='menu'&&(timed||dueling()||!fighting()))return;
  returnState=state;selectionMode=mode;state='select';clearControls();unlock();
  $('picker').hidden=false;$('overlay').hidden=true;
  let area=mode==='place';$('pickerTitle').textContent=area?(returnState==='menu'?'选择起点':'切换区域'):'装备库';
@@ -2575,7 +3570,7 @@ function selectKey(e){
  if(state==='play'&&!timed&&e.code==='KeyM'){showPicker('place');return true}
  return false
 }
-previews();equip(0,true);requestAnimationFrame(frame);
+previews();equip(0,true);inviteEntry();requestAnimationFrame(frame);
 
 </script>
 </body></html>
