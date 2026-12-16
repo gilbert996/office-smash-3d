@@ -530,6 +530,50 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
  #bossGrid button{font-size:3.5vh}
  #bossMenu p{margin:.24em auto .6em}
 }
+/* The damage indicator is independent of the team score and PK shield. */
+#lifeMeter{position:absolute;left:var(--edge);bottom:calc(var(--edge) + 49px);display:flex;align-items:center;gap:9px;font:bold 15px/1 Arial,sans-serif;transform:skewX(-6deg);background:#071222f5;padding:9px 13px;color:#f8fcff;border-radius:5px;box-shadow:0 2px 0 #03091988;--hp:#36efaf}
+#lifeMeter svg{width:1.4em;height:1.32em;stroke:none;fill:#ff5268;transform:skewX(6deg);filter:drop-shadow(0 2px 0 #861d45)}
+#lifeMeter small{font-size:.75em;color:#afc2d9}
+#lifeTrack{width:clamp(85px,9vw,180px);height:14px;position:relative;background:#34435b;overflow:hidden;border-radius:2px}
+#lifeTrack>*{position:absolute;inset:0;transform-origin:left}
+#lifeTrack i{background:#ffb392;transition:transform .44s ease-out}
+#lifeTrack b{background:linear-gradient(#ffffff88 0 15%,transparent 22% 75%,#0002 80%),var(--hp)}
+#lifeTrack:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0d182d80 calc(10% - 2px) 10%)}
+#lifeMeter.hurt{--hp:#ffbe45}
+#lifeMeter.critical{--hp:#ff455d;outline:2px solid #ff5367}
+#lifeMeter.critical svg{animation:heartbeat .78s ease-out infinite}
+@keyframes heartbeat{20%{scale:1.18}42%{scale:1}57%{scale:1.1}}
+#lifeLoss{position:absolute;left:50%;top:57%;transform:translateX(-50%) skewX(-6deg);border:2px solid #420720;border-radius:4px;background:#c62b45ed;padding:.28em .7em;white-space:nowrap;font-size:clamp(13px,1.7vw,19px);line-height:1.2;color:white;text-shadow:0 1px 0 #721836}
+#lifeShade{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 10vmin 1.2vmin #ff1744;opacity:0}
+#hud.survival:not(.watching) #equipped{bottom:calc(var(--edge) + 95px)}
+#hud.watching :is(#energy,#equipped,#touch,#location,#homeTrip,#target,#hints,#district,#streetCount){display:none}
+#hud.watching #matchPrompt{top:auto;bottom:10%;background:#181529ee;border-left:5px solid #ff4968;font-size:clamp(14px,2vw,22px)}
+#hud.watching #lifeMeter svg{animation:none}
+#title.failed{color:#ac233c}
+#details .lastBlow{display:block;padding:10px;background:#ffe3d8;border-radius:6px;color:#90203b;text-align:center}
+@media(max-height:539px) and (orientation:landscape){
+ #lifeMeter{bottom:calc(var(--edge) + 41px);font-size:12px;padding:7px 10px}
+ #hud.survival:not(.watching) #equipped{bottom:calc(var(--edge) + 78px)}
+}
+.touch #lifeMeter{bottom:auto;top:calc(var(--edge) + 56px);font-size:12px;padding:5px 8px;gap:6px}
+.touch #lifeTrack{height:11px;width:72px}
+.touch #lifeMeter small{display:none}
+.touch #hud.survival #amount{display:none}
+.touch #hud.survival .scores{padding-block:3px}
+.touch #hud.survival #score{font-size:25px}
+.touch #hud.survival #modeLabel{font-size:12px}
+@media(max-width:480px){
+ #details .lastBlow{font-size:14px}
+ #details .lastBlow em{display:block}
+}
+#details .lastBlow em{font-style:normal}
+.touch #hud.survival:not(.watching) #equipped{bottom:auto}
+@media(max-width:640px) and (orientation:portrait){
+ .touch #hud.survival #modeLabel{display:none}
+ .touch #hud.survival #lifeMeter{top:calc(var(--edge) + 38px);padding-block:3px}
+ .touch #hud.survival #energy{top:calc(var(--edge) + 65px)}
+ .touch #hud.survival #bossBar{top:calc(var(--edge) + 94px)}
+}
 </style>
 </head>
 <body>
@@ -603,6 +647,12 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div id="bossGrid"></div>
 </dialog>
 <div id="hud" hidden>
+<div id="lifeShade"></div>
+<div id="lifeMeter" role="meter" aria-label="生命值" aria-valuemin="0" aria-valuemax="100" hidden>
+ <svg viewBox="0 0 24 22"><path d="M12 21 2 11Q-2 6 2 2T12 4Q18-2 22 2T22 11Z"/><path fill="white" d="M4 9h5l2-4 3 8 1-4h5v2h-4l-2 5-3-7-1 2H4Z"/></svg>
+ <div id="lifeTrack"><i></i><b></b></div><span><b id="lifeValue">100</b><small> / 100</small></span>
+</div>
+<div id="lifeLoss" hidden></div>
 <div class="scores"><small id="modeLabel">拆迁得分</small><b id="score">0</b><div id="amount">已拆 0 / 0</div></div>
 <div id="timebox"><svg><use href="#clock"/></svg><b id="time">60</b></div>
 <div id="bossCard" role="status" hidden>
@@ -2725,10 +2775,11 @@ function controls(){
  return touchMode?'<div>左侧摇杆<span>移动</span></div><div>滑动屏幕<span>转动视角</span></div><div>长按装备键<span>连续使用</span></div><div>狙击枪<span>点击开镜键</span></div><div>点击小闪电<span>释放冲击波</span></div><div>点击装备名<span>更换装备</span></div><div>破窗后向前<span>飞到室外</span></div><div>按住 ▲<span>上升，松开下落</span></div>':'<div>W A S D<span>移动</span></div><div>鼠标移动或拖动<span>瞄准</span></div><div>左键或 J<span>长按连续使用</span></div><div>E<span>释放冲击波</span></div><div>狙击枪右键或 F<span>切换开镜</span></div><div>方向键<span>转动视角</span></div><div>空格<span>按住上升，松开下落</span></div><div>C / Shift<span>快速下降 / 加速</span></div><div>R<span>返回窗边</span></div><div>Q<span>打开装备库</span></div><div>1 – 4 / 滚轮<span>快速切换装备</span></div><div>P / Esc<span>暂停</span></div>'
 }
 function dialog(title,html,button,callback,alt=false,closable=true){
+ $('title').classList.toggle('failed',title==='游戏失败');
  $('bossSelect').hidden=state!=='pause'||timed||!!battle||!!raids.length;
- $('pauseGear').hidden=state!=='pause';$('title').textContent=title;$('details').innerHTML=html;$('primary').textContent=button;$('primary').onclick=callback;$('alternates').hidden=!alt;$('close').hidden=!closable;$('close').onclick=callback;$('overlay').hidden=false
+ $('pauseGear').hidden=state!=='pause'||!!battle&&!myself().life;$('title').textContent=title;$('details').innerHTML=html;$('primary').textContent=button;$('primary').onclick=callback;$('alternates').hidden=!alt;$('close').hidden=!closable;$('close').onclick=callback;$('overlay').hidden=false
 }
-$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>点「Boss 混战」选择首领，或在自由模式暂停后邀请。每波随机出现 2–3 位，彼此也会攻击。击倒后可能有人前来复仇。联机房主可点击房间里的首领名称切换。</p>','知道了',()=>{$('overlay').hidden=true});
+$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>点「Boss 混战」选择首领，或在自由模式暂停后邀请。每波随机出现 2–3 位，彼此也会攻击。躲避技能，生命值归零就会失败。击倒后可能有人前来复仇。联机房主可点击房间里的首领名称切换。</p>','知道了',()=>{$('overlay').hidden=true});
 function clearControls(){
  keys={};hold=false;risers=0;boostTap=false;drag=joy=null;jx=jz=0;$('stick').firstElementChild.style.transform='';
  if(document.pointerLockElement)document.exitPointerLock()
@@ -2768,11 +2819,12 @@ function start(isTimed,leader=null){
  hitDue=false;particles=[];dust=[];popups=[];target=null;guide=6;resetDistrict();resetTools();setTravel(zones[zone]);notice=guideOnStart();
  things.forEach(o=>o.alive=true);clearControls();navPlay(true);$('timebox').hidden=!timed;
  $('modeLabel').textContent=timed?'拆迁得分':'自由拆迁';$('time').textContent='60';$('time').style.color='white';
- resetBoss(!timed);
+ resetBoss(!timed);beginLife(leader);
  if(leader&&!timed&&!battle){preferredBoss=bossChoice(leader);nextBossAt=0;advanceBoss(0);guide=0}
  shouldLock=true;resume();ding();hud()
 }
 function pauseDetails(){
+ if(battle&&!myself().life)return '<p>生命值归零，本局已出局。你可以继续观战，等对局结束后回到房间。</p>';
  return '<div>当前装备<span>'+gear.name+'</span></div><p>'+gear.desc+'</p><p>'+(flying?flightHint():touchMode?'滑动转向，摇杆移动。按住 ▲ 上升，松开下落。':'WASD 移动，左键或 J 使用装备。按住空格上升，松开自动下落。')+'</p>'
 }
 function pauseGame(){
@@ -2993,6 +3045,8 @@ function blast(){
 function simulate(dt){
  elapsed+=dt;updateDistrict(dt);if(fighting())walk(dt);
  if(!battle&&!timed)advanceBoss(elapsed);
+ if(state==='end')return;
+ if(battle&&!myself().life){followSurvivor();target=null;updateFX(dt);return}
  if(raids.some(inWave))frameBossEntrance(dt);
  target=aim();updateFX(dt);
  shake*=Math.exp(-13*dt);flash=max(0,flash-dt);shock=max(0,shock-dt);hitMark=max(0,hitMark-dt);guide=max(0,guide-dt);streak=max(0,streak-dt);
@@ -3043,7 +3097,7 @@ function hud(){
  if(flying&&guide<=0&&!gear.ranged&&!target&&airAge<15&&seen){$('hints').hidden=false;$('hints').textContent=touchMode?'点击装备名可切换远程装备':'按 Q 换远程装备　滚轮快速切换'}
  if(guide>0)$('hints').textContent=notice?notice:touchMode?'滑屏瞄准 · 点装备名换装 · 按住 ▲ 上升':locked?'WASD 移动　左键使用　空格上升　Q 换装':'WASD 移动　拖动瞄准　左键或 J 使用　空格上升';
  if(battle)matchHUD();
- bossHUD();
+ lifeHUD();bossHUD();
 }
 
 </script>
@@ -3508,6 +3562,7 @@ function drawPlay(t){
  let x=W*.5+(W*.325+wind*.073*k)*(1-slam)+k*.052*slam+moveSpeed*sin(moveTime*.5)*8;
  let y=H*.5+k*(.093-.193*wind-.051*slam)+moveSpeed*4*cos(moveTime)+sin(t*2.2)*2.8;
  let shift=changeTimer*.688*k;
+ if(battle&&!myself().life){endFrame();friendTags();return}
  if(gear.ranged){
  let kick=attack>0?Math.pow(1-delta,4):0;
  x=W*.5+min(W*.269,k*.51)+k*kick*.047+moveSpeed*5*sin(moveTime*.5);
@@ -4367,6 +4422,85 @@ function breakBossProps(ids){
  }
  score=saved
 }
+// A PK shield can recharge, a player's life lasts for the entire round.
+const maxLife=100,hitGrace=.78;
+const bossDamage={
+ punch:19,photo:9,wave:11,planes:12,halo:15,bubbles:8,
+ chestnut:11,wok:18,
+ paw:12,yarn:13,whistle:8,pounce:14,
+ cloud:10,bouquet:14,lullaby:8,heart:0,
+ clock:12,form:13,stamp:17,meeting:11
+};
+let soloLife,openingLeader,lastWound;
+function resetLife(u){
+ u.life=maxLife;u.safeUntil=-1
+}
+function beginLife(leader){
+ openingLeader=leader;lastWound=null;soloLife={id:0};resetLife(soloLife);
+ $('hud').classList.toggle('survival',!timed);
+ $('hud').classList.remove('watching');
+ $('lifeMeter').hidden=timed;
+ $('lifeLoss').hidden=true;$('lifeShade').style.opacity=0;
+ $('lifeMeter').className='';$('lifeTrack').firstElementChild.style.transition='none'
+}
+function lifeHUD(){
+ if(timed)return;
+ const life=battle?myself().life:soloLife.life,bar=$('lifeMeter');
+ $('lifeValue').textContent=life;
+ bar.setAttribute('aria-valuenow',life);
+ bar.classList.toggle('hurt',life>25&&life<=50);bar.classList.toggle('critical',life<=25);
+ for(const el of $('lifeTrack').children)el.style.transform='scaleX('+life/maxLife+')';
+ if(!lastWound&&life===maxLife)$('lifeTrack').firstElementChild.style.transition='';
+ const age=lastWound?bossTime()-lastWound.at:Infinity;
+ $('lifeShade').style.opacity=life?max(life<=25?.16:0,clamp(1-age/.54,0,1)*.86):0;
+ $('lifeLoss').hidden=age>1.1||!life;
+ if(!$('lifeLoss').hidden){
+  $('lifeLoss').textContent=lastWound.skill+'  −'+lastWound.loss+' HP';
+  $('lifeLoss').style.opacity=clamp((1.1-age)/.28,0,1)
+ }
+}
+// Run once on the round owner. Guests only show the effect and read life
+// from the authoritative frame, even if several attacks overlap.
+function commitBossImpact(e,b,t){
+ const damage=bossDamage[e.skill],def=bossSkills[e.skill];
+ e.wounds=[];e.type=b.type;
+ for(const u of battle?room.members:[soloLife]){
+  if(!e.ids.includes(u.id)||!u.life||battle&&(!u.hp||u.shield>t))continue;
+  if(battle&&def.drain)u.power=max(0,u.power-def.drain);
+  if(!damage||t<u.safeUntil)continue;
+  const loss=min(u.life,damage);
+  u.life-=loss;u.safeUntil=t+hitGrace;
+  e.wounds.push([u.id,loss]);
+  if(!u.life&&battle){
+   u.hp=0;u.run=0;u.draw=null;
+   battle.shots=battle.shots.filter(s=>s.u!==u)
+  }
+ }
+ if(battle)tellGuests(e);
+ bossImpact(e)
+}
+function failSolo(){
+ const wound=lastWound,leader=openingLeader;
+ state='end';hitDue=false;attack=guide=0;clearControls();focusLens(false);
+ $('hud').hidden=true;$('pause').hidden=true;
+ [392,330,247,165].forEach((f,i)=>sound(f,f*.87,.29,.11,'triangle',i*.12));
+ const seconds=floor(elapsed);
+ dialog('游戏失败','<p class="lastBlow">生命值归零 · '+wound.name+'<em>「'+wound.skill+'」</em></p>'+
+  '<div>本局得分<span>'+score.toLocaleString()+'</span></div><div>坚持时间<span>'+floor(seconds/60)+' 分 '+seconds%60+' 秒</span></div>'+
+  '<div>已拆物品<span>'+broken+' 件</span></div><p>下次试试'+wound.hint+'。</p>',
+  '再来一局',()=>start(false,leader),true,false);
+ $('retry').hidden=true
+}
+function followSurvivor(){
+ const me=myself(),b=battle;
+ if(b.watching===undefined){
+  clearControls();focusLens(false);lens=attack=guide=0;hitDue=false;
+  $('hud').classList.add('watching')
+ }
+ const v=room.members.find(v=>v.hp>0&&(!dueling()||v.team===me.team));
+ b.watching=v?.id??-1;
+ if(v){player=v.p.slice();yaw=v.yaw;pitch=v.pitch;flying=outsideOffice(player)}
+}
 function bossImpact(e){
  if(!Object.hasOwn(bossSkills,e.skill))return;
  if(e.dead?.length)breakBossProps(e.dead);
@@ -4387,6 +4521,11 @@ function bossImpact(e){
   sound(1680,560,.102,.14,'noise');sound(1340,112,.11,.12,'noise',.135)
  }else if(self)sound(660,175,.34,.14,'triangle');
  if(!self)return;
+ const loss=Array.isArray(e.wounds)&&e.wounds.find(v=>Array.isArray(v)&&v[0]===localBossId())?.[1];
+ if(Number.isFinite(loss)&&loss>0){
+  lastWound={at:bossTime(),skill:bossSkills[e.skill].name,hint:bossSkills[e.skill].hint,name:bossRoster[e.type]?.name,loss};
+  shake=max(shake,.042);sound(172,64,.17,.15,'triangle')
+ }
  bossPenalty={kind:e.skill,at:bossTime(),source:e.source,from:source?.type==='lu'?source.foot:e.p};
  flash=max(flash,e.skill==='photo'?.23:.09);
  if(e.skill==='cloud'){grounded=false;liftVelocity=flying?16:6.5}
@@ -4483,22 +4622,21 @@ function guestDanger(b,c,p,now,prev=now){
  }
 }
 function resolveGuestCast(b,c,t,near){
- const def=bossSkills[c.kind],target=near.find(u=>u.id===c.target);
+ const target=near.find(u=>u.id===c.target);
  if(t<c.at){
   if(target&&((c.kind==='stamp'&&t<c.at-1)||(c.kind==='lullaby'&&t<c.at-.78)))c.marks[0]=target.p.slice();
   return
  }
- const ids=[],end=c.at+(def.duration||0),now=min(t,end);
+ const ids=[],end=c.at+(bossSkills[c.kind].duration||0),now=min(t,end);
  for(const u of near){
   if(c.hit.includes(u.id)||battle&&u.shield>t||c.kind==='lullaby'&&u.id!==c.target)continue;
   if(!guestDanger(b,c,u.p,now,c.updated??c.at))continue;
   c.hit.push(u.id);ids.push(u.id);
-  if(battle)u.power=clamp(u.power-(def.drain||0),0,100);
   if(c.kind==='heart')break
  }
  if(ids.length){
   const e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p:c.kind==='whistle'?b.foot:c.marks[0],ids,dead:[]};
-  if(battle)tellGuests(e);bossImpact(e)
+  commitBossImpact(e,b,t)
  }
  c.updated=now;
  if(t>=end||c.kind==='heart'&&ids.length){
@@ -4540,13 +4678,11 @@ function resolveBossCast(b,t,near){
    b.hp=min(b.total,b.hp+round(b.total*.04))
   }else if(d>c.radius||h>3)continue;
   ids.push(u.id);c.hit.push(u.id);
-  if(def.drain&&battle)u.power=max(0,u.power-def.drain)
  }
  c.updated=now;c.lastRadius=radius;
  if(!def.duration||ids.length){
   const e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p,ids,dead};
-  if(battle)tellGuests(e);
-  bossImpact(e)
+  commitBossImpact(e,b,t)
  }
  if(t>=c.at+(def.duration||0)||c.kind==='bubbles'&&c.hit.length===c.targets.length)c.finished=true
 }
@@ -4582,7 +4718,10 @@ function advanceBoss(t){
  raids=raids.filter(b=>inWave(b)||t<b.at);
  const players=bossPlayers();
  if(!raids.length&&t>=nextBossAt&&players.length&&(!battle||roundSecs-t>15))startWave(t,pick(players));
- for(const b of raids.slice())if(inWave(b))advanceOneBoss(b,t,dt,players)
+ for(const b of raids.slice())if(inWave(b)){
+  advanceOneBoss(b,t,dt,players);
+  if(!battle&&!soloLife.life){failSolo();return}
+ }
 }
 function advanceOneBoss(b,t,dt,players){
  if(t>=b.end){endBoss(b,t,false);return}
@@ -4590,7 +4729,7 @@ function advanceOneBoss(b,t,dt,players){
   if(t<b.at)return;
   b.phase='active'
  }
- let near=players.filter(u=>inBossArena(u.p,b));
+ let near=players.filter(u=>(!battle||u.life>0)&&inBossArena(u.p,b));
  near.sort((a,d)=>bossDistance(a.p,b.foot)-bossDistance(d.p,b.foot));
  const c=b.cast;
  if(c&&!c.finished)resolveBossCast(b,t,near);
@@ -4694,14 +4833,172 @@ function tailor(){
 }
 // Separate silhouettes, faces and tailoring. Body parts are cached in model
 // coordinates so the idle poses can turn into throws without rebuilding meshes.
+// A head has its own jaw profile, eyelids, lip line, hairline and frames.
+// Build this once in object space. All facial features follow the same curved
+// surface, including in the mirror and when the head turns away from camera.
+function sculptHead(type,skin,hair){
+ const {oval,line,lathe}=tailor(),w=type==='wang',y=type==='yang',z=type==='zhang';
+ const dark=0x231f2b,steel=0xb9c6da,shine=y?0x3c383d:w?0x38313d:0x344054;
+ const width=w?.28:y?.325:.334;
+ // height, width relative to temples, depth, forward offset
+ const jaw=w?
+ [[-.364,.10,.055,.13],[-.352,.33,.127,.094],[-.316,.51,.197,.062],[-.245,.775,.243,.041],[-.136,.928,.291,.013],[-.047,1,.307,.003],[.08,.992,.314,0],[.204,.971,.296,0],[.3,.831,.252,0],[.376,.58,.175,0],[.423,.02,.02,0]]:
+ y?[[-.338,.08,.061,.126],[-.323,.44,.176,.053],[-.279,.714,.222,.046],[-.195,.902,.274,.025],[-.118,.97,.303,.012],[-.044,1,.317,0],[.071,.973,.32,0],[.18,.954,.308,0],[.264,.85,.277,0],[.343,.63,.205,0],[.397,.02,.02,0]]:
+ [[-.345,.12,.07,.127],[-.332,.398,.156,.088],[-.28,.685,.216,.069],[-.22,.861,.264,.034],[-.119,.977,.302,.014],[-.049,1,.317,.004],[.069,.984,.322,0],[.189,.957,.308,0],[.282,.848,.282,0],[.366,.666,.224,0],[.426,.02,.02,0]];
+ function profile(h){
+  let i=1;
+  while(i<jaw.length-1&&h>jaw[i][0])i++;
+  const a=jaw[i-1],b=jaw[i],k=clamp((h-a[0])/(b[0]-a[0]),0,1);
+  return a.map((v,j)=>v+(b[j]-v)*k)
+ }
+ const bump=(x,h)=>Math.exp(-x*x-h*h);
+ function relief(x,h){
+  const cheek=bump((abs(x)-.182)/.083,(h+.103)/.073);
+  const socket=bump((abs(x)-.124)/.08,h/.046);
+  const chin=bump(x/.105,(h+.283)/.052);
+  const nose=.031*bump(x/.037,(h+.046)/.12)+.049*bump(x/.052,(h+.104)/.036);
+  return nose+.013*chin+(w?.009:.019)*cheek-.012*socket
+ }
+ const depth=(x,h)=>{
+  let [,r,d,a]=profile(h);
+  return a+d*max(0,1-(abs(x)/(width*r))**2.42)**(1/2.42)+relief(x,h)
+ };
+ // Smooth patch normals keep the bridge, eye sockets and cheek planes continuous.
+ function patch(rows,cols,point,c){
+  const grid=Array.from({length:rows+1},(_,j)=>Array.from({length:cols+1},(_,i)=>point(i/cols,j/rows)));
+  const normals=gl?grid.map((row,j)=>row.map((p,i)=>unit(cross(sub(row[min(i+1,cols)],row[max(0,i-1)]),sub(grid[min(j+1,rows)][i],grid[max(j-1,0)][i]))))):null;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const a=grid[j],b=grid[j+1],m=normals?.[j],n=normals?.[j+1];
+   face(a[i],a[i+1],b[i+1],b[i],typeof c==='function'?c((i+.5)/cols,(j+.5)/rows):c,0,1,gl?[m[i],m[i+1],n[i+1],n[i]]:null)
+  }
+ }
+ patch(gl?46:24,gl?44:24,(u,v)=>{
+  const h=jaw[0][0]+v*(jaw.at(-1)[0]-jaw[0][0]),[,r]=profile(h),angle=PI*(u-.5),x=width*r*sin(angle);
+  return [x,h,depth(x,h)]
+ },(u,v)=>{
+  const x=abs(u-.5),flush=bump((x-.217)/.08,(v-.298)/.069)*.065;
+  return color(skin).map((a,i)=>a*(1-flush*[0,1,.68][i]-.073*abs(u-.5)))
+ });
+ patch(17,18,(u,v)=>{
+  const h=jaw[0][0]+v*(jaw.at(-1)[0]-jaw[0][0]),[,r,d,a]=profile(h),angle=PI*(u+.5);
+  return [width*r*sin(angle),h,a+d*cos(angle)]
+ },skin);
+ // Ribbons mapped directly to skin form tapered brows, lips and almond eyes.
+ function ribbon(x0,x1,lo,hi,c,offset=.005,steps=16){
+  patch(1,steps,(u,v)=>{
+   const f=2*u-1,x=x0+(x1-x0)*u,h=lo(f)*(1-v)+hi(f)*v;
+   return [x,h,depth(x,h)+offset]
+  },c)
+ }
+ const ex=w?.118:y?.127:.131,eyeY=w?.008:y?.003:.007,half=w?.058:y?.064:.063;
+ for(const j of [-1,1]){
+  oval(j*width,-.045,-.01,.047,.09,.056,skin);
+  oval(j*(width+.009),-.042,.034,.024,.056,.015,0xd99076);
+  oval(j*width,-.065,.046,.018,.029,.014,skin);
+  const x=ex*j,left=x-half,right=x+half;
+  const top=f=>eyeY+(w?.019:y?.013:.017)*(1-f*f)+j*f*(w?.005:.003);
+  const bottom=f=>eyeY-(w?.014:.009)*(1-f*f)+.004*j*f;
+  ribbon(left,right,bottom,top,0xfff6e9,.008);
+  const iris=w?.022:.019;
+  ribbon(x-iris,x+iris,f=>max(eyeY-iris*sqrt(1-f*f),bottom(iris*f/half)),f=>min(eyeY+iris*sqrt(1-f*f),top(iris*f/half)),0x402c2b,.012);
+  oval(x,eyeY+.002,depth(x,eyeY)+.015,.012,y?.011:.014,.005,0x1d1823,8);
+  oval(x-.006,eyeY+.009,depth(x,eyeY)+.021,.005,.005,.004,white,6);
+  ribbon(left-.003,right+.003,top,f=>top(f)+.003+.007*(1-f*f),dark,.014);
+  ribbon(left,right,f=>top(f)+.015,f=>top(f)+.015+.004*(1-f*f),0xc58670,.005);
+  const brow=f=>(w?.104:y?.085:.092)+.017*(1-f*f)+.003*f*j;
+  ribbon(x-.087,x+.087,brow,f=>brow(f)+(w?.024:.018)*sqrt(1-f*f)*(1-.38*f*j),w?0x33282b:0x493336);
+  oval(j*.033,-.106,.334,.03,.019,.021,skin,10);
+  oval(j*.032,-.12,.35,.011,.0046,.008,0x955b51,8)
+ }
+ const lips=w?.094:y?.103:.115,lip=f=>(w?-.195:y?-.179:-.179)+(w?-.006:y?.015:.014)*f*f;
+ const smile=f=>lip(f)-(z?.043:y?.004:.005)*(1-f*f);
+ ribbon(-lips,lips,smile,f=>lip(f)+.005,z?0x5f2f29:0x844540,.01,22);
+ ribbon(-lips,lips,f=>smile(f)-.013*(1-f*f),smile,0xdc927c,.009);
+ ribbon(-lips,lips,f=>lip(f)+.004,f=>lip(f)+(.009+.004*sin(abs(f)*PI*1.7))*(1-f*f),0xbd7564,.009);
+ if(z)ribbon(-.099,.099,f=>lip(f*.84)-.027*(1-f*f),f=>lip(f*.84)+.001,0xfff6e9,.016,24);
+ // Rounded-square acetate, narrow black rectangular, or thin silver half-rim.
+ const frameX=w?.133:y?.139:.145,rx=w?.114:y?.118:.122,ry=w?.085:y?.071:.068;
+ const metal=z?0x9ea8b3:0x1a1720,bar=z?.005:w?.009:.0095;
+ for(let j of [-1,1]){
+  const shape=(t,e)=>Math.sign(t)*abs(t)**e;
+  const rim=a=>{
+   const h=shape(cos(a),cos(a)>0?.39:w?.72:.59);
+   const x=j*(frameX+rx*shape(sin(a),y?.49:.58)*(1+.049*h));
+   return [x,h*ry-(w?.01:.005)+.04*(abs(x)-frameX),.347-.065*(x/.286)**2]
+  };
+  const seg=gl?32:18;
+  for(let i=0;i<seg;i++){
+   const a=i*2*PI/seg,top=cos(a)>.29,r=top?bar*1.23:z?.0039:bar*.83;
+   tube(rim(a),rim(a+2*PI/seg),r,r,z&&!top?0xd1c8b7:z?0x676e86:metal,5)
+  }
+  line([rim(PI*.41),[j*(width+.008),.046,.155],[j*(width+.009),.025,-.074]],bar,metal);
+  line([rim(.25),rim(.63),rim(.96)],.0036,z?white:0x726b79);
+  oval(...add(rim(1.12),[0,0,.011]),.011,.006,.005,steel,6)
+ }
+ line([[-.024,.022,.345],[0,.035,.36],[.024,.022,.345]],bar,metal);
+ // Hair grows from a continuous scalp with different temple fades. Broad
+ // curved locks give the fringe and the swept quiff volume in profile.
+ const hairline=a=>{
+  const c=cos(a),front=clamp((c-.35)/.51,0,1);
+  return -.092+.14*clamp((c+1)/1.4,0,1)+front*(w?.165:y?.195:.18)+.009*sin(7*a)
+ };
+ const scalp=(a,v)=>{
+  let h=hairline(a),top=w?.461:y?.418:.462;
+  h+=(top-h)*sin(v*PI/2);
+  const [,r,d,offset]=profile(h-(w?.039:y?.021:.036));
+  return [(width*r+.012)*sin(a),h,offset+(d+.021)*cos(a)-.015]
+ };
+ patch(15,48,(u,v)=>scalp(u*2*PI,v),(u,v)=>!w&&v<.18&&cos(u*PI*2)<.65?0x393339:hair);
+ function lock(a,b,c,d,r,col){
+  const at=t=>mixPoint(mixPoint(mixPoint(a,b,t),mixPoint(b,c,t),t),mixPoint(mixPoint(b,c,t),mixPoint(c,d,t),t),t);
+  patch(gl?10:6,gl?8:5,(u,t)=>{
+   const v=unit(sub(at(t+.001),at(t-.001))),side=unit(cross(v,Z)),out=unit(cross(side,v));
+   const f=r*(.018+.982*(1-t**2.15))*(.63+.37*sin(PI*t)),angle=u*PI*2;
+   return add(at(t),add(mul(side,f*sin(angle)),mul(out,.61*f*cos(angle))))
+  },col)
+ }
+ if(w){
+  oval(-.016,.334,-.039,.29,.127,.307,hair,22);
+  lock([-.075,.433,.074],[-.033,.529,.164],[.039,.358,.336],[.126,.12,.307],.057,0x251f2b);
+  lock([.025,.418,.101],[-.114,.511,.244],[-.058,.31,.352],[-.024,.152,.339],.043,0x302834);
+  // Offset part, lifted roots and overlapping fine strands at the temples.
+  for(const j of [-1,1]){
+   for(let i=0;i<14;i++){
+    const u=i/13,x=.003+.254*u,a=sin(i*5.1+j),h=.156+.044*a-.047*u;
+    const tip=j*min(.295,x+.017+.023*a)-.011;
+    lock([-.033+j*.129*u,.443-.063*u,.046],[j*(x+.09),.52-.095*u+.027*a,.22],
+     [j*(x+.043)-.013,.299-.105*u,.389-.108*u],
+     [tip,h,.324-.157*u*u],.041-.017*u,i%4===1?0x302935:hair)
+   }
+   for(let i=0;i<6;i++){
+    const x=i*.014;
+    lock([.014,.405,.089-i*.036],[j*.254,.487+.04*cos(i),.094],[j*(.335+.022*sin(i)),.31,.19-i*.047],[j*(.282+x*.52),.012+.05*i,.101-i*.03],.048,hair)
+   }
+  }
+ }else if(y){
+  // Fine, close-cropped tufts along the crown and hairline.
+  for(let i=0;i<(gl?222:128);i++){
+   let a=2.4*i,v=.046+.65*((i*17)%57)/57;
+   let p=scalp(a,v),q=add(p,[.011*sin(a)+.005,.016+.007*cos(i),.011*cos(a)-.007]);
+   tube(p,q,.014,.004,i%5?hair:shine,5)
+  }
+ }else{
+  lathe([[.242,.316,.294,-.017],[.327,.312,.289,-.015],[.412,.262,.257,.012,-.015],[.489,.177,.19,.035,-.04],[.512,.034,.052,.065,-.053]],hair);
+  for(let i=0;i<14;i++){
+   const k=i/13;
+   lock([-.27+.122*k,.249+.157*k,.122],[-.215+.042*k,.35+.206*k,.343-.141*k],
+    [.092,.289+.266*k,.367-.179*k],[.302-.048*k,.215+.105*k,.105-.039*k],.045+.009*cos(i),i%3===1?0x293149:hair)
+  }
+ }
+}
 const guestArt={};
 function buildGuestBoss(type){
- const {lathe,oval,line,loop}=tailor(),wang=type==='wang',yang=type==='yang',zhang=type==='zhang';
- const skin=wang?0xffcca8:yang?0xe9ae84:0xffc396;
- const hair=wang?0x201b26:yang?0x242031:0x192337,shade=wang?0x403241:0x30394c;
- const jacket=wang?0x191927:yang?0xffebc8:0x192d57,lapel=wang?0x30303f:0x2b467c;
- const shirt=wang?0xfffcff:0x8ac9fa,pants=zhang?0x192645:0x181824;
- const dark=0x1d1726,rim=zhang?0xb8c4d3:dark,metal=0xd2edff;
+ const {lathe,oval,line}=tailor(),wang=type==='wang',yang=type==='yang',zhang=type==='zhang';
+ const skin=wang?0xffceb0:yang?0xeeb48c:0xffc49d;
+ const hair=wang?0x201c27:yang?0x272329:0x182134;
+ const jacket=wang?0x171827:yang?0xffefd6:0x1d3058,lapel=wang?0x282937:0x273f6b;
+ const shirt=wang?0xfffcff:0x96c8fb,pants=zhang?0x192645:0x181824;
+ const dark=0x1d1726,metal=0xd2edff;
  const body=streetModel(()=>{
   for(const j of [-1,1]){
    const w=yang?.207:wang?.149:.176;
@@ -4709,94 +5006,74 @@ function buildGuestBoss(type){
    oval(.239*j,.088,.076,.178,.103,.298,0x101321);
    oval(.239*j,.058,.067,.181,.057,.31,0x29202a)
   }
-  cyl(0,2.222,0,.156,.38,skin,.165);
-  let w=wang?.412:yang?.49:.483;
-  lathe([[.96,w,.282],[1.06,w+.009,.283],[1.47,w-(wang?.036:.003),.287],[1.88,w+.039,.297],[2.024,w+.04,.25],[2.151,.238,.177],[2.177,.157,.14]],jacket,yang?.018:.003);
+  cyl(0,2.232,0,wang?.135:.155,.402,skin,wang?.141:.165);
+  let w=wang?.376:yang?.432:.477;
+  lathe([[.991,w,.268],[1.027,w+.006,.279],[1.17,w+.009,.283],[1.45,w-(wang?.032:.01),.283],
+   [1.8,w+.024,.298],[1.988,w+.047,.274],[2.052,w+.026,.24],[2.138,.244,.181],[2.18,.156,.141]],jacket,yang?.019:.003);
   if(yang){
    cyl(0,2.157,0,.21,.051,0xf6d5aa,.19,24);
-   lathe([[.986,.493,.284],[1.015,.495,.29]],0xf5d6b3,.014);
+   lathe([[.99,.435,.276],[1.011,.441,.284]],0xefd5af,.015);
+   for(let j of [-1,1]){
+    line([[j*.207,2.138,.06],[j*.308,2.104,.064],[j*.444,2.055,.076]],.008,0xe6cfac);
+    line([[j*.42,1.586,.068],[j*.399,1.326,.115],[j*.338,1.217,.183]],.008,0xf0dcb9)
+   }
    return
   }
-  // Satin notch lapels and a folded open collar.
-  plate([[-.215,2.107],[0,wang?1.52:1.39],[.217,2.107],[0,2.031]],.306,.008,shirt);
+  // Folded shirt panels with open points and satin notch lapels.
+  plate([[-.204,2.13],[0,wang?1.527:1.29],[.204,2.13],[0,2.168]],.303,.008,shirt);
+  if(zhang){
+   face([-.143,2.185,.325],[.137,2.185,.325],[.146,2.22,.107],[-.146,2.22,.107],skin);
+   plate([[-.143,2.185],[0,1.986],[.137,2.185]],.317,.009,skin);
+   line([[0,1.986,.331],[0,1.35,.32]],.012,0x83b9eb);
+   line([[.014,1.994,.333],[.014,1.385,.324]],.005,0xc6e5fa)
+  }
   for(const j of [-1,1]){
    const side=a=>a.map(([x,y])=>[x*j,y]);
-   plate(side([[.015,1.422],[.347,1.941],[.242,1.982],[.176,2.12]]),.319,.012,lapel,jacket);
-   plate(side([[.181,2.135],[.239,1.961],[.343,2.067]]),.322,.009,lapel,jacket);
-   plate(side([[.157,2.165],[.218,1.996],[.04,2.048]]),.343,.012,wang?white:0xb4e3ff);
-   box(.274*j,1.27,.247,.177,.026,.048,lapel,0,rot(0,j*.31));
-   if(wang)plate(side([[0,2.036],[.159,2.117],[.175,1.966]]),.395,.033,0x191925,0x0b0d18);
-   else box(.028*j,1.747,.317,.008,.37,.007,0x6999dd)
+   const base=wang?1.482:1.293;
+   plate(side([[.007,base],[.338,1.945],[.237,1.995],[.163,2.138]]),.318,.01,lapel,jacket);
+   plate(side([[.163,2.169],[.233,1.971],[.346,2.059]]),.32,.009,lapel,jacket);
+   line([[j*.009,base,.334],[j*.319,1.946,.334],[j*.226,1.986,.334]],.004,wang?0x444450:0x374f7a);
+   plate(side(zhang?[[.139,2.208],[.217,1.975],[.046,2.035]]:[[.145,2.185],[.205,1.985],[.036,2.078]]),.344,.012,wang?white:0xbde1ff);
+   box(.23*j,1.225,.237,.18,.031,.047,lapel,0,rot(0,j*.33));
+   if(wang){
+    plate(side([[.009,2.059],[.152,2.125],[.17,2.105],[.166,1.994],[.139,1.982]]),.387,.03,0x10111b,0x212032);
+    plate(side([[.025,2.054],[.139,2.088],[.122,2.041]]),.421,.002,0x302d40)
+   }
   }
-  if(wang)oval(0,2.039,.429,.05,.053,.038,0x303048);
-  else{
-   box(-.336,1.792,.292,.112,.071,.025,metal,0,rot(0,-.32));
-   box(-.336,1.792,.307,.057,.037,.015,0x5371a3,0,rot(0,-.32))
-  }
-  for(let i=0;i<3;i++)oval(0,1.915-.125*i,.324,.014,.014,.013,wang?dark:metal,7);
-  for(let y of [1.18,1.407])oval(0,y,.303,.022,.022,.015,lapel,8)
- });
- const head=streetModel(()=>{
-  let width=wang?.324:yang?.373:.364;
-  lathe([[-.324,.06,.099,.069],[-.297,wang?.142:.193,.207,.043],[-.228,width*.752,.257,.035],[-.122,width*.941,.303,.008],[.028,width,.32],[.177,width*.969,.305],[.287,width*.86,.258],[.361,width*.58,.18],[.39,.02,.02]],skin);
-  for(const j of [-1,1]){
-   oval(j*width,-.035,-.009,.054,.088,.058,skin);
-   oval(j*(width+.014),-.034,.03,.025,.051,.022,0xcf815f);
-   const ex=.145*j;
-   oval(ex,.009,.293,.067,yang?.019:.032,.023,0xfff6ea);
-   oval(ex,.009,.315,.031,yang?.02:.032,.012,0x402531);
-   oval(ex-.008,.019,.326,.009,.009,.005,white,7);
-   line([[j*.08,.012,.328],[j*.14,yang?.037:.043,.323],[j*.208,.024,.307]],.009,dark);
-   line([[j*.068,.105,.327],[j*.159,.125,.311],[j*.235,.104,.264]],wang?.016:.012,hair);
-   const r=zhang?.007:wang?.016:.014;
-   loop(.151*j,.013,.344,wang?.136:.13,wang?.107:yang?.085:.077,r,rim);
-   if(zhang)line([[.031*j,.064,.351],[.181*j,.095,.353],[.29*j,.074,.344]],.009,0x55546d);
-   line([[.279*j,.048,.34],[(width+.007)*j,.056,.167],[width*j,.036,-.051]],r,rim);
-   oval(.279*j,.059,.355,.012,.009,.006,metal,6);
-   // Tapered temples and sideburns.
-   oval(j*(width-.035),.148,-.032,.055,yang?.097:.155,.151,hair)
-  }
-  line([[-.034,.042,.347],[0,.056,.355],[.034,.042,.347]],zhang?.008:.014,rim);
-  oval(0,-.049,.324,.039,.065,.039,skin);
-  oval(0,-.082,.348,.053,.027,.029,skin);
-  const lip=0x944b46;
-  if(zhang){
-   oval(0,-.166,.308,.126,.055,.019,0x723c3a);
-   oval(0,-.154,.327,.104,.028,.01,white)
-  }else line([[-.104,yang?-.146:-.173,.292],[0,-.175,.316],[.104,yang?-.146:-.17,.292]],.012,lip);
-  oval(0,.156,-.136,width*.998,.257,.212,hair);
   if(wang){
-   oval(.014,.319,-.013,.368,.169,.334,hair);
-   for(let j of [-1,1])for(let i=0;i<6;i++){
-    const x=j*(.039+i*.043);
-    const top=[x,.402-.01*i,.16],bend=[x*1.16+j*.024,.321-i*.012,.268-.01*i];
-    const tip=[x*1.17+j*.04,.154+.053*sin(i*3+j),.316-.019*i];
-    tube(top,bend,.066,.073,hair);tube(bend,tip,.074,.004,hair);
-    line([[x,.402-i*.01,.234],[bend[0],bend[1]+.02,bend[2]+.072],[tip[0],tip[1]+.028,tip[2]+.018]],.006,shade)
-   }
-  }else if(yang){
-   lathe([[.235,.339,.264,-.019],[.304,.323,.261,-.013],[.38,.217,.197],[.417,.006,.005]],hair);
-   for(let i=0;i<30;i++){
-    let a=i*2.4;
-    tube([.271*cos(a),.31,.213*sin(a)],[.301*cos(a),.37+.028*sin(i),.226*sin(a)],.038,.006,i%3?hair:shade,5)
-   }
+   box(0,2.055,.424,.068,.092,.045,0x232435);
+   box(-.289,1.809,.24,.147,.017,.044,lapel,0,rot(0,-.41))
   }else{
-   lathe([[.204,.358,.275,-.025],[.284,.36,.289],[.366,.33,.29,.012],[.448,.253,.245,.019,.042],[.496,.12,.134,.028,.061],[.507,.019,.018,.041,.074]],hair);
-   for(let i=0;i<6;i++){
-    let a=[-.287+.04*i,.296+.018*i,.162+.016*i],m=[-.061+.022*i,.309+.023*i,.285-.009*i],z=[.277,.355+.013*i,.158];
-    tube(a,m,.044,.04,hair);tube(m,z,.041,.012,hair);
-    line([[a[0],a[1],a[2]+.041],[m[0],m[1],m[2]+.041],[z[0],z[1],z[2]+.01]],.005,shade)
-   }
+   box(-.322,1.816,.283,.108,.064,.025,metal,0,rot(0,-.32));
+   for(let i=0;i<3;i++)box(-.338+i*.018,1.816,.309,.009,.031,.012,0x4a6286,0,rot(0,-.32))
   }
+  for(let i=0;i<3;i++)oval(0,1.92-.142*i,.335,.013,.013,.011,wang?dark:metal,7);
+  for(let h of [1.135,1.374])oval(0,h,.29,.02,.02,.014,lapel,8)
  });
- const upper=streetModel(()=>{oval(0,.08,0,.163,.312,.162,jacket);tube(O,Y,.161,.137,jacket,14)});
+ const head=streetModel(()=>sculptHead(type,skin,hair));
+ const upper=streetModel(()=>{
+  lathe([[-.268,.002,.002],[-.267,.045,.054],[-.222,.111,.117],[-.011,.148,.161],[.24,.15,.153],[.71,.137,.136],[1.025,.133,.128],[1.027,.001,.001]],jacket,yang?.025:.008,14);
+  if(yang)cyl(0,.978,0,.14,.051,0xf2dfbe,.135,16)
+ });
  const lower=streetModel(()=>{
-  tube(O,Y,.132,.093,yang?skin:jacket,12);
-  if(!yang)tube([0,.894,0],Y,.1,.096,shirt);
-  if(wang)tube([0,.81,0],[0,.903,0],.116,.116,metal)
+  lathe([[-.16,.052,.066],[.024,.126,.13],[.4,.121,.127],[.77,.098,.108],[.911,.099,.104],[1,.082,.084]],yang?skin:jacket,.007,14);
+  if(!yang)cyl(0,.945,0,.094,.111,shirt,.092)
  });
- const hand=streetModel(()=>{oval(0,0,0,.102,.126,.099,skin);oval(-.067,.04,.071,.042,.075,.048,skin)});
- return {head,body,upper,lower,hand}
+ const watch=streetModel(()=>{
+  cyl(0,0,0,.106,.075,metal,.106,14);
+  tube([0,0,.092],[0,0,.124],.056,.056,0x9ca9bc,14);
+  tube([0,0,.122],[0,0,.127],.044,.044,0x101c32,14);
+  line([[-.021,.011,.13],[0,0,.13],[.009,.031,.13]],.004,white)
+ });
+ const hands=[-1,1].map(j=>streetModel(()=>{
+  oval(0,.005,0,.083,.108,.077,skin);
+  for(let i=0;i<4;i++){
+   const x=j*(.052-i*.035);
+   oval(x,-.056+.005*i,.031,.024,.074-.005*i,.043,skin,9)
+  }
+  oval(-j*.068,.011,.046,.036,.068,.038,skin,9)
+ }));
+ return {head,body,upper,lower,hands,watch}
 }
 function drawGuestBoss(b,t){
  const type=b.type,m=guestArt[type]??=buildGuestBoss(type),c=b.cast||b.duel;
@@ -4811,15 +5088,18 @@ function drawGuestBoss(b,t){
  render(shadow,add(b.foot,[0,.038,0]),[mul(X,s*1.61),Y,mul(Z,s*1.14)]);
  part(m.body,O);
  const tilt=Math.atan2(foot[1]+2.4*s-player[1],max(s,bossDistance(foot,player)));
- part(m.head,[0,2.538,0],rot(.035+clamp(tilt,-.62,.6)*.74+.09*pose,.093*sin(1.8*t),.047*cos(t*2.1)));
+ const size=type==='wang'?.867:type==='yang'?.884:.878;
+ part(m.head,[0,type==='yang'?2.537:2.602,.018],rot(-.042+clamp(tilt,-.52,.47)*.67+.08*pose,.062*sin(1.8*t),.024*cos(t*2.1)).map(v=>mul(v,size)));
  for(let j of [-1,1]){
   const shy=type==='yang',formal=type==='wang',raise=j<0||shy?pose:0;
-  const u=[j*(formal?.424:.484),1.974,0];
-  const e=[j*(.591+raise*.122),1.582+raise*.44,shy?-.16+raise*.32:.067];
-  const rest=shy?[j*.277,1.283,-.36]:formal?(j<0?[-.163,1.486,.426]:[.419,1.172,.174]):[j*.555,1.136,.148];
+  const u=[j*(formal?.403:shy?.443:.484),1.969,0];
+  const e=[j*((formal?.52:shy?.479:.588)+raise*.122),1.555+raise*.44,shy?-.115+raise*.32:.096];
+  const rest=shy?[j*.277,1.283,-.36]:formal?(j<0?[-.095,1.435,.409]:[.323,1.145,.159]):[j*.584,1.115,.146];
   rest[1]+=.026*sin(t*4+j);
   const w=mixPoint(rest,[j*.684,2.42-.33*wind,.53],raise);
-  arm(m.upper,u,e);arm(m.lower,e,w);part(m.hand,w);
+  arm(m.upper,u,e);arm(m.lower,e,w);
+  part(m.hands[j<0?0:1],w,rot(.09,.15*j,formal&&j<0?1.51*(1-raise):-.19*j));
+  if(formal&&j<0)part(m.watch,mixPoint(e,w,.81),rot(0,-.33,1.39*(1-raise)));
   if(raise>.01){
    const item=formal?'cat':shy?'heart':'sheet';
    part(guestProp(item),add(w,[0,.356,.034]),rot(0,0,.2*sin(t*5)).map(v=>mul(v,.286*raise)))
@@ -4983,7 +5263,7 @@ function luImpact(b,c,t,near){
   }
  }
  let e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p:c.marks[0],ids,dead};
- if(battle)tellGuests(e);bossImpact(e);
+ commitBossImpact(e,b,t);
  c.hit=ids;c.finished=true;c.updated=t
 }
 function luMarks(b,c,t){
@@ -5489,22 +5769,22 @@ function drawBossOverlay(b){
 // Portraits use the same costume, hair and frame shapes as the models.
 function guestPortrait(type){
  const w=type==='wang',y=type==='yang',z=type==='zhang';
- const coat=w?'#1b1c2b':y?'#fff0d8':'#203968',skin=y?'#efb287':'#ffcdab';
- const hair=w?'M44 69Q25 20 58 18L51 12 75 14Q98 -8 125 20Q146 25 135 68L122 42 115 48 98 25 102 45 90 31 85 47 82 30 71 48 69 37 58 54 57 43Z':
- y?'M42 66Q35 30 57 22L54 17 69 19 78 12 84 15 95 10 100 15 116 14 116 18Q143 22 138 66L129 48Q121 28 89 28T50 49Z':
- 'M43 67Q37 43 45 32L39 29Q50 8 83 8L78 3Q146 -1 138 68L130 60 124 39Q98 27 75 35L58 33Z';
+ const coat=w?'#181827':y?'#fff0d8':'#203968',skin=y?'#efb287':'#ffcdab';
+ const hair=w?'M44 67Q34 53 43 30L39 32Q50 7 77 11Q100 1 120 17Q144 27 133 65L126 44 123 51 113 32 113 48 102 28 96 44 88 27 86 42 77 29 72 51 68 35 58 49 57 39Z':
+ y?'M42 66Q39 31 58 23L61 19 67 20 74 16 77 18 86 14 91 16 100 14 109 18 115 17 119 21Q142 29 138 66L129 46Q120 28 91 29T50 49Z':
+ 'M43 67Q37 43 45 32L40 29Q46 8 75 6Q105 0 123 20Q142 31 138 68L130 60 123 33Q100 39 78 33L56 38Z';
  return '<g stroke="#12172a" stroke-width="4" stroke-linejoin="round">'+
  '<path fill="'+coat+'" d="M21 161 29 137Q32 121 68 114L90 122 112 114Q148 121 151 137L159 161Z"/>'+
  '<path fill="'+skin+'" d="M72 96V117Q90 138 108 117V96"/>'+
  (y?'<path d="M65 116Q90 148 115 116" stroke="#d4b598" fill="none"/>':
  '<path fill="'+(w?'#fff':'#93cfff')+'" d="M62 112 90 127 118 112 100 161H80Z"/><path fill="'+(w?'#34354a':'#385792')+'" d="M80 160 47 131 58 128 49 122 65 114ZM100 160 133 131 122 128 131 122 115 114Z"/>'+
  (w?'<path fill="#171829" d="M72 120 108 134V120L72 134Z"/>':'<path stroke="#d8f4ff" d="M130 140h10"/>'))+
- '<g transform="rotate('+(w?3:y?-4:0)+' 90 65)"><path fill="'+skin+'" d="M46 60Q31 55 40 77L50 83Q53 100 76 111Q90 117 104 111Q127 100 130 83L140 77Q149 54 134 60Q135 16 90 16T46 60Z"/>'+
+ '<g transform="rotate('+(w?1:y?-3:0)+' 90 65)"><path fill="'+skin+'" d="M46 60Q31 55 40 77L50 83'+(w?'Q57 105 79 114Q90 119 101 114Q123 105 130 83':y?'Q54 113 90 113Q126 113 130 83':'Q59 111 90 110Q121 111 130 83')+'L140 77Q149 54 134 60Q135 16 90 16T46 60Z"/>'+
  '<path fill="#202136" d="'+hair+'"/><path d="M58 51 79 48M101 48 122 51" fill="none"/>'+
- [66,114].map(x=>'<rect x="'+(x-21)+'" y="55" width="42" height="'+(w?29:23)+'" rx="'+(w?11:8)+'" stroke="'+(z?'#728194':'#141523')+'" stroke-width="'+(z?2:5)+'" fill="#fff" fill-opacity=".24"/>'+
- '<path d="M'+(x-7)+' 68q7 -8 14 0" fill="none"/>'+(y?'':'<circle cx="'+x+'" cy="68" r="4" fill="#161524" stroke="none"/>')).join('')+
+ [66,114].map(x=>'<rect x="'+(x-21)+'" y="55" width="42" height="'+(w?29:23)+'" rx="'+(w?11:8)+'" stroke="'+(z?'#728194':'#141523')+'" stroke-width="'+(z?2:4)+'" fill="#fff" fill-opacity=".24"/>'+
+ '<path d="M'+(x-8)+' 68q8 -5 16 0" fill="none"/>'+(y?'':'<circle cx="'+x+'" cy="68" r="3" fill="#161524" stroke="none"/>')).join('')+
  '<path d="M87 63h6" stroke="'+(z?'#728194':'#141523')+'"/><path d="M90 74l-3 6h6" stroke="#c78164" stroke-width="2" fill="none"/>'+
- '<path d="'+(w?'M80 94q10 -2 20 0':y?'M76 91q14 11 28 0':'M74 90Q90 87 106 90Q90 111 74 90Z')+'" fill="'+(z?'white':'none')+'" stroke="#913f39" stroke-width="3"/></g></g>'
+ '<path d="'+(w?'M80 94q10 -2 20 0':y?'M76 91q14 11 28 0':'M74 89Q90 92 106 89Q90 107 74 89Z')+'" fill="'+(z?'white':'none')+'" stroke="#913f39" stroke-width="3"/></g></g>'
 }
 const specialties={random:'随机选出 2–3 位',wang:'飞猫扑抱 · 回旋毛线球',yang:'爱心补给 · 晚安摇篮曲',zhang:'加急盖章 · 临时早会',ye:'派对重拳 · 追光泡泡',lu:'糖炒板栗雨 · 大锅翻炒'};
 function prepareBossMenu(){
@@ -5633,7 +5913,7 @@ function beginRound(id){
  $('friends').hidden=true;$('picker').hidden=true;document.body.classList.add('inMatch');
  for(let u of r.members){
  Object.assign(u,{weapon:0,hp:100,gen:0,power:0,kills:0,points:0,items:0,run:0,lastHit:-10,nextShot:0,surge:0,lastPose:-10,step:0,anim:0,blink:0});
- spawnMember(u)
+ resetLife(u);spawnMember(u)
  }
  const z=zone;zone=2;start(false);zone=z;placeLocal(myself());
  $('location').disabled=dueling();$('timebox').hidden=false;
@@ -5666,7 +5946,7 @@ function localMove(special=false){
 }
 function packFrame(){
  return {t:'frame',round:battle.id,time:battle.time,scores:battle.points,work:battle.work,bosses:raids,
- members:room.members.map(u=>[u.id,shortVec(u.p),u.yaw,u.pitch,u.weapon,u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power])}
+ members:room.members.map(u=>[u.id,shortVec(u.p),u.yaw,u.pitch,u.weapon,u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power,u.life])}
 }
 function applyFrame(m){
  if(!Array.isArray(m.members)||!Number.isFinite(m.time)||!Array.isArray(m.scores))return;
@@ -5676,14 +5956,14 @@ function applyFrame(m){
  battle.clock-=1000*drift*(abs(drift)>.42?1:.19);
  battle.points=m.scores.slice(0,2).map(q=>clamp(Number(q)||0,0,200));
  for(let a of m.members.slice(0,4)){
- if(!Array.isArray(a)||!validVec(a[1])||!a.slice(2).every(Number.isFinite))continue;
+ if(!Array.isArray(a)||!validVec(a[1])||!a.slice(2).every(Number.isFinite)||!Number.isInteger(a[13])||a[13]<0||a[13]>maxLife)continue;
  let u=room.members.find(v=>v.id===a[0]);if(!u)continue;
  let repop=u.gen!==a[6];
  if(u!==myself()||repop){
  u.p=a[1];u.yaw=a[2];u.pitch=a[3];u.weapon=clamp(round(a[4]),0,3)
  }
  if(u===myself()&&u.hp>a[5])battle.flash=performance.now()+270;
- [u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power]=a.slice(5,13);
+ [u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power,u.life]=a.slice(5,14);
  if(repop){u.draw=null;if(u===myself())placeLocal(u)}
  }
 }
@@ -5701,8 +5981,11 @@ function stepNetwork(ms){
  if(b.time>=0&&b.warmup){b.warmup=false;ding();guide=3.6}
  if(room.host){
  if(b.time>=0){
- for(let v of room.members)if(v.hp<=0&&b.time>=v.revive)spawnMember(v,true);
- advanceBoss(b.time);advanceShots();
+ for(let v of room.members)if(v.life>0&&v.hp<=0&&b.time>=v.revive)spawnMember(v,true);
+ advanceBoss(b.time);
+ const alive=room.members.filter(v=>v.life>0);
+ if(!alive.length||dueling()&&new Set(alive.map(v=>v.team)).size<2){finishRound('out');return}
+ advanceShots();
  if(!dueling()&&b.work>=jobGoal||dueling()&&max(...b.points)>=pkGoal||b.time>=roundSecs){finishRound('done');return}
  }
  }
@@ -5725,7 +6008,8 @@ function matchHUD(){
  $('shieldBar').firstElementChild.style.background=u.team?'#e5752e':'#078fa7';
  $('shieldBar').lastElementChild.textContent=b.time>=0&&u.shield>b.time?'复活保护':'护盾 '+max(0,u.hp)
  }else $('matchTop').textContent='团队 '+b.work+' / '+jobGoal;
- let msg=b.time<0?'准备　'+Math.ceil(-b.time):!u.hp?'重返大堂　'+max(1,Math.ceil(u.revive-b.time)):'';
+ const watching=room.members.find(v=>v.id===b.watching);
+ let msg=!u.life?'游戏失败 · '+(watching?'观战 '+watching.name:'等待结算'):b.time<0?'准备　'+Math.ceil(-b.time):!u.hp?'重返大堂　'+max(1,Math.ceil(u.revive-b.time)):'';
  $('matchPrompt').hidden=!msg;$('matchPrompt').textContent=msg;
  $('matchFeed').hidden=performance.now()>b.feedUntil;
  if(!u.hp||b.time<0){$('target').textContent='';$('hints').hidden=true}
@@ -5734,13 +6018,13 @@ function finishRound(reason){
  if(!battle)return;
  let r=room,pk=dueling(),b=battle,interrupted=reason==='interrupted';
  if(r.host)tellGuests({t:'end',round:b.id,reason,last:packFrame()});
- let result=interrupted?'好友已离开':pk?b.points[0]===b.points[1]?'双方平局':b.points[myself().team]>b.points[1-myself().team]?'我方获胜！':'对方获胜':b.work>=jobGoal?'组队成功！':'时间到！';
- let rows='<b>'+(pk?b.points.join(' : '):b.work+' / '+jobGoal)+'</b><p>'+(pk?'蓝队　对战　橙队':'本局团队拆除')+'</p>';
+ let result=!myself().life?'游戏失败':reason==='out'?'我方获胜！':interrupted?'好友已离开':pk?b.points[0]===b.points[1]?'双方平局':b.points[myself().team]>b.points[1-myself().team]?'我方获胜！':'对方获胜':b.work>=jobGoal?'组队成功！':'时间到！';
+ let rows='<b>'+(pk?b.points.join(' : '):b.work+' / '+jobGoal)+'</b><p>'+(!myself().life?'生命值归零':pk?'蓝队　对战　橙队':'本局团队拆除')+'</p>';
  for(let u of r.members.slice().sort((a,b)=>pk?b.kills-a.kills:b.items-a.items)){
- rows+='<div>'+(pk?(u.team?'橙 · ':'蓝 · '):'')+safeAlias(u.name)+(u===myself()?' (我)':'')+'<span>'+(pk?u.kills+' 次击破':u.items+' 件')+' · '+u.points.toLocaleString()+' 分</span></div>';
+ rows+='<div>'+(pk?(u.team?'橙 · ':'蓝 · '):'')+safeAlias(u.name)+(u===myself()?' (我)':'')+(u.life?'':' · 出局')+'<span>'+(pk?u.kills+' 次击破':u.items+' 件')+' · '+u.points.toLocaleString()+' 分</span></div>';
  u.ready=u.id===0
  }
- resetBoss();state='end';battle=null;hideMatch();$('picker').hidden=true;clearControls();
+ resetBoss();state='end';battle=null;hideMatch();$('hud').hidden=true;$('pause').hidden=true;$('picker').hidden=true;clearControls();
  ding();dialog(result,rows,'回到房间',()=>{
  back();drawRoom();if(r.host)shareLobby()
  },true,false);$('retry').hidden=true
@@ -5939,7 +6223,7 @@ function partyFigure(team,phase){
 }
 function drawFriends(){
  const me=myself(),ms=performance.now();if(!me)return;
- for(let u of room.members)if(u!==me&&u.hp>0){
+ for(let u of room.members)if(u!==me&&u.id!==battle.watching&&u.hp>0){
  const team=dueling()?u.team:0;
  let step=clamp((ms-(u.drawAt||ms))*.001,0,.14);u.drawAt=ms;
  if(!u.draw||hypot(...sub(u.draw,u.p))>4.3)u.draw=u.p.slice();
@@ -5959,7 +6243,7 @@ function drawFriends(){
 }
 function friendTags(){
  const ms=performance.now(),me=myself();if(!me)return;
- for(let u of room.members)if(u!==me&&u.hp>0&&u.draw){
+ for(let u of room.members)if(u!==me&&u.id!==battle.watching&&u.hp>0&&u.draw){
  const friend=!dueling()||me.team===u.team;
  const p=add(u.draw,[0,.38,0]);let [x,y,z]=project(p),off=z<.13||x<35||x>W-35||y<7||y>H-22;
  if(!friend){
@@ -5978,7 +6262,7 @@ function friendTags(){
  x=clamp(x,.5*w+3,W-.5*w-3);y=clamp(y,h+6,H-7);
  ctx.translate(x,y);ctx.fillStyle='#061529e3';ctx.fillRect(-w*.5,-h,w,h);
  ctx.fillStyle=u.blink>ms?'#fff':tint;ctx.fillText(caption,0,-8);
- ctx.fillStyle=u.shield>battle.time?'#fffda8':tint;ctx.fillRect(-w*.5,-3,w*clamp(u.hp*.01,0,1),3);
+ ctx.fillStyle=u.shield>battle.time?'#fffda8':tint;ctx.fillRect(-w*.5,-3,w*clamp((dueling()?u.hp:u.life)*.01,0,1),3);
  if(!off)poly([[-5,3],[5,3],[0,9]],tint);ctx.restore()
  }
  if(battle.flash>ms){
@@ -5990,7 +6274,7 @@ function friendTags(){
 
 // Repeat only the visual pose in the mirror. The simulation advances once per frame.
 function reflectPlayers(){
- for(const u of room.members)if(u.hp>0&&u!==myself()){
+ for(const u of room.members)if(u.hp>0&&u!==myself()&&u.id!==battle.watching){
   const pos=add(u.draw||u.p,[0,-1.51,0]);
   if(dot(sub(pos,cam),view[2])<-.7)continue;
   render(partyFigure(dueling()?u.team:0,floor(u.step||0)%10),pos,rot(0,-u.yaw))
@@ -6071,7 +6355,7 @@ function grid(){
  }
 }
 function showPicker(mode){
- if(!['menu','play','pause'].includes(state))return;
+ if(!['menu','play','pause'].includes(state)||battle&&!myself().life)return;
  if(mode==='place'&&state!=='menu'&&(timed||dueling()||!fighting()))return;
  returnState=state;selectionMode=mode;state='select';clearControls();unlock();
  $('picker').hidden=false;$('overlay').hidden=true;

@@ -32,7 +32,7 @@ async function run(){
   const check=await solo.evaluate(()=>{
    const verify=(value,label)=>{if(!value)throw Error(label)};
    $('timed').click();elapsed=38;simulate(.01);
-   verify(!raids[0]&&nextBossAt===Infinity,'timed mode');
+   verify(!raids[0]&&nextBossAt===Infinity&&$('lifeMeter').hidden,'timed mode');
    pauseGame();verify($('bossSelect').hidden,'timed invite');
    back();
    zones.forEach((_,i)=>{
@@ -171,6 +171,7 @@ async function run(){
       check(!guestDanger(b,c,safe,end,c.at),'dodge '+kind);
       skills.add(kind)
      }
+     const before=soloLife.life;
      power=100;b.hp=4200;
      if(kind==='heart'){
       const copy=structuredClone(c);
@@ -182,6 +183,7 @@ async function run(){
      elapsed=end;resolveBossCast(b,end,users);
      check(b.cast.hit.length===1&&b.cast.finished,'contact '+kind+' air '+air);
      check(power===100-(bossSkills[kind].drain||0),'one hit '+kind);
+     check(soloLife.life===before-bossDamage[kind],'life loss '+kind);
      if(kind==='heart')check(b.hp===4200,'interception')
     }
    }
@@ -214,6 +216,32 @@ async function run(){
    return {skills:skills.size,duel:true,revenge:true}
   });
   console.log('Rumble passed',rumble);
+  await solo.evaluate(()=>{
+   const check=(ok,why)=>{if(!ok)throw Error(why)};
+   const tick=t=>{elapsed=t;advanceBoss(t);hud()};
+   zone=2;start(false,'wang');raids.length=1;
+   check(soloLife.life===100&&!$('lifeMeter').hidden,'life on start');
+   check(Object.keys(bossSkills).every(k=>Number.isFinite(bossDamage[k])),'every skill has an explicit value');
+   const b=raids[0];
+   tick(4.1);tick(b.next+.02);
+   const at=b.cast.at;
+   tick(at-.1);check(soloLife.life===100,'no damage in wind-up');
+   tick(at);tick(at+.09);
+   check(soloLife.life===88&&$('lifeValue').textContent==='88','paw damage once');
+   const hit={skill:'punch',ids:[0],dead:[],source:b.id,p:player.slice()};
+   commitBossImpact(hit,b,at+.2);
+   check(soloLife.life===88,'grace after simultaneous hit');
+   commitBossImpact(hit,b,at+1);
+   check(soloLife.life===69,'protection expires');
+   relocate(2);check(soloLife.life===69,'no heal by relocating');
+   soloLife.life=5;b.cast=null;b.turn=0;tick(b.next+.01);tick(b.cast.at+.01);
+   check(state==='end'&&soloLife.life===0&&$('title').textContent==='游戏失败','zero life ends run');
+   check($('details').textContent.includes('猫爪三连拍'),'last skill on defeat');
+   $('primary').click();
+   check(state==='play'&&raids[0].type==='wang'&&soloLife.life===100&&!lastWound,'restart with chosen leader');
+   back()
+  });
+  console.log('Life, grace, defeat and restart passed');
   await solo.close();
   const waitFor=(page,test)=>page.waitForFunction(test,null,{polling:30,timeout:5500});
   const [host,guest]=await Promise.all([open(lan.home),open(lan.base)]);
@@ -247,6 +275,7 @@ async function run(){
    await waitFor(guest,()=>raids[0]?.phase==='warn');
    const initial=await guest.evaluate(()=>raids[0].total);
    assert.equal(initial,9900);
+   assert.deepEqual(await guest.evaluate(()=>room.members.map(u=>u.life)),[100,100]);
    const lineup=()=>raids.map(b=>[b.id,b.type,b.foot,b.phase,b.hp,b.avenger,b.duel?.target,b.cast?.kind]);
    const first=await host.evaluate(lineup);
    assert.ok(first.length>=2&&first.length<=3);
@@ -265,12 +294,13 @@ async function run(){
    assert.equal(await guest.evaluate(()=>raids[0].hp),initial-22);
    await step(20.6);
    await waitFor(guest,()=>raids[0]?.cast?.finished);
-   const summary=()=>({hp:raids[0].hp,dead:things.flatMap((o,i)=>o.alive?[]:[i]),work:battle.work,teams:battle.points});
+   const summary=()=>({life:room.members.map(u=>u.life),hp:raids[0].hp,dead:things.flatMap((o,i)=>o.alive?[]:[i]),work:battle.work,teams:battle.points});
    const result=await host.evaluate(summary);
    assert.deepEqual(await guest.evaluate(summary),result);
    assert.equal(result.work,0);
    assert.deepEqual(result.teams,[0,0]);
    if(!pk)assert.ok(result.dead.length>0);
+   assert.ok(result.life.some(life=>life===81));
    // Complete the encounter with a host hit, then end the round.
    await host.evaluate(()=>{
     const rng=Math.random;Math.random=()=>.12;raids[0].hp=1;
@@ -322,8 +352,28 @@ async function run(){
     assert.deepEqual(await guest.evaluate(()=>raids[0].cast.marks),await host.evaluate(()=>raids[0].cast.marks));
     console.log('Shared flight paths, energy and bubble positions passed')
    }
-   await step(121);
+   // The host can be knocked out without disconnecting a surviving guest.
+   const knockout=id=>host.evaluate(id=>{
+    const b=raids[0],u=room.members.find(v=>v.id===id);
+    for(const v of raids){v.next=v.versusAt=120;v.cast=v.duel=null}
+    u.life=3;u.safeUntil=u.shield=0;
+    commitBossImpact({t:'bossImpact',round:battle.id,skill:'paw',ids:[id],dead:[],p:u.p,source:b.id},b,battle.time)
+   },id);
+   if(!pk){
+    await knockout(0);await step(46);
+    await waitFor(guest,()=>room.members[0].life===0);
+    await step(50);
+    assert.ok(await host.evaluate(()=>{
+     simulate(.01);hud();
+     return !livePlayer()&&myself().life===0&&myself().hp===0&&battle.watching===1&&$('matchPrompt').textContent.includes('游戏失败')
+    }));
+    assert.ok(await guest.evaluate(()=>livePlayer()&&myself().life>0));
+   }
+   await knockout(1);
+   await step(pk?28:51);
    await waitFor(guest,()=>!battle&&!raids[0]);
+   assert.equal(await guest.evaluate(()=>$('title').textContent),'游戏失败');
+   assert.equal(await host.evaluate(()=>$('title').textContent),pk?'我方获胜！':'游戏失败');
    for(const page of [guest,host])await page.evaluate(()=>$('primary').click());
    console.log(pk?'PK passed':'Co-op passed',result)
   }
