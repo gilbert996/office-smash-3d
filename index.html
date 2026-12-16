@@ -484,6 +484,22 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
  #bossCue,#bossRound{font-size:10px;padding:.24em .39em}
  #bossCard{top:40%}
 }
+/* One click starts the chef encounter; no extra controls in play. */
+.hero{width:min(44vw,58vh);top:49.5%}
+#luPlay{width:87.4%;height:min(4.8vw,8.2vh);margin:3.7% auto 0;transform:skewX(-7deg);background:linear-gradient(#ffb454,#ff7735);font-size:min(1.85vw,3.25vh);color:#341828;box-shadow:2px 4px 0 #091120,inset 0 3px #ffe39d}
+#luPlay span{font:bold italic .75em Arial;color:#ffdb87;background:#431e1c;padding:.14em .54em;border-radius:3px}
+#luPlay svg{height:1.98em;width:2.14em;transform:skewX(7deg)}
+#luPlay:hover{filter:brightness(1.1);transform:skewX(-7deg) translateY(-2px)}
+#bossSelect{display:flex;gap:9px;justify-content:center}
+#bossSelect button{width:44%;margin:0 0 13px;font-size:clamp(12px,2.2vh,16px);min-height:36px;background:#ffce8a;transform:skewX(-5deg)}
+#bossSelect #inviteLu{background:#ff9b4e}
+#roomBoss{padding:6px 15px;margin:12px auto 4px;font-size:14px;background:#ffdc92;border-width:2px;box-shadow:0 2px 0 #061425}
+#roomBoss:disabled{cursor:default;opacity:1}
+#bossCard.chef .bill{background:linear-gradient(110deg,#ffb028 30%,#723114 30.3%,#341827)}
+#bossCard.chef #bossTitle{text-shadow:.05em .06em #bf5d18}
+#bossCard.chef #bossCopy{font-size:.84em}
+@media(max-aspect-ratio:1/1){.hero{width:min(88vw,49vh);top:auto;bottom:4%}#luPlay{width:95.4%;height:min(11vw,6vh);font-size:min(4.56vw,2.82vh)}}
+@media(max-height:540px) and (orientation:landscape){.hero{width:min(44vw,54vh)}.record{font-size:10px}#configure button{font-size:11px}}
 </style>
 </head>
 <body>
@@ -496,6 +512,19 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <symbol id="inf" viewBox="0 0 24 24"><path d="M12 12C9 8 8 7 6 7a5 5 0 1 0 0 10c4 0 8-10 12-10a5 5 0 1 1 0 10c-2 0-3-1-6-5Z"/></symbol>
 <symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5c0 10-12 10-12 0Zm6 13v4m-4 1h8M5 5H2q0 7 5 7m12-7h3q0 7-5 7"/></symbol>
 <symbol id="vol" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="luFace" viewBox="0 0 180 158">
+<g stroke="#381e19" stroke-width="4" stroke-linejoin="round">
+<path fill="#fff1ce" d="M21 159Q28 103 74 108H108Q156 107 168 159"/>
+<path fill="#7c3d23" d="M51 111L62 105L72 130H111L121 105L133 110L126 163H53Z"/>
+<path fill="#382324" d="M39 91Q31 17 90 17T142 93Z"/>
+<path fill="#ffca98" d="M48 59Q49 102 72 114Q92 126 116 110Q132 98 133 63L88 39Z"/>
+<path fill="#fff8df" d="M42 58Q17 21 49 17Q61 -5 89 7Q116 -4 130 15Q161 19 138 58Q90 36 42 58Z"/>
+<path d="M47 46Q90 26 134 46M62 22L68 34M94 15V29M118 18L111 35" fill="none" stroke="#e0b27a"/>
+<g fill="none" stroke-width="2.6"><rect x="50" y="65" width="35" height="21" rx="9"/><rect x="94" y="65" width="35" height="21" rx="9"/><path d="M85 70H94M61 76Q67 68 74 76M104 76Q110 69 117 76"/></g>
+<path d="M73 94Q89 112 106 94Q90 97 73 94" fill="white" stroke="#be5537" stroke-width="2.7"/>
+<path fill="#303238" d="M4 137Q48 156 87 131Q72 173 4 157Z"/>
+<g fill="#b94716" stroke-width="2"><circle cx="22" cy="134" r="9"/><circle cx="41" cy="135" r="10"/><circle cx="60" cy="126" r="9"/><circle cx="19" cy="103" r="10"/></g>
+<path d="M144 146L165 98" stroke-width="10"/><ellipse cx="164" cy="99" rx="12" ry="17" fill="#cd8548"/></g></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z" fill="currentColor"/><path d="m16 10 5 5m-5 0 5-5"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><path stroke-width="3.5" d="M7 8a5 5 0 1 1 8 4q-3 1-3 3m0 5h.01"/></symbol>
@@ -532,6 +561,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="big yellow" id="timed"><svg><use href="#clock"/></svg>60秒挑战</button>
 <button class="big" id="free"><svg><use href="#inf"/></svg>自由模式</button>
 </div>
+<button id="luPlay"><svg><use href="#luFace"/></svg>挑战炒坊陆姐 <span>BOSS</span></button>
 <button id="partyOpen"><svg><use href="#crew"/></svg>局域网联机 <span>组队 / PK</span></button>
 <div id="configure"><button id="gearMenu"><svg><use href="#pack"/></svg>装备库</button><button id="zoneMenu"><svg><use href="#pin"/></svg><span id="spawn">接待大厅</span></button></div>
 <div class="record"><svg><use href="#cup"/></svg>挑战最高分 <strong id="best">0</strong></div>
@@ -542,6 +572,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div id="timebox"><svg><use href="#clock"/></svg><b id="time">60</b></div>
 <div id="bossCard" role="status" hidden>
  <div class="bill">
+  <svg class="bossPortrait" data-portrait="lu" viewBox="0 0 180 158" style="display:none"><use href="#luFace"/></svg>
   <svg class="bossPortrait" data-portrait="ye" viewBox="0 0 180 158" aria-hidden="true">
    <defs>
     <linearGradient id="bob" x2=".25" y2="1"><stop stop-color="#161322"/><stop offset=".56" stop-color="#4d332f"/><stop offset="1" stop-color="#251b28"/></linearGradient>
@@ -646,6 +677,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 </div>
 <input id="shareUrl" readonly hidden aria-label="邀请链接">
 <div id="roomModes"><button data-kind="coop">组队拆迁</button><button data-kind="pk">分队 PK</button><button id="flipTeam">换队</button></div>
+<button id="roomBoss" hidden>本局 Boss · 叶老板</button>
 <div id="roomRules"></div>
 <div id="roster"></div>
 <div class="roomFooter"><button id="quitParty">退出房间</button><button id="roomAction" class="yellow">开始游戏</button></div>
@@ -657,7 +689,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div class="dialog">
 <button id="close" title="关闭" aria-label="关闭"><svg><use href="#cross"/></svg></button>
 <h1 id="title">玩法说明</h1><div id="details"></div>
-<button id="inviteBoss" hidden>立即邀请 Boss</button>
+<div id="bossSelect"><button id="inviteBoss" hidden>邀请叶老板</button><button id="inviteLu" hidden>邀请炒坊陆姐</button></div>
 <button id="pauseGear" hidden>更换装备</button><button class="big yellow" id="primary">继续拆迁</button>
 <div id="alternates"><button id="retry">重新开始</button><button id="back">返回主界面</button></div>
 </div></section>
@@ -2661,10 +2693,10 @@ function controls(){
  return touchMode?'<div>左侧摇杆<span>移动</span></div><div>滑动屏幕<span>转动视角</span></div><div>长按装备键<span>连续使用</span></div><div>狙击枪<span>点击开镜键</span></div><div>点击小闪电<span>释放冲击波</span></div><div>点击装备名<span>更换装备</span></div><div>破窗后向前<span>飞到室外</span></div><div>按住 ▲<span>上升，松开下落</span></div>':'<div>W A S D<span>移动</span></div><div>鼠标移动或拖动<span>瞄准</span></div><div>左键或 J<span>长按连续使用</span></div><div>E<span>释放冲击波</span></div><div>狙击枪右键或 F<span>切换开镜</span></div><div>方向键<span>转动视角</span></div><div>空格<span>按住上升，松开下落</span></div><div>C / Shift<span>快速下降 / 加速</span></div><div>R<span>返回窗边</span></div><div>Q<span>打开装备库</span></div><div>1 – 4 / 滚轮<span>快速切换装备</span></div><div>P / Esc<span>暂停</span></div>'
 }
 function dialog(title,html,button,callback,alt=false,closable=true){
- $('inviteBoss').hidden=state!=='pause'||timed||!!battle||!!raid;
+ $('inviteLu').hidden=$('inviteBoss').hidden=state!=='pause'||timed||!!battle||!!raid;
  $('pauseGear').hidden=state!=='pause';$('title').textContent=title;$('details').innerHTML=html;$('primary').textContent=button;$('primary').onclick=callback;$('alternates').hidden=!alt;$('close').hidden=!closable;$('close').onclick=callback;$('overlay').hidden=false
 }
-$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>自由模式和联机会随机出现巨型 Boss 暴走的叶老板。躲开重拳红圈和合影框，跳过星环，在倒计时结束前清空血条。在空中横移躲纸飞机，升降避开星环，持续飞行甩开泡泡。自由模式也可暂停后立即邀请。</p>','知道了',()=>{$('overlay').hidden=true});
+$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>主菜单点「挑战炒坊陆姐」。躲开板栗和炒锅的红圈，在倒计时结束前打空血条。自由模式暂停后可邀请陆姐或叶老板。联机房主可点击房间里的 Boss 名称切换。</p>','知道了',()=>{$('overlay').hidden=true});
 function clearControls(){
  keys={};hold=false;risers=0;boostTap=false;drag=joy=null;jx=jz=0;$('stick').firstElementChild.style.transform='';
  if(document.pointerLockElement)document.exitPointerLock()
@@ -2698,13 +2730,15 @@ document.addEventListener('pointerlockchange',()=>{let had=locked;locked=documen
 function resume(){
  $('overlay').hidden=true;state='play';last=performance.now();unlock();capture()
 }
-function start(isTimed){
+function start(isTimed,chef=false){
  $('retry').hidden=false;timed=isTimed;player=zones[zone].p.slice();yaw=zones[zone].yaw;pitch=zones[zone].pitch;fxList=[];changeTimer=0;$('location').disabled=timed;moveTime=moveSpeed=0;
  score=broken=combo=streak=power=elapsed=attack=flash=shake=shock=bestChain=ending=hitMark=0;
  hitDue=false;particles=[];dust=[];popups=[];target=null;guide=6;resetDistrict();resetTools();setTravel(zones[zone]);notice=guideOnStart();
  things.forEach(o=>o.alive=true);clearControls();navPlay(true);$('timebox').hidden=!timed;
  $('modeLabel').textContent=timed?'拆迁得分':'自由拆迁';$('time').textContent='60';$('time').style.color='white';
- resetBoss(!timed);shouldLock=true;resume();ding();hud()
+ resetBoss(!timed);
+ if(chef&&!timed&&!battle){preferredBoss='lu';nextBossAt=0;advanceBoss(0);guide=0}
+ shouldLock=true;resume();ding();hud()
 }
 function pauseDetails(){
  return '<div>当前装备<span>'+gear.name+'</span></div><p>'+gear.desc+'</p><p>'+(flying?flightHint():touchMode?'滑动转向，摇杆移动。按住 ▲ 上升，松开下落。':'WASD 移动，左键或 J 使用装备。按住空格上升，松开自动下落。')+'</p>'
@@ -2719,7 +2753,7 @@ function finishGame(){
  $('retry').hidden=true
 }
 $('back').onclick=()=>{if(room){exitParty();return}back();$('retry').hidden=false};
-$('retry').onclick=()=>{if(!room)start(timed)};
+$('retry').onclick=()=>{if(!room)start(timed,preferredBoss==='lu'&&!timed)};
 $('timed').onclick=()=>start(true);$('free').onclick=()=>start(false);$('pause').onclick=pauseGame;
 function look(dx,dy){let sensitivity=1-.68*lens;dx*=sensitivity;dy*=sensitivity;yaw+=clamp(dx,-200,200)*.00285;pitch=clamp(pitch-dy*.00285,-1.34,1.18)}
 window.addEventListener('keydown',e=>{
@@ -3847,7 +3881,7 @@ function canStart(){
 }
 function shareLobby(){
  const players=room.members.map(({id,name,team,ready})=>({id,name,team,ready}));
- for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode});
+ for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode,bossType:room.bossType==='lu'?'lu':'ye'});
  if(state==='menu')drawRoom()
 }
 function drawRoom(){
@@ -3862,6 +3896,8 @@ function drawRoom(){
  $('roomModes').querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.kind===r.mode);b.disabled=!r.host});
  $('flipTeam').hidden=!pk||(!r.host&&r.members.length===4);
  $('flipTeam').textContent=r.members.length===4?(r.arrange?'取消':'调队'):'换队';
+ $('roomBoss').hidden=false;$('roomBoss').disabled=!r.host;
+ $('roomBoss').textContent='本局 Boss · '+(r.bossType==='lu'?'炒坊陆姐':'叶老板')+(r.host?'　⇄ 切换':'');
  $('roomRules').textContent=pk?'120 秒内先得 5 分的队伍获胜。击破对方护盾得 1 分，队友互不伤害。':'120 秒内合力拆掉 120 件物品。共享场景，可切换区域，队友互不伤害。';
  if(r.arrange)$('roomRules').textContent='点选一位好友与你同队，另外两人自动组队。调队后所有好友需重新准备。';
  const list=$('roster');list.replaceChildren();
@@ -3900,7 +3936,7 @@ function swapTeam(u){
 function receiveLobby(m){
  if(!Array.isArray(m.players)||m.players.length>4||!m.players.some(p=>p.id===m.id))return;
  if(new Set(m.players.map(v=>v.id)).size!==m.players.length||!m.players.every(v=>[0,1,2,3].includes(v.id)))return;
- room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
+ room.bossType=m.bossType==='lu'?'lu':'ye';room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
  room.members=m.players.map(v=>({...member(v.id,safeAlias(v.name),v.team?1:0),ready:!!v.ready}));
  clearTimeout(room.deadline);
  if(!battle&&state==='menu')drawRoom()
@@ -4065,7 +4101,16 @@ window.addEventListener('hashchange',()=>{if(state==='menu'&&!room)inviteEntry()
 <script>
 'use strict';
 // The round owner advances the encounter. All times use the existing game/round clock.
+let preferredBoss='ye';
+$('luPlay').onclick=()=>start(false,true);
+$('roomBoss').onclick=()=>{
+ if(!room?.host||battle)return;
+ room.bossType=room.bossType==='lu'?'ye':'lu';
+ shareLobby()
+};
 const bossSkills={
+ chestnut:{name:'糖炒板栗雨',hint:'躲开红圈',wind:1.81,color:0xff3527},
+ wok:{name:'大锅翻炒',hint:'躲开红圈',wind:2.15,color:0xff3527},
  punch:{name:'派对重拳',hint:'离开红圈',wind:1.95,color:0xff462f},
  photo:{name:'定格合影',hint:'跑出取景框',wind:1.66,color:0xff65aa},
  wave:{name:'星光跳绳',hint:'跳过光环',wind:1.4,color:0x37edff,drain:35,duration:1.65},
@@ -4074,6 +4119,7 @@ const bossSkills={
  bubbles:{name:'追光泡泡',hint:'持续移动甩开泡泡',wind:1.26,color:0xff81ce,duration:3.45,air:true}
 };
 const bossRoster={
+ lu:{name:'炒坊陆姐',portrait:'lu',hp:6600,perGuest:3300,seconds:80,skills:['chestnut','wok'],airSkills:['chestnut','wok'],draw:drawLu},
  ye:{name:'暴走的叶老板',portrait:'ye',hp:6600,perGuest:3300,seconds:80,skills:['punch','photo','wave'],airSkills:['planes','halo','bubbles'],draw:drawYe}
 };
 let bossIntro=null,raid=null,nextBossAt=Infinity,bossLastStep=0,bossNotice='',bossPenalty=null;
@@ -4084,12 +4130,18 @@ const outsideOffice=p=>!section(p[0],p[2])||p[1]<0||p[1]>3.3;
 const bossPlayers=()=>battle?room.members.filter(u=>u.hp>0):[{id:0,p:player,yaw}];
 const localBossId=()=>battle?room.id:0;
 function resetBoss(enable=false){
+ preferredBoss=battle&&room.bossType==='lu'?'lu':'ye';
  bossIntro=raid=bossPenalty=null;bossNotice='';bossLastStep=0;
  nextBossAt=enable&&(!battle||room.host)?(battle?6+Math.random()*6:10+Math.random()*9):Infinity;
  $('bossCard').hidden=$('bossBar').hidden=true;$('hud').classList.remove('hasBoss')
 }
+$('inviteLu').onclick=()=>{
+ if(state!=='pause'||timed||battle||raid)return;
+ preferredBoss='lu';nextBossAt=elapsed;resume()
+};
 $('inviteBoss').onclick=()=>{
  if(state!=='pause'||timed||battle||raid)return;
+ preferredBoss='ye';
  nextBossAt=elapsed;resume()
 };
 function bossPlaceOK(p,s){
@@ -4134,7 +4186,7 @@ function findBossSpot(u,s){
 function inviteBoss(t,u,previous=null){
  const s=outsideOffice(u.p)?10:1,foot=findBossSpot(u,s);
  if(!foot){nextBossAt=t+2;return false}
- const type=previous?.type||pick(Object.keys(bossRoster)),def=bossRoster[type];
+ const type=previous?.type||preferredBoss,def=bossRoster[type];
  const total=def.hp+def.perGuest*(battle?room.members.length-1:0);
  const at=t+(previous?2:4);
  raid={type,foot,s,angle:Math.atan2(u.p[0]-foot[0],u.p[2]-foot[2]),phase:'warn',at,
@@ -4198,7 +4250,8 @@ function startBossCast(b,t,near){
  const u=pick(users),p=u.p,d=bossDistance(b.foot,p);
  b.angle=Math.atan2(p[0]-b.foot[0],p[2]-b.foot[2]);
  const cast={kind,start:t,at,marks:[],hit:[],radius:0};
- if(kind==='planes'){
+ if(b.type==='lu')luCast(b,cast,users);
+ else if(kind==='planes'){
   cast.from=add(b.foot,[sin(b.angle)*4.4,22,cos(b.angle)*4.4]);
   const side=[cos(b.angle)*4.6,0,-sin(b.angle)*4.6];
   cast.marks=[sub(p,side),p.slice(),add(p,side)];cast.radius=1.82
@@ -4235,7 +4288,15 @@ function bossImpact(e){
  if(!Object.hasOwn(bossSkills,e.skill))return;
  if(e.dead?.length)breakBossProps(e.dead);
  const self=e.ids.includes(localBossId());
- if(e.skill==='punch'){
+ if(e.skill==='wok'||e.skill==='chestnut'){
+  const heavy=e.skill==='wok';
+  sound(heavy?176:520,heavy?48:138,.32,.17,'triangle');
+  sound(1380,114,.29,.132,'noise');
+  if(heavy)sound(427,290,.16,.08,'sine',.09);
+  const marks=raid?.type==='lu'&&raid.cast?.kind===e.skill?raid.cast.marks:[e.p];
+  for(let p of marks)signal('pixels',p,p,heavy?'#ff8753':'#ffc84b',.39,.86);
+  if(self)shake=max(shake,heavy?.104:.067)
+ }else if(e.skill==='punch'){
   signal('fire',e.p,e.p,'#ff8726',.44,1.48);
   sound(125,25,.61,.44);sound(962,56,.48,.37,'noise');
   shake=max(shake,self?.129:.044)
@@ -4243,7 +4304,7 @@ function bossImpact(e){
   sound(1680,560,.102,.14,'noise');sound(1340,112,.11,.12,'noise',.135)
  }else if(self)sound(660,175,.34,.14,'triangle');
  if(!self)return;
- bossPenalty={kind:e.skill,at:bossTime(),from:e.p};
+ bossPenalty={kind:e.skill,at:bossTime(),from:raid?.type==='lu'?raid.foot:e.p};
  flash=max(flash,e.skill==='photo'?.23:.09);
  if(e.skill==='halo'&&flying)liftVelocity=-9;
  if(e.skill==='planes')shake=max(shake,.085);
@@ -4274,6 +4335,7 @@ function steerBubbles(c,near,dt){
 }
 function resolveBossCast(b,t,near){
  let c=b.cast;if(!c||t<c.at)return;
+ if(b.type==='lu'){luImpact(b,c,t,near);return}
  const def=bossSkills[c.kind],wave=c.kind==='wave'||c.kind==='halo',p=c.marks[0],dead=[];
  const previous=c.updated??c.at,now=min(t,c.at+(def.duration||0));
  if(c.kind==='bubbles')steerBubbles(c,near,now-previous);
@@ -4370,7 +4432,7 @@ function applyBossPenalty(dt){
  let v=bossPenalty,t=bossTime()-v.at;
  if(t>1.55){bossPenalty=null;return 1}
  if(v.kind==='photo'||v.kind==='bubbles')return .32;
- if(v.kind==='punch'&&t<.32){
+ if(['punch','wok','chestnut'].includes(v.kind)&&t<.32){
   const dir=unit([player[0]-v.from[0],0,player[2]-v.from[2]]);
   const push=min(.14,dt*2.3*(1-t/.32));
   moveStep(player[0]+dir[0]*push,player[1],player[2]+dir[2]*push)
@@ -4386,12 +4448,209 @@ function readBossFrame(data){
  const c=data.cast;
  if(c&&(!Object.hasOwn(bossSkills,c.kind)||!Array.isArray(c.marks)||!c.marks.length||c.marks.length>4||
   !c.marks.every(validVec)||!Array.isArray(c.hit)||![c.at,c.start,c.radius].every(Number.isFinite)))return;
+ if(c&&data.type==='lu'&&!['chestnut','wok'].includes(c.kind))return;
  if(c?.kind==='planes'&&(!validVec(c.from)||c.marks.length!==3))return;
  if(c?.kind==='bubbles'&&(!Array.isArray(c.targets)||c.targets.length!==c.marks.length))return;
  raid=data
 }
 // Local +Z faces the player. The dress, bob, glasses and articulated sleeves
 // are cached meshes, shared across encounters and the reflection pass.
+// Lu's kitchen. Both attacks lock their landing points before the animation starts.
+let luArt;
+function buildLu(){
+ const skin=0xffc28e,coat=0xfff2d8,trim=0xdaae70,coffee=0x633325,edge=0x391c17,hair=0x2c1c1b;
+ const n=gl?26:14;
+ function lathe(rows,c,fold=0,N=n){
+  let grid=rows.map(([y,w,d,z=0,x=0],j)=>Array.from({length:N+1},(_,i)=>{
+   let u=i*2*PI/N,r=1+fold*cos(12*u+.13*j);
+   return [x+w*r*sin(u),y,z+d*r*cos(u)]
+  }));
+  let normals=gl?grid.map((row,j)=>row.map((p,i)=>unit(cross(sub(row[i===N?1:i+1],row[i===0?N-1:i-1]),sub(grid[min(j+1,grid.length-1)][i],grid[max(0,j-1)][i]))))):null;
+  for(let j=1;j<grid.length;j++)for(let i=1;i<=N;i++){
+   let a=grid[j-1],b=grid[j],m=normals?.[j-1],k=normals?.[j];
+   face(a[i-1],a[i],b[i],b[i-1],Array.isArray(c)?c[j-1]:c,0,.934+.064*cos(i*PI*2/N)+fold*.7*cos(24*PI*i/N),gl?[m[i-1],m[i],k[i],k[i-1]]:null)
+  }
+ }
+ function oval(x,y,z,w,h,d,c,count=gl?14:8){
+  let rows=[];for(let i=0;i<=8;i++){let a=PI*(i/8-.5);rows.push([y+h*sin(a),w*cos(a),d*cos(a),z,x])}lathe(rows,c,0,count)
+ }
+ function line(ps,r,c){for(let i=1;i<ps.length;i++)tube(ps[i-1],ps[i],r,r,c,5)}
+ function loop(x,y,z,w,h,r,c,flat=false){
+  let p=[];for(let i=0;i<=20;i++){
+   let a=PI*i/10,f=v=>Math.sign(v)*Math.pow(abs(v),.77);
+   p.push(flat?[x+w*sin(a),y,z+h*cos(a)]:[x+w*f(sin(a)),y+h*f(cos(a)),z])
+  }line(p,r,c)
+ }
+ const body=streetModel(()=>{
+  for(let s of [-1,1]){
+   tube([s*.225,.09,0],[s*.195,1.21,0],.139,.213,0x322c30,12);
+   oval(s*.234,.108,.052,.179,.113,.269,0x422522)
+  }
+  lathe([[.8,.448,.275],[1.18,.462,.303],[1.55,.394,.276],[1.82,.438,.288],[2.01,.471,.269],[2.08,.439,.24],[2.173,.186,.148]],coat,.028);
+  cyl(0,2.218,0,.124,.245,skin,.151,18);
+  cyl(0,2.163,0,.18,.108,0xffedc7,.153,20);
+  for(let s of [-1,1]){
+   line([[.362*s,1.6,.169],[.309*s,1.893,.24],[.264*s,2.054,.216],[.201*s,2.165,.062],[.193*s,2.135,-.124],[.302*s,1.825,-.216]],.038,coffee);
+   line([[.142*s,2.131,.119],[0,2.062,.258],[0,1.735,.313]],.011,trim)
+  }
+  for(let i=0;i<3;i++){
+   let y=2.01-i*.088,z=.284+.009*i;
+   tube([-.073,y,z],[.073,y,z],.01,.01,0xe6bf82);oval(.032,y,z+.012,.019,.017,.015,trim,7)
+  }
+  lathe([[.48,.516,.368],[.524,.513,.365],[1,.494,.35],[1.25,.46,.325],[1.52,.429,.301]], [trim,coffee,coffee,coffee],.024);
+  face([-.409,1.427,.291],[.409,1.427,.291],[.319,1.827,.318],[-.319,1.827,.318],coffee);
+  for(let s of [-1,1]){
+   face([.409*s,1.427,.291],[.47*s,1.41,-.026],[.33*s,1.827,.177],[.319*s,1.827,.318],coffee);
+   line([[s*.319,1.822,.322],[s*.403,1.423,.299],[s*.414,1.192,.207]],.008,trim);
+   oval(s*.271,1.782,.331,.018,.018,.014,0xffcc72,9)
+  }
+  box(0,1.688,.323,.469,.14,.021,0xe8bb79);
+  box(0,1.688,.335,.449,.123,.008,0xffda8c);
+  // Hand drawn 陆姐 on the brass badge.
+  const strokes=[[[0,0],[0,9],[2.6,9],[1.3,6],[2.65,4],[2.5,2],[1.3,2]],[[3.1,7],[9,7]],[[2.9,5],[9.3,5]],[[6,10],[6,1.3]],[[3.5,3.6],[3.5,1],[8.8,1],[8.8,3.6]],[[14.5,10],[13,4],[16.6,1]],[[12,7],[16.4,7],[15.6,3.4],[12,.4]],[[17.6,1],[17.6,9],[21.6,9],[21.6,1]],[[17.6,6.4],[21.6,6.4]],[[17.6,3.8],[21.6,3.8]],[[16.5,.8],[22.6,.8]]];
+  for(let path of strokes)line(path.map(([x,y])=>[(x-11.3)*.0125,1.641+y*.0093,.345]),.006,edge);
+  box(0,1.068,.338,.46,.332,.041,0x7c4130);
+  line([[-.22,1.23,.368],[-.22,.926,.368],[.22,.926,.368],[.22,1.23,.368]],.009,trim);
+  oval(0,1.057,.37,.109,.089,.04,0xe29647);oval(0,1.033,.39,.094,.051,.028,0xffce6c);
+  for(let j=0;j<3;j++)tube([(j-1)*.038,1.14,.39],[(j-1)*.04+.014,1.19,.398],.009,.004,0xffdf90,5)
+ });
+ const head=streetModel(()=>{
+  oval(0,.042,-.112,.363,.392,.319,hair,n);oval(0,.063,-.418,.221,.192,.162,hair);
+  lathe([[-.335,.022,.058,.125],[-.313,.121,.143,.112],[-.26,.203,.202,.083],[-.175,.269,.253,.058],[-.088,.302,.279,.036],[.033,.311,.292,.02],[.167,.286,.265,.018],[.257,.23,.236],[.337,.01,.02]],skin,0,n);
+  for(let s of [-1,1]){
+   oval(.303*s,-.051,.012,.045,.073,.035,skin);
+   oval(.3*s,-.123,.042,.021,.022,.019,0xffd274);
+   line([[0,.224,.25],[s*.133,.186,.252],[s*.24,.109,.172],[s*.303,.036,.063],[s*.317,-.094,-.014]],.032,hair);
+   for(let i=0;i<3;i++)line([[0,.242,.25],[s*(.12+i*.016),.18,.264],[s*(.187+i*.022),.126,.223],[s*(.274+i*.008),.046,.162]],.007,0x482c22);
+   line([[s*.053,.067,.316],[s*.127,.094,.294],[s*.195,.086,.25],[s*.232,.064,.22]],.01,0x4e2c1e);
+   oval(s*.133,.004,.289,.069,.025,.012,0xfff6de);
+   oval(s*.131,.005,.304,.03,.028,.009,edge);
+   oval(s*.123,.015,.315,.008,.008,.005,0xffffff,7);
+   line([[s*.07,-.001,.306],[s*.104,.026,.305],[s*.155,.03,.301],[s*.208,.004,.28]],.009,0x381c16);
+   loop(s*.143,-.008,.341,.12,.083,.0078,0x683923);
+   line([[s*.027,.016,.342],[s*.047,.061,.342],[s*.208,.072,.342],[s*.263,.04,.342]],.009,0x412226);
+   line([[s*.263,.035,.339],[s*.297,.043,.203],[s*.327,.007,.019]],.009,0x713a20);
+   tube([s*.169,.062,.352],[s*.227,.053,.352],.005,.002,0xffe1ac,5)
+  }
+  line([[-.027,.012,.341],[0,.022,.356],[.027,.012,.341]],.008,edge);
+  oval(0,-.083,.315,.041,.032,.028,0xf8b181);
+  for(let i=0;i<16;i++){
+   function lip(j,k){let x=j/8-1,h=1-x*x;return [.148*x,-.137-.042*h+[.035,.014,-.023,-.048][k]*h,.325-.051*x*x]}
+   for(let k=0;k<3;k++)face(lip(i,k),lip(i+1,k),lip(i+1,k+1),lip(i,k+1),[0xb8402c,0xfffbef,0xd95140][k])
+  }
+  lathe([[.188,.344,.334,-.022],[.217,.408,.376,-.04],[.292,.438,.412,-.047],[.373,.396,.376,-.047],[.436,.282,.296,-.042],[.479,.12,.166,-.039],[.484,0,0]],coat,.052,gl?64:20);
+  lathe([[.149,.35,.321,-.013],[.19,.368,.343,-.009],[.233,.374,.351,-.016]],0xfff7df);
+  lathe([[.15,.353,.324,-.013],[.163,.365,.335,-.012]],0xf0c997)
+ });
+ const upper=streetModel(()=>lathe([[-.29,.04,.044],[-.153,.147,.15],[.12,.164,.17],[.61,.175,.173],[.83,.185,.18],[.91,.202,.188],[1.04,.194,.191],[1.09,.112,.111]],[coat,coat,coat,coat,trim,0xfff5db,coat],.041));
+ const lower=streetModel(()=>lathe([[-.18,.012,.012],[.02,.126,.13],[.52,.118,.12],[.81,.09,.088],[.86,.112,.116],[.92,.116,.115],[1.08,.115,.118]],[skin,skin,skin,0x42211a,edge,0xffdc9c]));
+ const glove=streetModel(()=>{oval(0,0,0,.129,.119,.137,0xffe5b6);for(let j=0;j<4;j++)oval((j-1.5)*.052,-.021,.082,.039,.086,.06,0xffedc6,8);oval(-.095,.042,.047,.07,.052,.085,0xffedbd,9)});
+ function chestnut(x,y,z,s){
+  lathe([[0,.56,.61],[.12,.85,.83],[.39,1,.9],[.82,.79,.74],[1.28,.22,.28],[1.43,.05,.05]].map(([h,w,d])=>[y+h*s,w*s,d*s,z,x]),[0xeeb565,0x95351a,0xa6411b,0x78220f,0xcf8146],0,gl?14:8);
+  tube([x-.27*s,y+.23*s,z+.87*s],[x+.13*s,y+1.06*s,z+.56*s],.075*s,.105*s,0xffbf46,5)
+ }
+ const nut=streetModel(()=>chestnut(0,-.61,0,1));
+ const pan=streetModel(()=>{
+  let shape=[[-.22,0,0],[-.214,.23,.23],[-.174,.364,.364],[-.088,.474,.474],[0,.531,.531],[.023,.537,.537],[.038,.509,.509],[-.063,.45,.45],[-.152,.343,.343],[-.169,.17,.17],[-.17,0,0]];
+  lathe(shape,[0x271d20,0x3a2927,0x3c3537,0x24242a,0xcd8750,0xfbd490,0x312e33,0x31232a,0x3e2924,0x43302b],0,gl?44:18);
+  tube([-.413,-.05,-.1],[-.784,.178,-.48],.045,.042,0x573222);
+  loop(.5,.019,0,.118,.096,.024,0xae7342,true);
+  for(let i=0;i<(gl?26:13);i++){
+   let u=i*2.4,r=.425*sqrt(i/(gl?26:13));
+   chestnut(r*cos(u),.058-r*.18,r*sin(u),.074+.017*cos(i))
+  }
+ });
+ const spoon=streetModel(()=>{
+  tube([0,-.025,0],[0,.58,0],.026,.02,0x7d4522);
+  tube([0,.52,0],[0,.722,0],.022,.02,0xe3a05c);
+  oval(0,.776,0,.108,.151,.036,0xd99044)
+ });
+ const cloud=streetModel(()=>oval(0,0,0,1,.91,1,0xffebc9,8));
+ return {body,head,upper,lower,glove,nut,pan,spoon,cloud}
+}
+
+
+function drawLu(b,t){
+ const m=luArt??=buildLu(),c=b.cast;
+ const emerge=b.phase==='won'?clamp((b.at-t-2.31)/1.09,0,1):clamp((t-b.at)/.44,0,1);
+ if(!emerge)return;
+ let wind=c?clamp((t-c.start)/(c.at-c.start),0,1):0;
+ let pose=c?sin(wind*PI*.5)*clamp(1-(t-c.at)/.54,0,1):0;
+ let slam=pose*clamp((wind-.76)/.24,0,1)**2;
+ let s=b.s*(1-(1-emerge)**3),A=rot(.072*slam,b.angle,.026*sin(t*2.4));
+ let foot=add(b.foot,[0,s*(.027+.021*sin(t*3)-.042*max(0,1-10*(t-b.lastHit))),0]);
+ function part(shape,p,r=I,k=1){render(shape,add(foot,mul(turn(A,p),s)),r.map(v=>mul(turn(A,v),s*k)))}
+ function arm(shape,p,q){let v=sub(q,p),x=unit(cross(v,Z));part(shape,p,[x,v,cross(x,unit(v))])}
+ render(shadow,add(b.foot,[0,.038,0]),[mul(X,s*1.94),Y,mul(Z,s*1.21)]);
+ part(m.body,O);
+ let tilt=Math.atan2(foot[1]+s*2.42-player[1],max(s,bossDistance(player,foot)));
+ part(m.head,[0,2.524,.008],rot(.07+clamp(tilt,-.49,.42)*.64+.14*slam,.108*sin(t*1.85),.063*cos(t*2.37)));
+ const lift=pose*.48-slam*.53,bob=.058*sin(t*4.3);
+ const pan=[.045,1.35+bob+lift,.786+.122*slam],R=rot(.22+.11*sin(t*4.3)-lift*.49,0,.04*sin(3*t));
+ let hands=[add(pan,turn(R,[-.729,.145,-.416])),[.654+.057*cos(4.2*t),1.66+pose*.58-slam*.57+.062*sin(4.3*t),.517]];
+ for(let i=0;i<2;i++){
+  let j=i===0?-1:1,u=[j*.416,2.016,0],e=[j*.643,1.694+lift*.54,.102],w=hands[i];
+  arm(m.upper,u,e);arm(m.lower,e,w);part(m.glove,w)
+ }
+ part(m.pan,pan,R);
+ part(m.spoon,hands[1],rot(.25+.63*slam,0,1.941+sin(t*4)*.172-pose*1.55+slam*1.3));
+ for(let j=0;j<4;j++){
+  let f=(t*.94+j*.253)%1;
+  part(m.cloud,add(pan,[-.284+.17*j+.06*sin(f*7+j),.16+.51*f,.166]),I,.043*sin(PI*f));
+  part(m.nut,add(pan,[-.32+.19*j,.09+(.163+pose*.386)*abs(sin(5*t+j)),.09]),rot(t*4,j),.071)
+ }
+ if(!c)return;
+ let wok=c.kind==='wok',start=add(foot,mul(turn(A,pan),s));
+ for(let [i,dest] of c.marks.entries()){
+  if(t<c.at){
+   const f=clamp((wind-.28)/.72,0,1),at=add(add(mul(start,1-f),mul(dest,f)),[0,s*(b.s>1?2:.72)*sin(f*PI),0]);
+   if(wok){
+    const a=rot(.45+f*2.68,t,0);
+    if(f>0)render(m.pan,at,a.map(q=>mul(q,c.radius*(.56+f*.83))))
+   }else for(let j=0;j<5;j++){
+    let a=j*2.4,r=(j===0?0:c.radius*.63)*sin(f*PI*.61);
+    render(m.nut,add(at,[r*cos(a),(.13+.25*sin(j))*(b.s>1?4:1),r*sin(a)]),rot(j+t*6,t*2+i).map(q=>mul(q,c.radius*(.18+.12*f))))
+   }
+  }
+ }
+}
+function luCast(b,c,users){
+ c.air=b.lastAir;
+ c.radius=b.s>1?(c.kind==='wok'?5.95:3.91):(c.kind==='wok'?1.69:1.11);
+ c.marks=users.map(u=>[u.p[0],c.air?u.p[1]:b.foot[1],u.p[2]]);
+}
+function inLuCircle(c,p){
+ return c.marks.some(q=>bossDistance(q,p)<=c.radius&&abs(p[1]-q[1])<=(c.air?c.radius:3))
+}
+function luImpact(b,c,t,near){
+ const dead=[],ids=near.filter(u=>(!battle||u.shield<=t)&&inLuCircle(c,u.p)).map(u=>u.id);
+ if(c.kind==='wok'){
+  for(let i=0;i<things.length;i++){
+   const o=things[i];if(!o.alive||o.actor||!!o.tower!==(b.s>1))continue;
+   if(c.marks.some(q=>{
+    let v=add(q,[0,c.air?0:b.s>1?1.54:.86,0]),p=closestPoint(o,v);
+    return hypot(...sub(v,p))<c.radius&&linked(v,p)
+   }))dead.push(i)
+  }
+ }
+ let e={t:'bossImpact',round:battle?.id,skill:c.kind,p:c.marks[0],ids,dead};
+ if(battle)tellGuests(e);bossImpact(e);
+ c.hit=ids;c.finished=true;c.updated=t
+}
+function luMarks(c,t){
+ const k=clamp((t-c.start)/(c.at-c.start),0,1);
+ for(let p of c.marks){
+  const center=add(p,[0,c.air?0:raid.s>1?.165:.053,0]);
+  for(let j of [1,k]){
+   if(j<=.003)continue;
+   let rad=c.radius*j*(t<c.at?1:1+(t-c.at)*.73);
+   render(bossDecal(c.kind),center,rot(0,t*j,0).map(v=>mul(v,rad)));
+   if(c.air)render(bossDecal(c.kind),center,rot(PI*.5,raid.angle,0).map(v=>mul(v,rad)))
+  }
+ }
+}
+
+
 let yeMeshes;
 function buildYe(){
  const snow=0xfffcf8,fold=0xdddff0,skin=0xffc9a6,gold=0xffb71a,dark=0x131928,hair=0x30222a;
@@ -4703,7 +4962,8 @@ function drawBoss(){
   mark('arrival',b.foot,(.94+.075*sin(6*t))*b.s,t);
   mark('arrival',b.foot,(.62+.09*cos(6*t))*b.s,-t)
  }else{
-  if(c&&bossSkills[c.kind].air)drawAirSkill(c,t,mark);
+  if(c&&b.type==='lu')luMarks(c,t);
+  else if(c&&bossSkills[c.kind].air)drawAirSkill(c,t,mark);
   else if(c){
    const k=clamp((t-c.start)/(c.at-c.start),0,1);
    for(let p of c.marks){
@@ -4745,7 +5005,7 @@ function bossOverlay(){
  if(c&&!c.finished&&(t<c.at||bossSkills[c.kind].air)){
   const p=c.marks[0],d=bossDistance(p,player),k=clamp((t-c.start)/(c.at-c.start),0,1);
   const air=bossSkills[c.kind].air;
-  const danger=air?insideAirSkill(c,player):player[1]-p[1]<=3&&(c.kind==='photo'?
+  const danger=b.type==='lu'?inLuCircle(c,player):air?insideAirSkill(c,player):player[1]-p[1]<=3&&(c.kind==='photo'?
    c.marks.some(q=>abs(q[0]-player[0])<c.radius&&abs(q[2]-player[2])<c.radius):d<=c.radius);
   if(danger&&inBossArena(player,b)){
    let color='#'+bossSkills[c.kind].color.toString(16).padStart(6,'0');
@@ -4777,9 +5037,9 @@ function bossHUD(){
  $('bossBar').hidden=!bossActive();$('hud').classList.toggle('hasBoss',bossActive());
  if(!b){bossNotice='';return}
  const def=bossRoster[b.type],c=b.cast;
- const tag=b.phase+':'+b.at+':'+(c?.start??'');
+ const tag=b.type+':'+b.phase+':'+b.at+':'+(c?.start??'');
  if(tag!==bossNotice){
-  bossNotice=tag;
+  bossNotice=tag;$('bossCard').classList.toggle('chef',b.type==='lu');
   for(let icon of $('bossCard').querySelectorAll('.bossPortrait'))icon.style.display=icon.dataset.portrait===def.portrait?'':'none';
   if(b.phase==='warn'){
    for(let i=0;i<3;i++)sound(277,554,.29,.114,'triangle',i*.33)
@@ -4792,8 +5052,8 @@ function bossHUD(){
  if(b.phase!=='active'){
   const warn=b.phase==='warn',won=b.phase==='won';
   $('bossTitle').textContent=def.name;
-  $('bossRibbon').textContent=warn?'BOSS 来袭':won?'挑战成功':'派对结束';
-  $('bossCopy').textContent=warn?place+(b.s>1?' · 当心空中追击':' · 留意地面预警'):won?(b.contributors.includes(localBossId())?'击败奖励  +3,000 分':'队友完成了挑战'):'时间到，下次再见！';
+  $('bossRibbon').textContent=warn?(b.type==='lu'?'炒坊开张':'BOSS 来袭'):won?'挑战成功':b.type==='lu'?'炒坊打烊':'派对结束';
+  $('bossCopy').textContent=warn?(b.type==='lu'?'躲开红圈，打空血条！':place+(b.s>1?' · 当心空中追击':' · 留意地面预警')):won?(b.contributors.includes(localBossId())?'击败奖励  +3,000 分':'队友完成了挑战'):'时间到，下次再见！';
   $('bossCount').textContent=warn?max(1,Math.ceil(b.at-t)):won?'★':'';
   return
  }
@@ -4810,7 +5070,7 @@ function bossHUD(){
  let cue=urgent?'半血加速 · 注意躲避':'瞄准 Boss · 持续攻击';
  if(!inBossArena(player,b))cue='位置 · '+place;
  else if(bossPenalty&&t-bossPenalty.at<1.45){
-  cue={punch:'被击退！',photo:'合影成功 · 减速，Boss 回复 4%',wave:'碰到星环 · 能量 −35',
+  cue={chestnut:'被板栗击退！',wok:'被炒锅击退！',punch:'被击退！',photo:'合影成功 · 减速，Boss 回复 4%',wave:'碰到星环 · 能量 −35',
    planes:'纸飞机命中 · 能量 −25',halo:'星环下压 · 能量 −40',bubbles:'泡泡缠身 · 减速，Boss 回复 2%'}[bossPenalty.kind]
  }else if(c&&!c.finished){
   cue=bossSkills[c.kind].name+' · '+bossSkills[c.kind].hint;
