@@ -449,17 +449,6 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 #bossCopy{position:absolute;left:32%;bottom:.95em;font-size:.9em;color:#ffdf60}
 #bossCount{position:absolute;right:4%;font:italic 1000 4.3em/1 Arial;color:var(--warm);text-shadow:.045em .055em #db482a}
 #bossBar{top:var(--edge);width:min(59vw,880px);transform:translateX(-50%);font-size:clamp(13px,1.2vw,19px);filter:drop-shadow(0 2px 0 #02091888)}
-#bossPlate{background:linear-gradient(110deg,#2c1828,#0b1528 48%);padding:.32em .65em .41em;transform:skewX(-7deg);border:2px solid #090f1e;border-radius:6px}
-#bossLine{display:flex;gap:.55em;align-items:center;line-height:1.25;font-variant-numeric:tabular-nums}
-#bossLine b{color:#131925;background:var(--warm);text-shadow:none;font:italic 1000 .87em Arial;padding:.12em .38em}
-#bossName{letter-spacing:.04em}
-#bossHealth{margin-left:auto;font:bold .94em Arial}
-#bossTimer{color:#ffdf6b;font:bold .94em Arial}
-#bossTrack{height:clamp(12px,1.3vw,20px);background:#411c2f;margin-top:.28em;position:relative;overflow:hidden;border-radius:2px}
-#bossTrack>*{position:absolute;inset:0;transform-origin:left}
-#bossDelay{background:#ffe8b0;transition:transform .42s ease-out}
-#bossLife{background:linear-gradient(#ffb45c 12%,#ff6342 17%,#f33349 76%,#c21a46 78%)}
-#bossTrack i{background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#100c2088 calc(5% - 2px) 5%)}
 #bossCue,#bossRound{display:inline-block;background:#071328e8;color:#ffe78f;padding:.3em .86em;border-radius:0 0 6px 6px;font-size:.89em}
 #bossCue.alert{background:#a22529;color:white}
 #bossRound{color:white;background:#122944}
@@ -480,26 +469,67 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 }
 @media(max-height:540px) and (orientation:landscape){
  #bossBar{width:49vw;font-size:11px;top:9px}
- #bossTrack{height:9px}#bossPlate{padding:.2em .55em .32em}
  #bossCue,#bossRound{font-size:10px;padding:.24em .39em}
  #bossCard{top:40%}
 }
-/* One click starts the chef encounter; no extra controls in play. */
+/* Boss rumble and leader selection. */
 .hero{width:min(44vw,58vh);top:49.5%}
-#luPlay{width:87.4%;height:min(4.8vw,8.2vh);margin:3.7% auto 0;transform:skewX(-7deg);background:linear-gradient(#ffb454,#ff7735);font-size:min(1.85vw,3.25vh);color:#341828;box-shadow:2px 4px 0 #091120,inset 0 3px #ffe39d}
-#luPlay span{font:bold italic .75em Arial;color:#ffdb87;background:#431e1c;padding:.14em .54em;border-radius:3px}
-#luPlay svg{height:1.98em;width:2.14em;transform:skewX(7deg)}
-#luPlay:hover{filter:brightness(1.1);transform:skewX(-7deg) translateY(-2px)}
+#rumble{width:87.4%;height:min(4.8vw,8.2vh);margin:3.7% auto 0;transform:skewX(-7deg);background:linear-gradient(#ffb454,#ff7735);font-size:min(1.85vw,3.25vh);color:#341828;box-shadow:2px 4px 0 #091120,inset 0 3px #ffe39d}
+#rumble span{font:bold italic .75em Arial;color:#ffdb87;background:#431e1c;padding:.14em .54em;border-radius:3px}
+#rumble svg{height:1.98em;width:2.14em;transform:skewX(7deg)}
+#rumble:hover{filter:brightness(1.1);transform:skewX(-7deg) translateY(-2px)}
 #bossSelect{display:flex;gap:9px;justify-content:center}
 #bossSelect button{width:44%;margin:0 0 13px;font-size:clamp(12px,2.2vh,16px);min-height:36px;background:#ffce8a;transform:skewX(-5deg)}
-#bossSelect #inviteLu{background:#ff9b4e}
+
 #roomBoss{padding:6px 15px;margin:12px auto 4px;font-size:14px;background:#ffdc92;border-width:2px;box-shadow:0 2px 0 #061425}
 #roomBoss:disabled{cursor:default;opacity:1}
-#bossCard.chef .bill{background:linear-gradient(110deg,#ffb028 30%,#723114 30.3%,#341827)}
-#bossCard.chef #bossTitle{text-shadow:.05em .06em #bf5d18}
-#bossCard.chef #bossCopy{font-size:.84em}
-@media(max-aspect-ratio:1/1){.hero{width:min(88vw,49vh);top:auto;bottom:4%}#luPlay{width:95.4%;height:min(11vw,6vh);font-size:min(4.56vw,2.82vh)}}
+@media(max-aspect-ratio:1/1){.hero{width:min(88vw,49vh);top:auto;bottom:4%}#rumble{width:95.4%;height:min(11vw,6vh);font-size:min(4.56vw,2.82vh)}}
 @media(max-height:540px) and (orientation:landscape){.hero{width:min(44vw,54vh)}.record{font-size:10px}#configure button{font-size:11px}}
+#bossMenu{padding:clamp(12px,2.6vmin,26px);background:radial-gradient(ellipse at top,#23426c,#08172d 77%);text-align:center;border:3px solid #0a1221;border-radius:18px;color:white;width:min(860px,94vw,151vh);box-shadow:0 6px 0 #07101e;overflow:auto;touch-action:pan-y}
+#bossMenu::backdrop{background:#040d20c9}
+#bossMenu h2{margin:0;font-size:clamp(20px,4.6vmin,38px);letter-spacing:.04em;font-style:italic;color:#ffdd4b}
+#bossMenu p{margin:.45em auto 1.15em;font-size:clamp(11px,2vmin,16px);color:#d2e6ff}
+#bossClose{position:absolute;right:3%;top:4%;border-radius:50%;width:2em;height:2em}
+#bossGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,1.8vmin,18px)}
+#bossGrid button{display:flex;flex-direction:column;gap:0;background:radial-gradient(#fffa 1px,transparent 1.2px) 0 0/7px 7px,linear-gradient(137deg,#fffc,var(--tint) 60%),var(--tint);overflow:hidden;padding-top:.42em;box-shadow:0 3px 0 #030e20,inset 0 0 0 3px #fff7;font-size:clamp(13px,2.6vmin,23px);border-width:2px}
+#bossGrid svg{width:100%;height:min(18vh,16vw);stroke:none;filter:drop-shadow(2px 2px 0 #fff)}
+#bossGrid strong,#bossGrid small{width:100%;display:block;line-height:1.18;background:#0e1c32;color:var(--tint);padding:.43em 0 .23em}
+#bossGrid small{color:#f3f9ff;font-size:.68em;padding:0 0 .92em}
+#bossGrid button:hover,#bossGrid button:focus-visible{transform:translateY(-3px);border-color:var(--tint)}
+#bossGrid button:hover svg{transform:scale(1.04)}
+#bossCard .bill{background:linear-gradient(106deg,var(--tint) 30%,#1e3152 30.4%,#091326)}
+#bossTitle{font-size:1.94em}
+#bossCopy{font-size:.828em}
+#bossRows{display:grid;gap:.22em;transform:skewX(-5deg)}
+.bossRow{background:linear-gradient(100deg,#0d172e,#071127ed);box-shadow:0 2px 0 #04091488;display:grid;grid-template-columns:7.55em 1fr 6.6em 2.55em;align-items:center;gap:.5em;padding:.28em .6em;border:2px solid #091020;border-radius:5px;line-height:1.15}
+.bossRow.aimed{border-color:var(--tint)}
+.bossRow b{color:var(--tint);font-size:.99em}
+.bossRow span,.bossRow small{font:bold .91em Arial;white-space:nowrap}
+.bossRow small{color:#ffdc7a}
+.bossTrack{height:1em;background:#411c2f;position:relative;overflow:hidden;border-radius:2px}
+.bossTrack>*{position:absolute;inset:0;transform-origin:left}
+.bossTrack em{background:white;transition:transform .42s ease-out}
+.bossTrack div{background:linear-gradient(#fff8 0 13%,transparent 17% 75%,#0003 79%),var(--tint)}
+.bossTrack i{background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#100c2077 calc(5% - 2px) 5%)}
+#bossNews{position:absolute;top:27%;left:50%;transform:translateX(-50%) skew(-5deg);max-width:96%;white-space:pre;width:max-content;background:#0b192ff5;color:white;border:2px solid #ffdb40;border-radius:6px;box-shadow:2px 3px 0 #071021;font-size:min(21px,3.7vw,3.35vh);line-height:1.7;padding:.4em .92em;text-align:center;animation:bossPop .25s ease-out}
+#invitePick{font:inherit;font-size:15px;max-width:50%;margin-bottom:13px;background:white;border:2px solid;border-radius:6px}
+@media(max-width:640px) and (orientation:portrait){
+ #bossGrid{grid-template-columns:repeat(2,1fr)}
+ #bossGrid button{font-size:min(4.3vw,2.5vh)}
+ #bossGrid svg{height:min(29vw,14vh)}
+ #bossNews{top:31%}
+ .hasBoss #location,.touch .hasBoss #location,.hasBoss #homeTrip,.touch .hasBoss #homeTrip{top:calc(var(--edge) + 202px)}
+}
+@media(max-width:950px){
+ .bossRow{gap:.25em;grid-template-columns:7.1em 1fr 6.3em 2.3em;padding:.19em .42em}
+ .bossRow span{font-size:.84em}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #bossNews{top:32%}
+ #bossGrid svg{height:16vh}
+ #bossGrid button{font-size:3.5vh}
+ #bossMenu p{margin:.24em auto .6em}
+}
 </style>
 </head>
 <body>
@@ -561,12 +591,17 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="big yellow" id="timed"><svg><use href="#clock"/></svg>60秒挑战</button>
 <button class="big" id="free"><svg><use href="#inf"/></svg>自由模式</button>
 </div>
-<button id="luPlay"><svg><use href="#luFace"/></svg>挑战炒坊陆姐 <span>BOSS</span></button>
+<button id="rumble"><svg><use href="#cup"/></svg>Boss 混战 <span>选择首领</span></button>
 <button id="partyOpen"><svg><use href="#crew"/></svg>局域网联机 <span>组队 / PK</span></button>
 <div id="configure"><button id="gearMenu"><svg><use href="#pack"/></svg>装备库</button><button id="zoneMenu"><svg><use href="#pin"/></svg><span id="spawn">接待大厅</span></button></div>
 <div class="record"><svg><use href="#cup"/></svg>挑战最高分 <strong id="best">0</strong></div>
 </div>
 </section>
+<dialog id="bossMenu" aria-labelledby="rumbleTitle">
+<button id="bossClose" aria-label="关闭"><svg><use href="#cross"/></svg></button>
+<h2 id="rumbleTitle">Boss 混战</h2><p>选一位首领开战，另有 1–2 位随机登场</p>
+<div id="bossGrid"></div>
+</dialog>
 <div id="hud" hidden>
 <div class="scores"><small id="modeLabel">拆迁得分</small><b id="score">0</b><div id="amount">已拆 0 / 0</div></div>
 <div id="timebox"><svg><use href="#clock"/></svg><b id="time">60</b></div>
@@ -601,11 +636,9 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
   <span id="bossRibbon"></span><strong id="bossTitle"></strong><span id="bossCopy"></span><b id="bossCount"></b>
  </div>
 </div>
+<div id="bossNews" role="status" hidden></div>
 <div id="bossBar" hidden>
- <div id="bossPlate">
-  <div id="bossLine"><b>BOSS</b><span id="bossName"></span><span id="bossHealth"></span><span id="bossTimer"></span></div>
-  <div id="bossTrack"><div id="bossDelay"></div><div id="bossLife"></div><i></i></div>
- </div>
+ <div id="bossRows"></div>
  <span id="bossRound" hidden></span><span id="bossCue"></span>
 </div>
 <div id="target"></div>
@@ -677,7 +710,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 </div>
 <input id="shareUrl" readonly hidden aria-label="邀请链接">
 <div id="roomModes"><button data-kind="coop">组队拆迁</button><button data-kind="pk">分队 PK</button><button id="flipTeam">换队</button></div>
-<button id="roomBoss" hidden>本局 Boss · 叶老板</button>
+<button id="roomBoss" hidden>首领 · 随机混战</button>
 <div id="roomRules"></div>
 <div id="roster"></div>
 <div class="roomFooter"><button id="quitParty">退出房间</button><button id="roomAction" class="yellow">开始游戏</button></div>
@@ -689,7 +722,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div class="dialog">
 <button id="close" title="关闭" aria-label="关闭"><svg><use href="#cross"/></svg></button>
 <h1 id="title">玩法说明</h1><div id="details"></div>
-<div id="bossSelect"><button id="inviteBoss" hidden>邀请叶老板</button><button id="inviteLu" hidden>邀请炒坊陆姐</button></div>
+<div id="bossSelect" hidden><select id="invitePick" aria-label="挑选首领"></select><button id="inviteBoss">邀请 Boss</button></div>
 <button id="pauseGear" hidden>更换装备</button><button class="big yellow" id="primary">继续拆迁</button>
 <div id="alternates"><button id="retry">重新开始</button><button id="back">返回主界面</button></div>
 </div></section>
@@ -2664,8 +2697,7 @@ function advanceComets(dt){
  let t=intersects(v.p,v.d,o,dist,.041);
  if(t<dist){impact=o;dist=t}
  }
- const boss=bossBox();
- if(boss){
+ for(const boss of bossBoxes()){
   const t=intersects(v.p,v.d,boss,dist,.041);
   if(t<dist){impact=boss;dist=t}
  }
@@ -2693,10 +2725,10 @@ function controls(){
  return touchMode?'<div>左侧摇杆<span>移动</span></div><div>滑动屏幕<span>转动视角</span></div><div>长按装备键<span>连续使用</span></div><div>狙击枪<span>点击开镜键</span></div><div>点击小闪电<span>释放冲击波</span></div><div>点击装备名<span>更换装备</span></div><div>破窗后向前<span>飞到室外</span></div><div>按住 ▲<span>上升，松开下落</span></div>':'<div>W A S D<span>移动</span></div><div>鼠标移动或拖动<span>瞄准</span></div><div>左键或 J<span>长按连续使用</span></div><div>E<span>释放冲击波</span></div><div>狙击枪右键或 F<span>切换开镜</span></div><div>方向键<span>转动视角</span></div><div>空格<span>按住上升，松开下落</span></div><div>C / Shift<span>快速下降 / 加速</span></div><div>R<span>返回窗边</span></div><div>Q<span>打开装备库</span></div><div>1 – 4 / 滚轮<span>快速切换装备</span></div><div>P / Esc<span>暂停</span></div>'
 }
 function dialog(title,html,button,callback,alt=false,closable=true){
- $('inviteLu').hidden=$('inviteBoss').hidden=state!=='pause'||timed||!!battle||!!raid;
+ $('bossSelect').hidden=state!=='pause'||timed||!!battle||!!raids.length;
  $('pauseGear').hidden=state!=='pause';$('title').textContent=title;$('details').innerHTML=html;$('primary').textContent=button;$('primary').onclick=callback;$('alternates').hidden=!alt;$('close').hidden=!closable;$('close').onclick=callback;$('overlay').hidden=false
 }
-$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>主菜单点「挑战炒坊陆姐」。躲开板栗和炒锅的红圈，在倒计时结束前打空血条。自由模式暂停后可邀请陆姐或叶老板。联机房主可点击房间里的 Boss 名称切换。</p>','知道了',()=>{$('overlay').hidden=true});
+$('how').onclick=()=>dialog('玩法说明',controls()+'<p>打碎落地窗，向前移动就能飞出办公室。自由模式可用区域菜单直达街道路口。黄色准星表示可以命中。</p><p>点「Boss 混战」选择首领，或在自由模式暂停后邀请。每波随机出现 2–3 位，彼此也会攻击。击倒后可能有人前来复仇。联机房主可点击房间里的首领名称切换。</p>','知道了',()=>{$('overlay').hidden=true});
 function clearControls(){
  keys={};hold=false;risers=0;boostTap=false;drag=joy=null;jx=jz=0;$('stick').firstElementChild.style.transform='';
  if(document.pointerLockElement)document.exitPointerLock()
@@ -2730,14 +2762,14 @@ document.addEventListener('pointerlockchange',()=>{let had=locked;locked=documen
 function resume(){
  $('overlay').hidden=true;state='play';last=performance.now();unlock();capture()
 }
-function start(isTimed,chef=false){
+function start(isTimed,leader=null){
  $('retry').hidden=false;timed=isTimed;player=zones[zone].p.slice();yaw=zones[zone].yaw;pitch=zones[zone].pitch;fxList=[];changeTimer=0;$('location').disabled=timed;moveTime=moveSpeed=0;
  score=broken=combo=streak=power=elapsed=attack=flash=shake=shock=bestChain=ending=hitMark=0;
  hitDue=false;particles=[];dust=[];popups=[];target=null;guide=6;resetDistrict();resetTools();setTravel(zones[zone]);notice=guideOnStart();
  things.forEach(o=>o.alive=true);clearControls();navPlay(true);$('timebox').hidden=!timed;
  $('modeLabel').textContent=timed?'拆迁得分':'自由拆迁';$('time').textContent='60';$('time').style.color='white';
  resetBoss(!timed);
- if(chef&&!timed&&!battle){preferredBoss='lu';nextBossAt=0;advanceBoss(0);guide=0}
+ if(leader&&!timed&&!battle){preferredBoss=bossChoice(leader);nextBossAt=0;advanceBoss(0);guide=0}
  shouldLock=true;resume();ding();hud()
 }
 function pauseDetails(){
@@ -2753,7 +2785,7 @@ function finishGame(){
  $('retry').hidden=true
 }
 $('back').onclick=()=>{if(room){exitParty();return}back();$('retry').hidden=false};
-$('retry').onclick=()=>{if(!room)start(timed,preferredBoss==='lu'&&!timed)};
+$('retry').onclick=()=>{if(!room)start(timed,!timed&&preferredBoss!=='random'?preferredBoss:null)};
 $('timed').onclick=()=>start(true);$('free').onclick=()=>start(false);$('pause').onclick=pauseGame;
 function look(dx,dy){let sensitivity=1-.68*lens;dx*=sensitivity;dy*=sensitivity;yaw+=clamp(dx,-200,200)*.00285;pitch=clamp(pitch-dy*.00285,-1.34,1.18)}
 window.addEventListener('keydown',e=>{
@@ -2836,8 +2868,7 @@ function cast(d=forward(),far=gear.reach,thick=.023,pierce=false){
  let u=intersects(player,d,o,t,thick);
  if(u<t){if(pierce)list.push([u,o]);else{t=u;first=o}}
  }
- const boss=bossBox();
- if(boss){
+ for(const boss of bossBoxes()){
   let u=intersects(player,d,boss,t,thick);
   if(u<t){if(pierce)list.push([u,boss]);else{t=u;first=boss}}
  }
@@ -2845,8 +2876,8 @@ function cast(d=forward(),far=gear.reach,thick=.023,pierce=false){
  return {o:pierce?list[0]?.[1]:first,end:add(player,mul(d,t)),all:list.map(q=>q[1])}
 }
 function nearArea(pos,radius){
- let group=things.filter(o=>areaTarget(pos,o,radius)),boss=bossBox();
- if(boss&&areaTarget(pos,boss,radius))group.push(boss);
+ let group=things.filter(o=>areaTarget(pos,o,radius));
+ for(const boss of bossBoxes())if(areaTarget(pos,boss,radius))group.push(boss);
  return group
 }
 function traceGear(d){
@@ -2928,7 +2959,7 @@ function resolveImpact(id,targets,first){
  register();let before=broken,points=0;
  let damage=0;
  for(let o of targets){
-  if(o.boss)damage=damageBoss(id,id===ZOOM?zoomed:id===SURGE&&surgeCount===0,0);
+  if(o.boss)damage+=damageBoss(o.boss,id,id===ZOOM?zoomed:id===SURGE&&surgeCount===0,0);
   else points+=destroy(o,targets.size>4,id)
  }
  score+=damage;
@@ -2952,7 +2983,7 @@ function blast(){
  let victims=nearArea(player,flying?12.5:3.48);
  if(!victims.length){notice=flying?'靠近可拆物品再释放':'靠近工位再释放';guide=1.7;return}
  register();let before=broken,pts=0,damage=0;
- for(let o of victims)if(o.boss)damage=damageBoss(4,false,0);else pts+=destroy(o,true);
+ for(let o of victims)if(o.boss)damage+=damageBoss(o.boss,4,false,0);else pts+=destroy(o,true);
  score+=damage;
  shock=.64;shake=.153;flash=.158;power=0;guide=0;
  if(damage)bossNumber(damage);
@@ -2962,7 +2993,7 @@ function blast(){
 function simulate(dt){
  elapsed+=dt;updateDistrict(dt);if(fighting())walk(dt);
  if(!battle&&!timed)advanceBoss(elapsed);
- if(raid)frameBossEntrance(dt);
+ if(raids.some(inWave))frameBossEntrance(dt);
  target=aim();updateFX(dt);
  shake*=Math.exp(-13*dt);flash=max(0,flash-dt);shock=max(0,shock-dt);hitMark=max(0,hitMark-dt);guide=max(0,guide-dt);streak=max(0,streak-dt);
  attack=max(0,attack-dt);if(attack<=gear.cycle*(gear.ranged?.955:.61)&&hitDue){hitDue=false;hit()}
@@ -2987,7 +3018,7 @@ function simulate(dt){
  }
  particles=particles.filter(g=>g.life>0);dust=dust.filter(s=>{s.x+=dt*s.dx;s.y+=dt*s.dy;s.dy+=dt*760;return (s.life-=dt)>0});popups=popups.filter(p=>(p.t-=dt)>0);
  if(battle)return;
- if(broken===things.length&&!raid)ending+=dt;
+ if(broken===things.length&&!raids.length)ending+=dt;
  if(ending>.72||timed&&elapsed>=60)finishGame()
 }
 function hud(){
@@ -3089,8 +3120,8 @@ function moveStep(x,y,z){
  if(y<floorAt-.48)return;
  y=max(y,floorAt)
  }
- if(bossActive()&&y<raid.foot[1]+3.1*raid.s&&y>=raid.foot[1]&&
-    bossDistance([x,y,z],raid.foot)<min(.61*raid.s,bossDistance(player,raid.foot)))return;
+ if(raids.some(b=>bossActive(b)&&y<b.foot[1]+3.1*b.s&&y>=b.foot[1]&&
+    bossDistance([x,y,z],b.foot)<min(.61*b.s,bossDistance(player,b.foot))))return;
  player[0]=x;player[1]=y;player[2]=z
 }
 function vertical(dt,up,drop){
@@ -3466,7 +3497,7 @@ function drawPlay(t){
  let delta=attack>0?1-attack/gear.cycle:0,wind=delta<.22?sin(delta/.22*1.57):delta<.43?cos((delta-.22)/.21*1.57):0;
  let slam=delta<.2?0:delta<.423?sin((delta-.2)/.223*PI/2):Math.pow(cos((delta-.423)/.577*PI/2),2);
  let z=shock/.64;
- begin(add(player,[between(-shake,shake)*.3,between(-shake,shake)*.3+(grounded?.021*sin(moveTime)*moveSpeed:0)-landing,0]),yaw+between(-shake,shake)*.11,pitch+between(-shake,shake)*.15,(clamp(1.22+(1.32-aspect)*.27,1.15,1.61)+(bossActive()?(aspect<.6?.26:.17):0))/(1+1.81*lens)+z*.117,shake*.15*sin(t*135));
+ begin(add(player,[between(-shake,shake)*.3,between(-shake,shake)*.3+(grounded?.021*sin(moveTime)*moveSpeed:0)-landing,0]),yaw+between(-shake,shake)*.11,pitch+between(-shake,shake)*.15,(clamp(1.22+(1.32-aspect)*.27,1.15,1.61)+(raids.some(bossActive)?(aspect<.6?.26:.17):0))/(1+1.81*lens)+z*.117,shake*.15*sin(t*135));
  office();
  drawBoss();if(battle)drawFriends();
  for(let g of particles){
@@ -3881,7 +3912,7 @@ function canStart(){
 }
 function shareLobby(){
  const players=room.members.map(({id,name,team,ready})=>({id,name,team,ready}));
- for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode,bossType:room.bossType==='lu'?'lu':'ye'});
+ for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode,bossType:bossChoice(room.bossType)});
  if(state==='menu')drawRoom()
 }
 function drawRoom(){
@@ -3897,7 +3928,7 @@ function drawRoom(){
  $('flipTeam').hidden=!pk||(!r.host&&r.members.length===4);
  $('flipTeam').textContent=r.members.length===4?(r.arrange?'取消':'调队'):'换队';
  $('roomBoss').hidden=false;$('roomBoss').disabled=!r.host;
- $('roomBoss').textContent='本局 Boss · '+(r.bossType==='lu'?'炒坊陆姐':'叶老板')+(r.host?'　⇄ 切换':'');
+ $('roomBoss').textContent='首领 · '+bossLabel(r.bossType)+(r.host?'　⇄ 切换':'');
  $('roomRules').textContent=pk?'120 秒内先得 5 分的队伍获胜。击破对方护盾得 1 分，队友互不伤害。':'120 秒内合力拆掉 120 件物品。共享场景，可切换区域，队友互不伤害。';
  if(r.arrange)$('roomRules').textContent='点选一位好友与你同队，另外两人自动组队。调队后所有好友需重新准备。';
  const list=$('roster');list.replaceChildren();
@@ -3936,7 +3967,7 @@ function swapTeam(u){
 function receiveLobby(m){
  if(!Array.isArray(m.players)||m.players.length>4||!m.players.some(p=>p.id===m.id))return;
  if(new Set(m.players.map(v=>v.id)).size!==m.players.length||!m.players.every(v=>[0,1,2,3].includes(v.id)))return;
- room.bossType=m.bossType==='lu'?'lu':'ye';room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
+ room.bossType=bossChoice(m.bossType);room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
  room.members=m.players.map(v=>({...member(v.id,safeAlias(v.name),v.team?1:0),ready:!!v.ready}));
  clearTimeout(room.deadline);
  if(!battle&&state==='menu')drawRoom()
@@ -4101,14 +4132,20 @@ window.addEventListener('hashchange',()=>{if(state==='menu'&&!room)inviteEntry()
 <script>
 'use strict';
 // The round owner advances the encounter. All times use the existing game/round clock.
-let preferredBoss='ye';
-$('luPlay').onclick=()=>start(false,true);
-$('roomBoss').onclick=()=>{
- if(!room?.host||battle)return;
- room.bossType=room.bossType==='lu'?'ye':'lu';
- shareLobby()
-};
+let preferredBoss='random';
 const bossSkills={
+ paw:{name:'猫爪三连拍',hint:'躲开三枚爪印',wind:1.6,color:0xffa139,drain:22,duration:1.05},
+ yarn:{name:'回旋毛线球',hint:'横移，留意回程',wind:1.48,color:0xff7950,drain:28,duration:2.24},
+ whistle:{name:'冻干召集令',hint:'远离铃铛中心',wind:1.85,color:0xffc434,drain:15},
+ pounce:{name:'飞猫扑抱',hint:'离开飞猫航线',wind:1.25,color:0xff9933,duration:1.32},
+ cloud:{name:'棉花糖蹦床',hint:'移出糖垫',wind:1.52,color:0xff8dcc,drain:16},
+ bouquet:{name:'花环抱抱',hint:'靠近花心或远离',wind:2.2,color:0xff65bd,drain:30},
+ lullaby:{name:'晚安摇篮曲',hint:'持续移动别停下',wind:2.25,color:0xb89aff},
+ heart:{name:'爱心补给',hint:'抢走爱心阻止回血',wind:1.4,color:0xff6297,duration:2.7},
+ clock:{name:'打卡倒计时',hint:'避开旋转指针',wind:1.6,color:0x29eaff,drain:24,duration:2.3},
+ form:{name:'表格十字锁',hint:'往斜角躲',wind:1.85,color:0x58ffc4,drain:32},
+ stamp:{name:'加急盖章',hint:'最后一秒离开印章',wind:2.65,color:0xff5941,drain:18},
+ meeting:{name:'临时早会',hint:'进入蓝色签到区',wind:2.6,color:0x55caff,drain:26},
  chestnut:{name:'糖炒板栗雨',hint:'躲开红圈',wind:1.81,color:0xff3527},
  wok:{name:'大锅翻炒',hint:'躲开红圈',wind:2.15,color:0xff3527},
  punch:{name:'派对重拳',hint:'离开红圈',wind:1.95,color:0xff462f},
@@ -4122,27 +4159,42 @@ const bossRoster={
  lu:{name:'炒坊陆姐',portrait:'lu',hp:6600,perGuest:3300,seconds:80,skills:['chestnut','wok'],airSkills:['chestnut','wok'],draw:drawLu},
  ye:{name:'暴走的叶老板',portrait:'ye',hp:6600,perGuest:3300,seconds:80,skills:['punch','photo','wave'],airSkills:['planes','halo','bubbles'],draw:drawYe}
 };
-let bossIntro=null,raid=null,nextBossAt=Infinity,bossLastStep=0,bossNotice='',bossPenalty=null;
+// A wave has unique participants. Retain fallen instances briefly for their own
+// knockout banners, without retaining a hitbox or a place in the next fight.
+for(const [type,name,skills,color] of [
+ ['wang','萌宠杀手王嘉杭',['paw','yarn','whistle','pounce'],'#ffb537'],
+ ['yang','软萌可爱杨镇宇',['cloud','bouquet','lullaby','heart'],'#ff94c7'],
+ ['zhang','新晋牛马张嘉瑄',['clock','form','stamp','meeting'],'#55d5ff']
+]){
+ bossRoster[type]={name,portrait:type,hp:6600,perGuest:3300,seconds:80,skills,airSkills:skills,color,draw:drawGuestBoss}
+}
+bossRoster.lu.color='#ff9254';bossRoster.ye.color='#f9d95c';
+const bossTypes=Object.keys(bossRoster),bossOptions=['random',...bossTypes];
+const randomBoss=pool=>pool[floor(Math.random()*pool.length)];
+const bossChoice=v=>bossOptions.includes(v)?v:'random';
+const bossLabel=v=>bossRoster[bossChoice(v)]?.name||'随机混战';
+let bossIntro=null,raids=[],nextBossAt=Infinity,bossLastStep=0,bossPenalty=null,bossSerial=0;
 const bossTime=()=>battle?battle.time:elapsed;
-const bossActive=()=>raid?.phase==='active';
+const bossActive=b=>b.phase==='active';
+const inWave=b=>bossActive(b)||b.phase==='warn';
 const bossDistance=(p,q)=>hypot(p[0]-q[0],p[2]-q[2]);
 const outsideOffice=p=>!section(p[0],p[2])||p[1]<0||p[1]>3.3;
 const bossPlayers=()=>battle?room.members.filter(u=>u.hp>0):[{id:0,p:player,yaw}];
 const localBossId=()=>battle?room.id:0;
 function resetBoss(enable=false){
- preferredBoss=battle&&room.bossType==='lu'?'lu':'ye';
- bossIntro=raid=bossPenalty=null;bossNotice='';bossLastStep=0;
+ preferredBoss=battle?bossChoice(room.bossType):'random';
+ bossIntro=bossPenalty=null;raids=[];bossSerial=bossLastStep=0;
  nextBossAt=enable&&(!battle||room.host)?(battle?6+Math.random()*6:10+Math.random()*9):Infinity;
- $('bossCard').hidden=$('bossBar').hidden=true;$('hud').classList.remove('hasBoss')
+ $('bossCard').hidden=$('bossBar').hidden=$('bossNews').hidden=true;$('hud').classList.remove('hasBoss')
 }
-$('inviteLu').onclick=()=>{
- if(state!=='pause'||timed||battle||raid)return;
- preferredBoss='lu';nextBossAt=elapsed;resume()
+$('roomBoss').onclick=()=>{
+ if(!room?.host||battle)return;
+ room.bossType=bossOptions[(bossOptions.indexOf(bossChoice(room.bossType))+1)%bossOptions.length];
+ shareLobby()
 };
 $('inviteBoss').onclick=()=>{
- if(state!=='pause'||timed||battle||raid)return;
- preferredBoss='ye';
- nextBossAt=elapsed;resume()
+ if(state!=='pause'||timed||battle||raids.length)return;
+ preferredBoss=$('invitePick').value;nextBossAt=elapsed;resume()
 };
 function bossPlaceOK(p,s){
  let [x,,z]=p;
@@ -4156,7 +4208,7 @@ function bossPlaceOK(p,s){
   !skyBlocks.some(t=>!t.fallen&&overlaps(t.x,t.z,t.w,t.d))
 }
 // Prefer a clear spot in front of a player. Narrow corridors may need a side entrance.
-function findBossSpot(u,s){
+function findBossSpot(u,s,previous){
  let [x,,z]=u.p,best=-Infinity,spot=null,offset=(Math.random()-.5)*.44;
  const users=bossPlayers(),steps=s===1?32:64;
  const distances=s===1?[3.6,3.1,2.68,4.25,5.1,2.3,6,1.87]:[32,28,23,36,21,18,42,48,15,11];
@@ -4167,6 +4219,18 @@ function findBossSpot(u,s){
   if(s>1)rank-=max(0,18-d)*.42;
   if(rank<=best||!bossPlaceOK(p,s))continue;
   if(users.some(v=>bossDistance(p,v.p)<s*.7))continue;
+  if(raids.some(b=>b!==previous&&inWave(b)&&s===b.s&&bossDistance(p,b.foot)<s*1.84))continue;
+  // Avoid a front rank hiding the leader, including for nearby teammates.
+  for(const b of raids){
+   if(b===previous||!inWave(b)||b.s!==s)continue;
+   for(const v of users){
+    const eye=v.p,da=bossDistance(eye,p),db=bossDistance(eye,b.foot);
+    if(da>s*8||db>s*8)continue;
+    const delta=Math.atan2(p[0]-eye[0],p[2]-eye[2])-Math.atan2(b.foot[0]-eye[0],b.foot[2]-eye[2]);
+    const clearance=Math.atan2(.73*s,da)+Math.atan2(.73*s,db);
+    if(cos(delta)>cos(clearance))rank-=3.2
+   }
+  }
   const focus=add(p,[0,1.56*s,0]);
   if(!bossVisible(u.p,focus))rank-=8;
   else if(s===1){
@@ -4183,47 +4247,65 @@ function findBossSpot(u,s){
  }
  return spot
 }
-function inviteBoss(t,u,previous=null){
- const s=outsideOffice(u.p)?10:1,foot=findBossSpot(u,s);
- if(!foot){nextBossAt=t+2;return false}
- const type=previous?.type||preferredBoss,def=bossRoster[type];
- const total=def.hp+def.perGuest*(battle?room.members.length-1:0);
+function inviteBoss(t,u,type,previous=null,slot=0){
+ const s=outsideOffice(u.p)?10:1,foot=findBossSpot(u,s,previous);
+ if(!foot)return false;
+ const def=bossRoster[type],total=def.hp+def.perGuest*(battle?room.members.length-1:0);
  const at=t+(previous?2:4);
- raid={type,foot,s,angle:Math.atan2(u.p[0]-foot[0],u.p[2]-foot[2]),phase:'warn',at,
+ const b={id:previous?.id??++bossSerial,type,foot,s,angle:Math.atan2(u.p[0]-foot[0],u.p[2]-foot[2]),phase:'warn',at,
   end:previous?.end??min(at+def.seconds,battle?roundSecs:Infinity),
   hp:previous?.hp??total,total:previous?.total??total,turn:previous?.turn??0,airTurn:previous?.airTurn??0,
-  cast:null,next:at+2.25,lastHit:-10,contributors:previous?.contributors||[],absent:0};
- nextBossAt=Infinity;bossLastStep=t;bossPenalty=null;
+  cast:null,next:at+2.25+slot*1.62,versusAt:at+3.7+slot*1.6,lastHit:-10,contributors:previous?.contributors||[],absent:0};
+ if(previous)raids[raids.indexOf(previous)]=b;
+ else raids.push(b);
  return true
 }
-function endBoss(t,won){
- raid.phase=won?'won':'left';raid.at=t+3.4;raid.cast=null;bossPenalty=null;
- nextBossAt=raid.at+34+Math.random()*24;
- if(!won)return;
- if(battle){
-  for(let u of room.members)if(raid.contributors.includes(u.id))u.points+=3000
- }else score+=3000
+function startWave(t,u,count=Math.random()<.55?2:3){
+ const pool=bossTypes.slice();
+ for(let i=0;i<count;i++){
+  const type=!i&&preferredBoss!=='random'?preferredBoss:randomBoss(pool);
+  pool.splice(pool.indexOf(type),1);
+  if(!inviteBoss(t,u,type,null,i))break
+ }
+ nextBossAt=raids.some(inWave)?Infinity:t+2
 }
-// One shared target per attack, including direct + splash and penetrating hits.
-const bossBody={boss:true,alive:true};
-function bossBox(){
- if(!bossActive())return null;
- const {foot,s}=raid;
- bossBody.p=add(foot,[0,1.535*s,0]);bossBody.size=[1.02*s,3.07*s,.99*s];
- return bossBody
+function endBoss(b,t,won){
+ b.phase=won?'won':'left';b.at=t+3.4;b.cast=b.duel=null;
+ if(won){
+  if(battle){
+   for(let u of room.members)if(b.contributors.includes(u.id))u.points+=3000
+  }else if(b.contributors.includes(0))score+=3000;
+  const pool=bossTypes.filter(type=>!raids.some(v=>v.type===type&&v.phase!=='left'));
+  const users=bossPlayers();
+  if(pool.length&&users.length&&(!battle||roundSecs-t>7)&&Math.random()<.4){
+   const type=randomBoss(pool),u=users.find(u=>inBossArena(u.p,b))||pick(users);
+   if(inviteBoss(t,u,type,null,raids.filter(inWave).length))b.avenger=type
+  }
+ }
+ if(!raids.some(inWave))nextBossAt=b.at+20+Math.random()*16
 }
+// Stable box per instance lets a Set deduplicate overlapping direct/splash hits.
+const bossBodies=new WeakMap();
+function bossBox(b){
+ if(!b||!bossActive(b))return null;
+ const {foot,s}=b;
+ if(!bossBodies.has(b))bossBodies.set(b,{boss:b,alive:true,size:[1.02*s,3.07*s,.99*s]});
+ const body=bossBodies.get(b);
+ body.p=add(foot,[0,1.535*s,0]);return body
+}
+function bossBoxes(){return raids.filter(bossActive).map(bossBox)}
 function bossNumber(n){
  // Keep a rapid sequence of hits in one readable counter beside the crosshair.
  const current=popups.find(p=>p.boss);
  if(current){current.boss=current.t>.36?current.boss+n:n;current.t=.62}
  else popups.push({boss:n,t:.62})
 }
-function damageBoss(w,boost,id){
- if(!bossActive())return 0;
- const loss=min(raid.hp,[boost?36:22,boost?235:160,275,48,390][w]);
- raid.hp-=loss;raid.lastHit=bossTime();
- if(!raid.contributors.includes(id))raid.contributors.push(id);
- if(!raid.hp)endBoss(bossTime(),true);
+function damageBoss(b,w,boost,id){
+ if(!bossActive(b))return 0;
+ const loss=min(b.hp,[boost?36:22,boost?235:160,275,48,390][w]);
+ b.hp-=loss;b.lastHit=bossTime();
+ if(!b.contributors.includes(id))b.contributors.push(id);
+ if(!b.hp)endBoss(b,bossTime(),true);
  return loss
 }
 function bossVisible(p,q){
@@ -4250,7 +4332,8 @@ function startBossCast(b,t,near){
  const u=pick(users),p=u.p,d=bossDistance(b.foot,p);
  b.angle=Math.atan2(p[0]-b.foot[0],p[2]-b.foot[2]);
  const cast={kind,start:t,at,marks:[],hit:[],radius:0};
- if(b.type==='lu')luCast(b,cast,users);
+ if(profile.draw===drawGuestBoss)guestCast(b,cast,u);
+ else if(b.type==='lu')luCast(b,cast,users);
  else if(kind==='planes'){
   cast.from=add(b.foot,[sin(b.angle)*4.4,22,cos(b.angle)*4.4]);
   const side=[cos(b.angle)*4.6,0,-sin(b.angle)*4.6];
@@ -4287,13 +4370,13 @@ function breakBossProps(ids){
 function bossImpact(e){
  if(!Object.hasOwn(bossSkills,e.skill))return;
  if(e.dead?.length)breakBossProps(e.dead);
- const self=e.ids.includes(localBossId());
+ const self=e.ids.includes(localBossId()),source=raids.find(b=>b.id===e.source);
  if(e.skill==='wok'||e.skill==='chestnut'){
   const heavy=e.skill==='wok';
   sound(heavy?176:520,heavy?48:138,.32,.17,'triangle');
   sound(1380,114,.29,.132,'noise');
   if(heavy)sound(427,290,.16,.08,'sine',.09);
-  const marks=raid?.type==='lu'&&raid.cast?.kind===e.skill?raid.cast.marks:[e.p];
+  const marks=source?.type==='lu'&&source.cast?.kind===e.skill?source.cast.marks:[e.p];
   for(let p of marks)signal('pixels',p,p,heavy?'#ff8753':'#ffc84b',.39,.86);
   if(self)shake=max(shake,heavy?.104:.067)
  }else if(e.skill==='punch'){
@@ -4304,8 +4387,10 @@ function bossImpact(e){
   sound(1680,560,.102,.14,'noise');sound(1340,112,.11,.12,'noise',.135)
  }else if(self)sound(660,175,.34,.14,'triangle');
  if(!self)return;
- bossPenalty={kind:e.skill,at:bossTime(),from:raid?.type==='lu'?raid.foot:e.p};
+ bossPenalty={kind:e.skill,at:bossTime(),source:e.source,from:source?.type==='lu'?source.foot:e.p};
  flash=max(flash,e.skill==='photo'?.23:.09);
+ if(e.skill==='cloud'){grounded=false;liftVelocity=flying?16:6.5}
+ if(e.skill==='stamp')liftVelocity=-13;
  if(e.skill==='halo'&&flying)liftVelocity=-9;
  if(e.skill==='planes')shake=max(shake,.085);
  if(e.skill==='bubbles')sound(920,245,.42,.13,'sine');
@@ -4333,8 +4418,98 @@ function steerBubbles(c,near,dt){
   return bossVisible(p,q)?q:p
  })
 }
+// Keep attack sizes in player movement units, even for the tenfold city models.
+// Marks use the target's real height. Collision and rendering share trajectories.
+const unitSize=b=>b.s===1?1:3.3;
+const mixPoint=(p,q,k)=>add(p,mul(sub(q,p),k));
+function guestCast(b,c,u){
+ const r=unitSize(b),p=u.p.slice(),right=[cos(b.angle)*r,0,-sin(b.angle)*r];
+ const forward=[sin(b.angle)*r,0,cos(b.angle)*r];
+ c.marks=[p];c.target=u.id;c.from=bossChest(b);c.radius=r;
+ switch(c.kind){
+  case 'paw':c.marks=[p,add(p,mul(right,1.64)),sub(p,mul(right,1.64))];break;
+  case 'yarn':c.radius=.68*r;break;
+  case 'pounce':c.radius=.89*r;break;
+  case 'whistle':c.radius=2.5*r;break;
+  case 'cloud':c.radius=1.54*r;break;
+  case 'bouquet':c.marks=[sub(p,mul(right,1.7))];c.radius=3*r;break;
+  case 'heart':c.marks=[sub(p,mul(forward,1.8))];c.radius=.89*r;break;
+  case 'clock':c.marks=[sub(p,mul(forward,1.26))];c.radius=2.75*r;break;
+  case 'form':c.radius=3.8*r;break;
+  case 'stamp':c.radius=1.23*r;break;
+  case 'meeting':{
+   // Scale the safe zone to the available space between boss and player.
+   const d=hypot(...sub(c.from,p)),step=min(max(.96*r,d*.52),2.7*r);
+   const center=mixPoint(p,c.from,step/max(.01,d));
+   c.marks=[bossDistance(center,b.foot)<b.s*.81?add(p,mul(right,1.55)):center];
+   c.radius=min(1.73*r,hypot(...sub(c.marks[0],p))*.72);
+   break
+  }
+ }
+}
+function guestBall(b,c,f){
+ const p=c.marks[0];
+ if(c.kind==='heart')return mixPoint(p,c.from,f);
+ if(c.kind==='pounce')return mixPoint(c.from,p,1.25*f);
+ const t=2*PI*f;
+ return add(mixPoint(c.from,p,.64*(1-cos(t))),mul([cos(b.angle),0,-sin(b.angle)],.54*unitSize(b)*sin(t)))
+}
+function clockTip(b,c,f){
+ const a=b.angle+(f*2-.38)*PI;
+ return add(c.marks[0],[sin(a)*c.radius,0,cos(a)*c.radius])
+}
+function guestDanger(b,c,p,now,prev=now){
+ const q=c.marks[0],r=c.radius,v=sub(p,q),k=unitSize(b),dist=hypot(...v);
+ const span=bossSkills[c.kind].duration||1;
+ const f=clamp((now-c.at)/span,0,1),old=clamp((prev-c.at)/span,0,1);
+ switch(c.kind){
+  case 'paw':return c.marks.some((m,i)=>now>=c.at+i*.42&&prev<=c.at+i*.42&&hypot(...sub(m,p))<=r);
+  case 'pounce':case 'yarn':case 'heart':case 'clock':{
+   // Sample the arcs even when the host tab briefly ran in the background.
+   const steps=max(1,Math.ceil((f-old)*30));
+   for(let i=0;i<steps;i++){
+    const a=old+(f-old)*i/steps,d=old+(f-old)*(i+1)/steps;
+    if(c.kind==='clock'){
+     if(crossesBall(q,clockTip(b,c,d),p,.56*k))return true
+    }else if(crossesBall(guestBall(b,c,a),guestBall(b,c,d),p,r))return true
+   }
+   return false
+  }
+  case 'bouquet':return dist>=r*.37&&dist<=r;
+  case 'form':return abs(v[1])<k&&max(abs(v[0]),abs(v[2]))<=r&&min(abs(v[0]),abs(v[2]))<.58*k;
+  case 'meeting':return dist>r;
+  case 'stamp':return max(abs(v[0]),abs(v[1]),abs(v[2]))<r;
+  default:return dist<=r
+ }
+}
+function resolveGuestCast(b,c,t,near){
+ const def=bossSkills[c.kind],target=near.find(u=>u.id===c.target);
+ if(t<c.at){
+  if(target&&((c.kind==='stamp'&&t<c.at-1)||(c.kind==='lullaby'&&t<c.at-.78)))c.marks[0]=target.p.slice();
+  return
+ }
+ const ids=[],end=c.at+(def.duration||0),now=min(t,end);
+ for(const u of near){
+  if(c.hit.includes(u.id)||battle&&u.shield>t||c.kind==='lullaby'&&u.id!==c.target)continue;
+  if(!guestDanger(b,c,u.p,now,c.updated??c.at))continue;
+  c.hit.push(u.id);ids.push(u.id);
+  if(battle)u.power=clamp(u.power-(def.drain||0),0,100);
+  if(c.kind==='heart')break
+ }
+ if(ids.length){
+  const e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p:c.kind==='whistle'?b.foot:c.marks[0],ids,dead:[]};
+  if(battle)tellGuests(e);bossImpact(e)
+ }
+ c.updated=now;
+ if(t>=end||c.kind==='heart'&&ids.length){
+  if(c.kind==='heart'&&!c.hit.length)b.hp=min(b.total,b.hp+round(b.total*.06));
+  c.finished=true
+ }
+}
 function resolveBossCast(b,t,near){
- let c=b.cast;if(!c||t<c.at)return;
+ let c=b.cast;if(!c)return;
+ if(bossRoster[b.type].draw===drawGuestBoss){resolveGuestCast(b,c,t,near);return}
+ if(t<c.at)return;
  if(b.type==='lu'){luImpact(b,c,t,near);return}
  const def=bossSkills[c.kind],wave=c.kind==='wave'||c.kind==='halo',p=c.marks[0],dead=[];
  const previous=c.updated??c.at,now=min(t,c.at+(def.duration||0));
@@ -4369,51 +4544,78 @@ function resolveBossCast(b,t,near){
  }
  c.updated=now;c.lastRadius=radius;
  if(!def.duration||ids.length){
-  const e={t:'bossImpact',round:battle?.id,skill:c.kind,p,ids,dead};
+  const e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p,ids,dead};
   if(battle)tellGuests(e);
   bossImpact(e)
  }
  if(t>=c.at+(def.duration||0)||c.kind==='bubbles'&&c.hit.length===c.targets.length)c.finished=true
 }
-function advanceBoss(t){
- if(!raid){
-  if(t>=nextBossAt&&(!battle||roundSecs-t>15)){
-   let users=bossPlayers();if(users.length)inviteBoss(t,pick(users))
+// Rival attacks are independent of the player-facing skill rotation. A visible
+// projectile locks onto an instance ID, so a replacement cannot inherit a hit.
+function rivalBoss(b){
+ return raids.find(v=>v.id===b.duel?.target&&bossActive(v)&&v.s===b.s)
+}
+const bossChest=b=>add(b.foot,[0,1.72*b.s,0]);
+function duelBoss(b,t){
+ if(b.duel){
+  const target=rivalBoss(b);
+  if(!target||t>=b.duel.at){
+   if(target&&bossVisible(bossChest(b),bossChest(target))){
+    target.hp=max(0,target.hp-round(target.total*b.duel.force));target.lastHit=t;
+    if(!target.hp)endBoss(target,t,true)
+   }
+   b.duel=null
   }
-  return
+ }else if(t>=b.versusAt&&!b.cast){
+  const rivals=raids.filter(v=>v!==b&&bossActive(v)&&v.s===b.s&&bossDistance(v.foot,b.foot)<b.s*16&&bossVisible(bossChest(b),bossChest(v)));
+  if(rivals.length){
+   const v=pick(rivals);
+   b.duel={target:v.id,start:t,at:t+1.12,force:.13+Math.random()*.065};
+   b.angle=Math.atan2(v.foot[0]-b.foot[0],v.foot[2]-b.foot[2]);
+   b.next=max(b.next,t+1.32)
+  }
+  b.versusAt=t+5+Math.random()*1.1
  }
- let b=raid,dt=clamp(t-bossLastStep,0,.15);bossLastStep=t;
- if(b.phase==='won'||b.phase==='left'){if(t>=b.at)raid=null;return}
- if(t>=b.end){endBoss(t,false);return}
+}
+function advanceBoss(t){
+ const dt=clamp(t-bossLastStep,0,.15);bossLastStep=t;
+ raids=raids.filter(b=>inWave(b)||t<b.at);
+ const players=bossPlayers();
+ if(!raids.length&&t>=nextBossAt&&players.length&&(!battle||roundSecs-t>15))startWave(t,pick(players));
+ for(const b of raids.slice())if(inWave(b))advanceOneBoss(b,t,dt,players)
+}
+function advanceOneBoss(b,t,dt,players){
+ if(t>=b.end){endBoss(b,t,false);return}
  if(b.phase==='warn'){
   if(t<b.at)return;
   b.phase='active'
  }
- let players=bossPlayers(),near=players.filter(u=>inBossArena(u.p,b));
+ let near=players.filter(u=>inBossArena(u.p,b));
  near.sort((a,d)=>bossDistance(a.p,b.foot)-bossDistance(d.p,b.foot));
  const c=b.cast;
  if(c&&!c.finished)resolveBossCast(b,t,near);
  if(c?.finished&&t>c.at+(bossSkills[c.kind].duration||.78))b.cast=null;
  if(!near.length){
   if(!b.absent)b.absent=t;
-  if(t-b.absent>3&&players.length&&b.end-t>4&&!inviteBoss(t,pick(players),b))b.absent=t;
+  if(t-b.absent>3&&players.length&&b.end-t>4&&!inviteBoss(t,pick(players),b.type,b,raids.indexOf(b)))b.absent=t;
   return
  }
  b.absent=0;
- if(b.cast)return;
+ duelBoss(b,t);
+ if(b.cast||b.duel)return;
  let u=near[0],p=u.p,d=bossDistance(p,b.foot),angle=Math.atan2(p[0]-b.foot[0],p[2]-b.foot[2]);
  b.angle+=clamp(Math.atan2(sin(angle-b.angle),cos(angle-b.angle)),-dt*4,dt*4);
  if(d>3.12*b.s){
   const step=min(d-3.12*b.s,dt*b.s*.86);
   let q=add(b.foot,[sin(angle)*step,0,cos(angle)*step]);
-  if(bossPlaceOK(q,b.s)&&bossVisible(p,add(q,[0,1.56*b.s,0])))b.foot=q
+  if(!raids.some(v=>v!==b&&inWave(v)&&v.s===b.s&&bossDistance(q,v.foot)<b.s*1.52)&&bossPlaceOK(q,b.s)&&bossVisible(p,add(q,[0,1.56*b.s,0])))b.foot=q
  }
  if(t>=b.next)startBossCast(b,t,near)
 }
 // Frame an idle player's first view of the entrance. Manual aim always takes priority.
 function frameBossEntrance(dt){
- const b=raid,t=bossTime();
- if(b.phase!=='warn'&&(!bossActive()||t-b.at>.48))return;
+ const b=raids.find(inWave),t=bossTime();
+ if(b.phase!=='warn'&&(!bossActive(b)||t-b.at>.48))return;
  if(bossIntro?.at!==b.at)bossIntro={at:b.at,pitch,yaw};
  const f=bossIntro;
  if(hold||keys.KeyJ||attack||zoomed||yaw!==f.yaw||pitch!==f.pitch||moveSpeed>.1)f.cancel=true;
@@ -4423,15 +4625,19 @@ function frameBossEntrance(dt){
  if(cos(horizontal)<.2)return;
  let k=1-Math.exp(-dt*7);
  yaw+=Math.atan2(sin(horizontal),cos(horizontal))*k;
- const angle=Math.atan2(dir[1]+1.87*b.s,d);
+ const angle=Math.atan2(dir[1]+(raids.length>1?2.05:1.87)*b.s,d);
  pitch+=(clamp(angle,-1.12,1.08)-pitch)*k;
  f.pitch=pitch;f.yaw=yaw
 }
 function applyBossPenalty(dt){
- if(!bossPenalty||!bossActive())return 1;
+ if(!bossPenalty||!raids.some(bossActive))return 1;
  let v=bossPenalty,t=bossTime()-v.at;
  if(t>1.55){bossPenalty=null;return 1}
- if(v.kind==='photo'||v.kind==='bubbles')return .32;
+ if(['photo','bubbles','pounce','lullaby','form'].includes(v.kind))return v.kind==='lullaby'?.16:.32;
+ if(v.kind==='whistle'&&t<.61){
+  const dir=unit(sub(v.from,player)),step=dt*(flying?12:3.4);
+  moveStep(player[0]+dir[0]*step,player[1],player[2]+dir[2]*step)
+ }
  if(['punch','wok','chestnut'].includes(v.kind)&&t<.32){
   const dir=unit([player[0]-v.from[0],0,player[2]-v.from[2]]);
   const push=min(.14,dt*2.3*(1-t/.32));
@@ -4439,8 +4645,13 @@ function applyBossPenalty(dt){
  }
  return 1
 }
-function readBossFrame(data){
- if(!data){raid=bossPenalty=null;return}
+function readBossFrame(list){
+ if(!Array.isArray(list)||list.length>8||!list.every(validBoss)||new Set(list.map(b=>b.id)).size!==list.length)return;
+ raids=list;if(!raids.length)bossPenalty=null
+}
+function validBoss(data){
+ if(!data||!Number.isInteger(data.id)||(data.avenger&&!bossTypes.includes(data.avenger)))return;
+ if(data.duel&&![data.duel.target,data.duel.start,data.duel.at].every(Number.isFinite))return;
  if(!Object.hasOwn(bossRoster,data.type)||!validVec(data.foot)||![1,10].includes(data.s)||
   !['warn','active','won','left'].includes(data.phase)||!Array.isArray(data.contributors)||
   ![data.hp,data.total,data.angle,data.end,data.at,data.lastHit].every(Number.isFinite))return;
@@ -4449,16 +4660,14 @@ function readBossFrame(data){
  if(c&&(!Object.hasOwn(bossSkills,c.kind)||!Array.isArray(c.marks)||!c.marks.length||c.marks.length>4||
   !c.marks.every(validVec)||!Array.isArray(c.hit)||![c.at,c.start,c.radius].every(Number.isFinite)))return;
  if(c&&data.type==='lu'&&!['chestnut','wok'].includes(c.kind))return;
+ if(c&&bossRoster[data.type].draw===drawGuestBoss&&(!validVec(c.from)||!Number.isInteger(c.target)))return;
  if(c?.kind==='planes'&&(!validVec(c.from)||c.marks.length!==3))return;
  if(c?.kind==='bubbles'&&(!Array.isArray(c.targets)||c.targets.length!==c.marks.length))return;
- raid=data
+ if(c&&!bossRoster[data.type].skills.includes(c.kind)&&!bossRoster[data.type].airSkills.includes(c.kind))return;
+ return true
 }
-// Local +Z faces the player. The dress, bob, glasses and articulated sleeves
-// are cached meshes, shared across encounters and the reflection pass.
-// Lu's kitchen. Both attacks lock their landing points before the animation starts.
-let luArt;
-function buildLu(){
- const skin=0xffc28e,coat=0xfff2d8,trim=0xdaae70,coffee=0x633325,edge=0x391c17,hair=0x2c1c1b;
+// Local +Z faces the player. Shared surface and frame helpers for character meshes.
+function tailor(){
  const n=gl?26:14;
  function lathe(rows,c,fold=0,N=n){
   let grid=rows.map(([y,w,d,z=0,x=0],j)=>Array.from({length:N+1},(_,i)=>{
@@ -4481,6 +4690,146 @@ function buildLu(){
    p.push(flat?[x+w*sin(a),y,z+h*cos(a)]:[x+w*f(sin(a)),y+h*f(cos(a)),z])
   }line(p,r,c)
  }
+ return {lathe,oval,line,loop,n}
+}
+// Separate silhouettes, faces and tailoring. Body parts are cached in model
+// coordinates so the idle poses can turn into throws without rebuilding meshes.
+const guestArt={};
+function buildGuestBoss(type){
+ const {lathe,oval,line,loop}=tailor(),wang=type==='wang',yang=type==='yang',zhang=type==='zhang';
+ const skin=wang?0xffcca8:yang?0xe9ae84:0xffc396;
+ const hair=wang?0x201b26:yang?0x242031:0x192337,shade=wang?0x403241:0x30394c;
+ const jacket=wang?0x191927:yang?0xffebc8:0x192d57,lapel=wang?0x30303f:0x2b467c;
+ const shirt=wang?0xfffcff:0x8ac9fa,pants=zhang?0x192645:0x181824;
+ const dark=0x1d1726,rim=zhang?0xb8c4d3:dark,metal=0xd2edff;
+ const body=streetModel(()=>{
+  for(const j of [-1,1]){
+   const w=yang?.207:wang?.149:.176;
+   lathe([[.114,w,.16,0,.239*j],[.27,w+.009,.17,0,.239*j],[.58,w,.17,.016,.21*j],[.67,w+.014,.18,0,.21*j],[1.22,.213,.222,0,j*.197]],pants,.014);
+   oval(.239*j,.088,.076,.178,.103,.298,0x101321);
+   oval(.239*j,.058,.067,.181,.057,.31,0x29202a)
+  }
+  cyl(0,2.222,0,.156,.38,skin,.165);
+  let w=wang?.412:yang?.49:.483;
+  lathe([[.96,w,.282],[1.06,w+.009,.283],[1.47,w-(wang?.036:.003),.287],[1.88,w+.039,.297],[2.024,w+.04,.25],[2.151,.238,.177],[2.177,.157,.14]],jacket,yang?.018:.003);
+  if(yang){
+   cyl(0,2.157,0,.21,.051,0xf6d5aa,.19,24);
+   lathe([[.986,.493,.284],[1.015,.495,.29]],0xf5d6b3,.014);
+   return
+  }
+  // Satin notch lapels and a folded open collar.
+  plate([[-.215,2.107],[0,wang?1.52:1.39],[.217,2.107],[0,2.031]],.306,.008,shirt);
+  for(const j of [-1,1]){
+   const side=a=>a.map(([x,y])=>[x*j,y]);
+   plate(side([[.015,1.422],[.347,1.941],[.242,1.982],[.176,2.12]]),.319,.012,lapel,jacket);
+   plate(side([[.181,2.135],[.239,1.961],[.343,2.067]]),.322,.009,lapel,jacket);
+   plate(side([[.157,2.165],[.218,1.996],[.04,2.048]]),.343,.012,wang?white:0xb4e3ff);
+   box(.274*j,1.27,.247,.177,.026,.048,lapel,0,rot(0,j*.31));
+   if(wang)plate(side([[0,2.036],[.159,2.117],[.175,1.966]]),.395,.033,0x191925,0x0b0d18);
+   else box(.028*j,1.747,.317,.008,.37,.007,0x6999dd)
+  }
+  if(wang)oval(0,2.039,.429,.05,.053,.038,0x303048);
+  else{
+   box(-.336,1.792,.292,.112,.071,.025,metal,0,rot(0,-.32));
+   box(-.336,1.792,.307,.057,.037,.015,0x5371a3,0,rot(0,-.32))
+  }
+  for(let i=0;i<3;i++)oval(0,1.915-.125*i,.324,.014,.014,.013,wang?dark:metal,7);
+  for(let y of [1.18,1.407])oval(0,y,.303,.022,.022,.015,lapel,8)
+ });
+ const head=streetModel(()=>{
+  let width=wang?.324:yang?.373:.364;
+  lathe([[-.324,.06,.099,.069],[-.297,wang?.142:.193,.207,.043],[-.228,width*.752,.257,.035],[-.122,width*.941,.303,.008],[.028,width,.32],[.177,width*.969,.305],[.287,width*.86,.258],[.361,width*.58,.18],[.39,.02,.02]],skin);
+  for(const j of [-1,1]){
+   oval(j*width,-.035,-.009,.054,.088,.058,skin);
+   oval(j*(width+.014),-.034,.03,.025,.051,.022,0xcf815f);
+   const ex=.145*j;
+   oval(ex,.009,.293,.067,yang?.019:.032,.023,0xfff6ea);
+   oval(ex,.009,.315,.031,yang?.02:.032,.012,0x402531);
+   oval(ex-.008,.019,.326,.009,.009,.005,white,7);
+   line([[j*.08,.012,.328],[j*.14,yang?.037:.043,.323],[j*.208,.024,.307]],.009,dark);
+   line([[j*.068,.105,.327],[j*.159,.125,.311],[j*.235,.104,.264]],wang?.016:.012,hair);
+   const r=zhang?.007:wang?.016:.014;
+   loop(.151*j,.013,.344,wang?.136:.13,wang?.107:yang?.085:.077,r,rim);
+   if(zhang)line([[.031*j,.064,.351],[.181*j,.095,.353],[.29*j,.074,.344]],.009,0x55546d);
+   line([[.279*j,.048,.34],[(width+.007)*j,.056,.167],[width*j,.036,-.051]],r,rim);
+   oval(.279*j,.059,.355,.012,.009,.006,metal,6);
+   // Tapered temples and sideburns.
+   oval(j*(width-.035),.148,-.032,.055,yang?.097:.155,.151,hair)
+  }
+  line([[-.034,.042,.347],[0,.056,.355],[.034,.042,.347]],zhang?.008:.014,rim);
+  oval(0,-.049,.324,.039,.065,.039,skin);
+  oval(0,-.082,.348,.053,.027,.029,skin);
+  const lip=0x944b46;
+  if(zhang){
+   oval(0,-.166,.308,.126,.055,.019,0x723c3a);
+   oval(0,-.154,.327,.104,.028,.01,white)
+  }else line([[-.104,yang?-.146:-.173,.292],[0,-.175,.316],[.104,yang?-.146:-.17,.292]],.012,lip);
+  oval(0,.156,-.136,width*.998,.257,.212,hair);
+  if(wang){
+   oval(.014,.319,-.013,.368,.169,.334,hair);
+   for(let j of [-1,1])for(let i=0;i<6;i++){
+    const x=j*(.039+i*.043);
+    const top=[x,.402-.01*i,.16],bend=[x*1.16+j*.024,.321-i*.012,.268-.01*i];
+    const tip=[x*1.17+j*.04,.154+.053*sin(i*3+j),.316-.019*i];
+    tube(top,bend,.066,.073,hair);tube(bend,tip,.074,.004,hair);
+    line([[x,.402-i*.01,.234],[bend[0],bend[1]+.02,bend[2]+.072],[tip[0],tip[1]+.028,tip[2]+.018]],.006,shade)
+   }
+  }else if(yang){
+   lathe([[.235,.339,.264,-.019],[.304,.323,.261,-.013],[.38,.217,.197],[.417,.006,.005]],hair);
+   for(let i=0;i<30;i++){
+    let a=i*2.4;
+    tube([.271*cos(a),.31,.213*sin(a)],[.301*cos(a),.37+.028*sin(i),.226*sin(a)],.038,.006,i%3?hair:shade,5)
+   }
+  }else{
+   lathe([[.204,.358,.275,-.025],[.284,.36,.289],[.366,.33,.29,.012],[.448,.253,.245,.019,.042],[.496,.12,.134,.028,.061],[.507,.019,.018,.041,.074]],hair);
+   for(let i=0;i<6;i++){
+    let a=[-.287+.04*i,.296+.018*i,.162+.016*i],m=[-.061+.022*i,.309+.023*i,.285-.009*i],z=[.277,.355+.013*i,.158];
+    tube(a,m,.044,.04,hair);tube(m,z,.041,.012,hair);
+    line([[a[0],a[1],a[2]+.041],[m[0],m[1],m[2]+.041],[z[0],z[1],z[2]+.01]],.005,shade)
+   }
+  }
+ });
+ const upper=streetModel(()=>{oval(0,.08,0,.163,.312,.162,jacket);tube(O,Y,.161,.137,jacket,14)});
+ const lower=streetModel(()=>{
+  tube(O,Y,.132,.093,yang?skin:jacket,12);
+  if(!yang)tube([0,.894,0],Y,.1,.096,shirt);
+  if(wang)tube([0,.81,0],[0,.903,0],.116,.116,metal)
+ });
+ const hand=streetModel(()=>{oval(0,0,0,.102,.126,.099,skin);oval(-.067,.04,.071,.042,.075,.048,skin)});
+ return {head,body,upper,lower,hand}
+}
+function drawGuestBoss(b,t){
+ const type=b.type,m=guestArt[type]??=buildGuestBoss(type),c=b.cast||b.duel;
+ const grow=b.phase==='won'?clamp((b.at-t-2.31)/1.09,0,1):clamp((t-b.at)/.44,0,1);
+ if(!grow)return;
+ const wind=c?clamp((t-c.start)/(c.at-c.start),0,1):0;
+ const pose=c?sin(wind*PI*.5)*clamp(1-(t-c.at)/.63,0,1):0;
+ const s=b.s*(1-(1-grow)**3),A=rot(.049*pose,b.angle,.015*sin(2.5*t));
+ const foot=add(b.foot,[0,s*(.022+.017*sin(t*3)-.061*max(0,1-10*(t-b.lastHit))),0]);
+ function part(shape,p,r=I){render(shape,add(foot,mul(turn(A,p),s)),r.map(v=>mul(turn(A,v),s)))}
+ function arm(shape,p,q){const v=sub(q,p),x=unit(cross(v,Z));part(shape,p,[x,v,cross(x,unit(v))])}
+ render(shadow,add(b.foot,[0,.038,0]),[mul(X,s*1.61),Y,mul(Z,s*1.14)]);
+ part(m.body,O);
+ const tilt=Math.atan2(foot[1]+2.4*s-player[1],max(s,bossDistance(foot,player)));
+ part(m.head,[0,2.538,0],rot(.035+clamp(tilt,-.62,.6)*.74+.09*pose,.093*sin(1.8*t),.047*cos(t*2.1)));
+ for(let j of [-1,1]){
+  const shy=type==='yang',formal=type==='wang',raise=j<0||shy?pose:0;
+  const u=[j*(formal?.424:.484),1.974,0];
+  const e=[j*(.591+raise*.122),1.582+raise*.44,shy?-.16+raise*.32:.067];
+  const rest=shy?[j*.277,1.283,-.36]:formal?(j<0?[-.163,1.486,.426]:[.419,1.172,.174]):[j*.555,1.136,.148];
+  rest[1]+=.026*sin(t*4+j);
+  const w=mixPoint(rest,[j*.684,2.42-.33*wind,.53],raise);
+  arm(m.upper,u,e);arm(m.lower,e,w);part(m.hand,w);
+  if(raise>.01){
+   const item=formal?'cat':shy?'heart':'sheet';
+   part(guestProp(item),add(w,[0,.356,.034]),rot(0,0,.2*sin(t*5)).map(v=>mul(v,.286*raise)))
+  }
+ }
+}
+let luArt;
+function buildLu(){
+ const skin=0xffc28e,coat=0xfff2d8,trim=0xdaae70,coffee=0x633325,edge=0x391c17,hair=0x2c1c1b;
+ const {lathe,oval,line,loop,n}=tailor();
  const body=streetModel(()=>{
   for(let s of [-1,1]){
    tube([s*.225,.09,0],[s*.195,1.21,0],.139,.213,0x322c30,12);
@@ -4633,19 +4982,19 @@ function luImpact(b,c,t,near){
    }))dead.push(i)
   }
  }
- let e={t:'bossImpact',round:battle?.id,skill:c.kind,p:c.marks[0],ids,dead};
+ let e={t:'bossImpact',round:battle?.id,source:b.id,skill:c.kind,p:c.marks[0],ids,dead};
  if(battle)tellGuests(e);bossImpact(e);
  c.hit=ids;c.finished=true;c.updated=t
 }
-function luMarks(c,t){
+function luMarks(b,c,t){
  const k=clamp((t-c.start)/(c.at-c.start),0,1);
  for(let p of c.marks){
-  const center=add(p,[0,c.air?0:raid.s>1?.165:.053,0]);
+  const center=add(p,[0,c.air?0:b.s>1?.165:.053,0]);
   for(let j of [1,k]){
    if(j<=.003)continue;
    let rad=c.radius*j*(t<c.at?1:1+(t-c.at)*.73);
    render(bossDecal(c.kind),center,rot(0,t*j,0).map(v=>mul(v,rad)));
-   if(c.air)render(bossDecal(c.kind),center,rot(PI*.5,raid.angle,0).map(v=>mul(v,rad)))
+   if(c.air)render(bossDecal(c.kind),center,rot(PI*.5,b.angle,0).map(v=>mul(v,rad)))
   }
  }
 }
@@ -4951,8 +5300,110 @@ function insideAirSkill(c,p){
  if(c.kind==='halo')return abs(p[1]-c.marks[0][1])<=2.15&&bossDistance(p,c.marks[0])<=c.radius;
  return c.targets.includes(localBossId())&&!c.hit.includes(localBossId())
 }
+const guestProps={};
+function guestProp(kind){
+ if(guestProps[kind])return guestProps[kind];
+ return guestProps[kind]=streetModel(()=>{
+  const gold=0xffbb36,pink=0xff689d,cream=0xfff6d1,blue=0x13cfff,navy=0x202139;
+  const dot=(x,y,z,r,c)=>tube([x,y,z-.06],[x,y,z+.06],r,r,c,12);
+  if(kind==='paw'){
+   dot(0,-.2,0,.49,gold);
+   for(let j of [-1,1]){dot(.26*j,.57,0,.212,gold);dot(.649*j,.253,0,.195,gold)}
+  }else if(kind==='heart'){
+   plate([[-.83,.27],[0,-.74],[.83,.27]],0,.078,pink);
+   for(let j of [-1,1])dot(.4*j,.36,0,.45,pink);
+   dot(-.49,.54,.09,.11,cream)
+  }else if(kind==='flower'){
+   for(let i=0;i<6;i++)dot(.525*sin(i*PI/3),.525*cos(i*PI/3),0,.343,i%2?pink:0xffc2f6);
+   dot(0,0,.08,.33,gold)
+  }else if(kind==='cat'){
+   for(let j of [-1,1])plate([[j*.21,.47],[j*.78,.99],[j*.73,.24]],0,.16,gold);
+   dot(0,0,0,.76,gold);dot(0,-.21,.1,.47,cream);
+   for(let j of [-1,1]){dot(.34*j,.097,.18,.09,navy);box(.66*j,-.18,.2,.46,.041,.042,navy)}
+   dot(0,-.088,.21,.084,pink)
+  }else if(kind==='yarn'){
+   for(let i=0;i<5;i++){
+    let a=PI*i/5;
+    tube([-.7*sin(a),-.7*cos(a),0],[.7*sin(a),.7*cos(a),0],.32,.32,i%2?gold:0xff743c,9)
+   }
+  }else if(kind==='cloud'){
+   for(let i=-1;i<2;i++)dot(.57*i,0,0,i?.426:.62,0xffe1fb)
+  }else if(kind==='note'){
+   dot(-.32,-.36,0,.3,0xba92ff);box(-.085,.18,0,.112,1.18,.132,cream);box(.13,.68,0,.53,.21,.14,0xba92ff)
+  }else if(kind==='sheet'){
+   box(0,0,0,1.26,1.65,.18,navy);box(0,0,.092,1.06,1.42,.04,cream);box(0,.711,.13,.53,.22,.1,blue);
+   for(let i=0;i<3;i++)box(0,.32-.3*i,.144,.72,.088,.053,blue)
+  }else if(kind==='stamp'){
+   box(0,0,0,1.63,.28,1.63,0xff4b34);box(0,.19,0,1.5,.16,1.5,cream);cyl(0,.52,0,.22,.57,navy,.3)
+  }else box(0,0,0,1,1,1,kind)
+ })
+}
+function bossProp(kind,p,s,axis=I){
+ render(guestProp(kind),p,axis.map(v=>mul(v,s)))
+}
+function bossBeam(p,q,width,color){
+ const d=sub(q,p),side=unit(cross(d,abs(d[1])>.98*hypot(...d)?Z:Y));
+ if(hypot(...d)>.01)render(guestProp(color),mixPoint(p,q,.5),[mul(side,width),mul(unit(cross(side,d)),width),d])
+}
+function drawDuel(b,t){
+ const v=rivalBoss(b);if(!v)return;
+ const f=clamp((t-b.duel.start)/1.12,0,1),s=b.s;
+ const at=k=>add(mixPoint(bossChest(b),bossChest(v),k),[0,s*.79*sin(k*PI),0]);
+ const color=parseInt(bossRoster[b.type].color.slice(1),16);
+ for(let i=0;i<6;i++)bossBeam(at(max(0,f-.047*i)),at(max(0,f-.047*(i+1))),(.094-.013*i)*s,color);
+ const prop={wang:'cat',yang:'heart',zhang:'sheet',ye:'flower',lu:'yarn'}[b.type];
+ bossProp(prop,at(f),.37*s,rot(0,b.angle,t*5))
+}
+function drawGuestCast(b,c,t){
+ const def=bossSkills[c.kind],k=unitSize(b),p=c.marks[0],r=c.radius,color=def.color;
+ const f=clamp((t-c.at)/(def.duration||1),0,1),wind=clamp((t-c.start)/(c.at-c.start),0,1);
+ const face=rot(0,b.angle),ring=(p,r)=>{
+  const q=add(p,[0,b.lastAir?-.7*k:-1.39,0]);
+  render(bossDecal(c.kind),q,rot(0,t).map(v=>mul(v,r)));
+  if(b.lastAir)render(bossDecal(c.kind),p,rot(PI*.5,b.angle).map(v=>mul(v,r)))
+ };
+ const beam=(p,q,w=.04)=>bossBeam(p,q,k*w,color);
+ if(c.kind==='clock'){
+  ring(p,r);beam(p,clockTip(b,c,f),.122);
+  for(let i=0;i<12;i++)bossProp(color,add(p,[r*cos(i*PI/6),0,r*sin(i*PI/6)]),.13*k);
+  bossProp('sheet',clockTip(b,c,f),.35*k,face)
+ }else if(['heart','pounce','yarn'].includes(c.kind)){
+  const item=c.kind==='pounce'?'cat':c.kind;
+  if(t<c.at){
+   for(let i=1;i<=16;i++)beam(guestBall(b,c,(i-1)/16),guestBall(b,c,i),.023)
+  }
+  bossProp(item,guestBall(b,c,f),r*.84,rot(0,b.angle,sin(t*6)*(item==='yarn'?4:.18)))
+ }else if(c.kind==='form'||c.kind==='stamp'){
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>add(p,[x*r,-k*.51,z*r]));
+  if(c.kind==='form'){
+   for(const j of [-1,1]){
+    beam(add(p,[r,-.41*k,j*.58*k]),add(p,[-r,-.41*k,j*.58*k]));
+    beam(add(p,[j*.58*k,-.41*k,r]),add(p,[j*.58*k,-.41*k,-r]))
+   }
+  }else{
+   corners.forEach((q,i)=>beam(q,corners[(i+1)%4]));
+   bossProp('stamp',add(p,[0,k*(1.6-1.97*wind**8),0]),r,face)
+  }
+ }else if(c.kind==='paw'){
+  c.marks.forEach((q,i)=>{
+   const age=t-c.at-i*.42;
+   if(age>.25)return;
+   ring(q,r);bossProp('paw',add(q,[0,k*(clamp(-age,0,1)*1.25-.66),0]),.67*k,rot(PI*.5,b.angle))
+  })
+ }else{
+  ring(p,r);
+  if(c.kind==='bouquet')ring(p,.37*r);
+  const item={cloud:'cloud',whistle:'paw',lullaby:'note',bouquet:'flower',meeting:'sheet'}[c.kind];
+  for(let i=0;i<8;i++){
+   const a=t*1.4+i*PI/4;
+   bossProp(item,add(p,[r*.88*sin(a),k*(.16*sin(t*4+i)-(c.kind==='cloud'?.94:.29)),r*.88*cos(a)]),k*.37,face)
+  }
+ }
+}
 function drawBoss(){
- const b=raid;if(!b||visualMap||b.phase==='left')return;
+ if(!visualMap)for(const b of raids)if(b.phase!=='left')drawOneBoss(b)
+}
+function drawOneBoss(b){
  const t=bossTime(),c=b.cast;
  setLayer(3);
  function mark(kind,p,r,angle=0,h=0){
@@ -4962,7 +5413,9 @@ function drawBoss(){
   mark('arrival',b.foot,(.94+.075*sin(6*t))*b.s,t);
   mark('arrival',b.foot,(.62+.09*cos(6*t))*b.s,-t)
  }else{
-  if(c&&b.type==='lu')luMarks(c,t);
+  if(b.duel)drawDuel(b,t);
+  if(c&&bossRoster[b.type].draw===drawGuestBoss){if(!c.finished||t<c.at+.26)drawGuestCast(b,c,t)}
+  else if(c&&b.type==='lu')luMarks(b,c,t);
   else if(c&&bossSkills[c.kind].air)drawAirSkill(c,t,mark);
   else if(c){
    const k=clamp((t-c.start)/(c.at-c.start),0,1);
@@ -4984,8 +5437,10 @@ function drawBoss(){
  setLayer(0)
 }
 function bossOverlay(){
- if(!raid)return;
- const b=raid,t=bossTime(),c=b.cast;
+ for(const b of raids)drawBossOverlay(b)
+}
+function drawBossOverlay(b){
+ const t=bossTime(),c=b.cast;
  const center=add(b.foot,[0,1.64*b.s,0]),[x,y,z]=project(center);
  ctx.save();
  if(b.phase==='won'){
@@ -5000,12 +5455,12 @@ function bossOverlay(){
   let d=viewVec(sub(center,cam)),a=Math.atan2(-d[1],d[0]);
   if(z<0)a=d[0]>0?0:PI;
   ctx.save();ctx.translate(W/2+cos(a)*W*.32,H/2+sin(a)*H*.28);ctx.rotate(a);
-  poly([[-9,-12],[13,0],[-9,12],[-4,0]],'#ffb029','#25141a',3);ctx.restore()
+  poly([[-9,-12],[13,0],[-9,12],[-4,0]],bossRoster[b.type].color,'#25141a',3);ctx.restore()
  }
  if(c&&!c.finished&&(t<c.at||bossSkills[c.kind].air)){
   const p=c.marks[0],d=bossDistance(p,player),k=clamp((t-c.start)/(c.at-c.start),0,1);
   const air=bossSkills[c.kind].air;
-  const danger=b.type==='lu'?inLuCircle(c,player):air?insideAirSkill(c,player):player[1]-p[1]<=3&&(c.kind==='photo'?
+  const danger=bossRoster[b.type].draw===drawGuestBoss?c.kind!=='heart'&&guestDanger(b,c,player,c.at+(bossSkills[c.kind].duration||0),c.at):b.type==='lu'?inLuCircle(c,player):air?insideAirSkill(c,player):player[1]-p[1]<=3&&(c.kind==='photo'?
    c.marks.some(q=>abs(q[0]-player[0])<c.radius&&abs(q[2]-player[2])<c.radius):d<=c.radius);
   if(danger&&inBossArena(player,b)){
    let color='#'+bossSkills[c.kind].color.toString(16).padStart(6,'0');
@@ -5031,54 +5486,113 @@ function bossOverlay(){
  }
  ctx.restore()
 }
+// Portraits use the same costume, hair and frame shapes as the models.
+function guestPortrait(type){
+ const w=type==='wang',y=type==='yang',z=type==='zhang';
+ const coat=w?'#1b1c2b':y?'#fff0d8':'#203968',skin=y?'#efb287':'#ffcdab';
+ const hair=w?'M44 69Q25 20 58 18L51 12 75 14Q98 -8 125 20Q146 25 135 68L122 42 115 48 98 25 102 45 90 31 85 47 82 30 71 48 69 37 58 54 57 43Z':
+ y?'M42 66Q35 30 57 22L54 17 69 19 78 12 84 15 95 10 100 15 116 14 116 18Q143 22 138 66L129 48Q121 28 89 28T50 49Z':
+ 'M43 67Q37 43 45 32L39 29Q50 8 83 8L78 3Q146 -1 138 68L130 60 124 39Q98 27 75 35L58 33Z';
+ return '<g stroke="#12172a" stroke-width="4" stroke-linejoin="round">'+
+ '<path fill="'+coat+'" d="M21 161 29 137Q32 121 68 114L90 122 112 114Q148 121 151 137L159 161Z"/>'+
+ '<path fill="'+skin+'" d="M72 96V117Q90 138 108 117V96"/>'+
+ (y?'<path d="M65 116Q90 148 115 116" stroke="#d4b598" fill="none"/>':
+ '<path fill="'+(w?'#fff':'#93cfff')+'" d="M62 112 90 127 118 112 100 161H80Z"/><path fill="'+(w?'#34354a':'#385792')+'" d="M80 160 47 131 58 128 49 122 65 114ZM100 160 133 131 122 128 131 122 115 114Z"/>'+
+ (w?'<path fill="#171829" d="M72 120 108 134V120L72 134Z"/>':'<path stroke="#d8f4ff" d="M130 140h10"/>'))+
+ '<g transform="rotate('+(w?3:y?-4:0)+' 90 65)"><path fill="'+skin+'" d="M46 60Q31 55 40 77L50 83Q53 100 76 111Q90 117 104 111Q127 100 130 83L140 77Q149 54 134 60Q135 16 90 16T46 60Z"/>'+
+ '<path fill="#202136" d="'+hair+'"/><path d="M58 51 79 48M101 48 122 51" fill="none"/>'+
+ [66,114].map(x=>'<rect x="'+(x-21)+'" y="55" width="42" height="'+(w?29:23)+'" rx="'+(w?11:8)+'" stroke="'+(z?'#728194':'#141523')+'" stroke-width="'+(z?2:5)+'" fill="#fff" fill-opacity=".24"/>'+
+ '<path d="M'+(x-7)+' 68q7 -8 14 0" fill="none"/>'+(y?'':'<circle cx="'+x+'" cy="68" r="4" fill="#161524" stroke="none"/>')).join('')+
+ '<path d="M87 63h6" stroke="'+(z?'#728194':'#141523')+'"/><path d="M90 74l-3 6h6" stroke="#c78164" stroke-width="2" fill="none"/>'+
+ '<path d="'+(w?'M80 94q10 -2 20 0':y?'M76 91q14 11 28 0':'M74 90Q90 87 106 90Q90 111 74 90Z')+'" fill="'+(z?'white':'none')+'" stroke="#913f39" stroke-width="3"/></g></g>'
+}
+const specialties={random:'随机选出 2–3 位',wang:'飞猫扑抱 · 回旋毛线球',yang:'爱心补给 · 晚安摇篮曲',zhang:'加急盖章 · 临时早会',ye:'派对重拳 · 追光泡泡',lu:'糖炒板栗雨 · 大锅翻炒'};
+function prepareBossMenu(){
+ const portraits=$('bossCard').querySelector('.bill');
+ for(const type of ['wang','yang','zhang']){
+  portraits.insertAdjacentHTML('afterbegin','<svg class="bossPortrait" data-portrait="'+type+'" viewBox="0 0 180 158">'+guestPortrait(type)+'</svg>')
+ }
+ for(const type of ['random','wang','yang','zhang','ye','lu']){
+  const name=bossLabel(type),btn=document.createElement('button');
+  btn.dataset.type=type;btn.style.setProperty('--tint',bossRoster[type]?.color||'#ffe047');
+  const art=portraits.querySelector('[data-portrait="'+type+'"]');
+  if(art){
+   const copy=art.cloneNode(true);copy.removeAttribute('style');
+   for(const def of copy.querySelectorAll('defs [id]')){
+    const id=def.id;def.id='menu-'+id;
+    for(const ref of copy.querySelectorAll('[fill="url(#'+id+')"]'))ref.setAttribute('fill','url(#'+def.id+')');
+    for(const ref of copy.querySelectorAll('use[href="#'+id+'"]'))ref.setAttribute('href','#'+def.id)
+   }
+   btn.append(copy)
+  }else btn.innerHTML='<svg viewBox="0 0 180 158"><path fill="#122440" stroke="none" d="M18 74 54 62 44 21 86 42 127 8 129 56 169 59 146 96 164 137 110 126 86 154 61 125 12 129 37 103Z"/><text fill="white" stroke="none" x="89" y="120" text-anchor="middle" font-size="102" font-family="Arial" font-weight="1000">?</text></svg>';
+  btn.insertAdjacentHTML('beforeend','<strong>'+name+'</strong><small>'+specialties[type]+'</small>');
+  btn.onclick=()=>{$('bossMenu').close();start(false,type)};
+  $('bossGrid').append(btn);$('invitePick').add(new Option(name,type))
+ }
+ $('rumble').onclick=()=>$('bossMenu').showModal();
+ $('bossClose').onclick=()=>$('bossMenu').close()
+}
+prepareBossMenu();
+const bossPlace=b=>b.s>1?'城市街区':section(b.foot[0],b.foot[2])?.[4]||'办公室';
+const bossHitCue={chestnut:'被板栗击退',wok:'被炒锅击退',punch:'重拳击退',photo:'定格减速 · 对方回血 4%',wave:'碰到星环 · 能量 −35',planes:'纸飞机命中 · 能量 −25',halo:'星环下压 · 能量 −40',bubbles:'泡泡缠身 · 对方回血 2%',paw:'猫爪命中 · 能量 −22',yarn:'毛线缠身 · 能量 −28',whistle:'铃铛吸引 · 能量 −15',pounce:'飞猫抱住 · 短暂减速',cloud:'弹上云端 · 能量 −16',bouquet:'花环命中 · 能量 −30',lullaby:'困意来袭 · 短暂减速',heart:'抢到爱心 · 阻止了回血',clock:'指针命中 · 能量 −24',form:'锁定减速 · 能量 −32',stamp:'盖章下压 · 能量 −18',meeting:'错过签到 · 能量 −26'};
+let hudTag='',soundTag='';
 function bossHUD(){
- const b=raid,t=bossTime();
- $('bossCard').hidden=!b||b.phase==='active';
- $('bossBar').hidden=!bossActive();$('hud').classList.toggle('hasBoss',bossActive());
- if(!b){bossNotice='';return}
- const def=bossRoster[b.type],c=b.cast;
- const tag=b.type+':'+b.phase+':'+b.at+':'+(c?.start??'');
- if(tag!==bossNotice){
-  bossNotice=tag;$('bossCard').classList.toggle('chef',b.type==='lu');
-  for(let icon of $('bossCard').querySelectorAll('.bossPortrait'))icon.style.display=icon.dataset.portrait===def.portrait?'':'none';
-  if(b.phase==='warn'){
-   for(let i=0;i<3;i++)sound(277,554,.29,.114,'triangle',i*.33)
-  }else if(b.phase==='won'){
-   [440,554,659,880,1108].forEach((f,i)=>sound(f,f,.42,.13,'triangle',i*.092))
-  }else if(c)sound(194,684,.68,.105,'triangle');
-  else if(t-b.at<.5)sound(172,34,.54,.34)
+ const t=bossTime(),active=raids.filter(bossActive),warn=raids.filter(b=>b.phase==='warn'),won=raids.filter(b=>b.phase==='won');
+ const card=$('bossCard'),bar=$('bossBar'),news=$('bossNews');
+ const lines=won.map(b=>bossRoster[b.type].name+'被击倒'+(b.avenger?'，'+bossRoster[b.avenger].name+'前来复仇':'')+(b.contributors.includes(localBossId())?'  +3,000':''));
+ if(warn.length&&active.length&&!won.length)lines.push(warn.map(b=>bossRoster[b.type].name).join('、')+'即将登场 · '+Math.ceil(warn[0].at-t)+'s');
+ if(!active.length&&!warn.length&&!won.length&&raids.length)lines.push('时间到 · 本轮混战结束');
+ const msg=lines.join('\n');news.hidden=!msg;if(news.textContent!==msg)news.textContent=msg;
+ card.hidden=!warn.length||!!active.length||!!won.length;
+ bar.hidden=!active.length;$('hud').classList.toggle('hasBoss',!!active.length);
+ const tag=raids.map(b=>[b.id,b.type,b.phase,b.cast?.start].join(':')).join('|');
+ if(tag!==soundTag){
+  soundTag=tag;
+  if(won.some(b=>b.at-t>3.27))[440,554,659,880].forEach((f,i)=>sound(f,f,.42,.13,'triangle',i*.092));
+  else if(!card.hidden)for(let i=0;i<3;i++)sound(277,554,.29,.11,'triangle',i*.33);
+  else if(active.some(b=>b.cast&&!b.cast.finished))sound(194,684,.53,.09,'triangle');
+  else if(active.some(b=>t-b.at<.5))sound(172,34,.54,.28)
  }
- let place=b.s>1?'城市街区':section(b.foot[0],b.foot[2])?.[4]||'办公室';
- if(b.phase!=='active'){
-  const warn=b.phase==='warn',won=b.phase==='won';
+ if(!card.hidden){
+  const b=warn[0],def=bossRoster[b.type];
+  card.style.setProperty('--tint',def.color);
+  for(const icon of card.querySelectorAll('.bossPortrait'))icon.style.display=icon.dataset.portrait===b.type?'':'none';
   $('bossTitle').textContent=def.name;
-  $('bossRibbon').textContent=warn?(b.type==='lu'?'炒坊开张':'BOSS 来袭'):won?'挑战成功':b.type==='lu'?'炒坊打烊':'派对结束';
-  $('bossCopy').textContent=warn?(b.type==='lu'?'躲开红圈，打空血条！':place+(b.s>1?' · 当心空中追击':' · 留意地面预警')):won?(b.contributors.includes(localBossId())?'击败奖励  +3,000 分':'队友完成了挑战'):'时间到，下次再见！';
-  $('bossCount').textContent=warn?max(1,Math.ceil(b.at-t)):won?'★':'';
-  return
+  $('bossRibbon').textContent=warn.length>1?warn.length+' 位 BOSS 来袭':'BOSS 来袭';
+  $('bossCopy').textContent=warn.length>1?'同场 · '+warn.slice(1).map(v=>bossRoster[v.type].name).join('、'):bossPlace(b)+' · 留意技能预警';
+  $('bossCount').textContent=max(1,Math.ceil(b.at-t))
  }
- const pct=clamp(b.hp/b.total,0,1),urgent=pct<=.5;
- $('bossName').textContent=def.name;
- $('bossHealth').textContent=b.hp.toLocaleString()+' / '+b.total.toLocaleString();
- $('bossTimer').textContent=max(0,Math.ceil(b.end-t))+'s';
- $('bossLife').style.transform=$('bossDelay').style.transform='scaleX('+pct+')';
+ const key=active.map(b=>b.type+b.id).join(',');
+ if(key!==hudTag){
+  hudTag=key;
+  $('bossRows').innerHTML=active.map(b=>'<div class="bossRow" style="--tint:'+bossRoster[b.type].color+'"><b>'+bossRoster[b.type].name+'</b><div class="bossTrack"><em></em><div></div><i></i></div><span></span><small></small></div>').join('')
+ }
+ if(!active.length)return;
  $('bossRound').hidden=!battle;
  if(battle){
-  const u=myself(),pk=dueling();
-  $('bossRound').textContent=$('time').textContent+'　'+(pk?'蓝 '+battle.points[0]+'∶'+battle.points[1]+' 橙 · '+(u.shield>t?'保护中':'盾 '+u.hp):'团队 '+battle.work+'/'+jobGoal)
+  const u=myself();
+  $('bossRound').textContent=$('time').textContent+'　'+(dueling()?'蓝 '+battle.points[0]+'∶'+battle.points[1]+' 橙 · '+(u.shield>t?'保护中':'盾 '+u.hp):'团队 '+battle.work+'/'+jobGoal)
  }
- let cue=urgent?'半血加速 · 注意躲避':'瞄准 Boss · 持续攻击';
- if(!inBossArena(player,b))cue='位置 · '+place;
- else if(bossPenalty&&t-bossPenalty.at<1.45){
-  cue={chestnut:'被板栗击退！',wok:'被炒锅击退！',punch:'被击退！',photo:'合影成功 · 减速，Boss 回复 4%',wave:'碰到星环 · 能量 −35',
-   planes:'纸飞机命中 · 能量 −25',halo:'星环下压 · 能量 −40',bubbles:'泡泡缠身 · 减速，Boss 回复 2%'}[bossPenalty.kind]
- }else if(c&&!c.finished){
-  cue=bossSkills[c.kind].name+' · '+bossSkills[c.kind].hint;
-  if(t<c.at)cue+=' '+(c.at-t).toFixed(1)+'s'
- }
- else if(c?.kind==='punch')cue='重拳落地 · 小心碎片';
- $('bossCue').textContent=cue;
- $('bossCue').classList.toggle('alert',!!c&&!c.finished)
+ let cue='',urgent=Infinity;
+ active.forEach((b,i)=>{
+  const row=$('bossRows').children[i],c=b.cast,duel=rivalBoss(b);
+  row.classList.toggle('aimed',target?.boss?.id===b.id);
+  const status=row.querySelector('span');
+  const casting=c&&!c.finished&&t<c.at;
+  status.textContent=casting?bossSkills[c.kind].name:b.hp.toLocaleString()+' / '+b.total.toLocaleString();
+  status.style.color=casting?'var(--tint)':'';
+  row.querySelector('small').textContent=max(0,Math.ceil(b.end-t))+'s';
+  const track=row.children[1];
+  track.children[0].style.transform=track.children[1].style.transform='scaleX('+clamp(b.hp/b.total,0,1)+')';
+  if(!inBossArena(player,b)){if(!cue)cue='位置 · '+bossPlace(b);return}
+  if(c&&!c.finished&&c.at<urgent){
+   const def=bossSkills[c.kind];urgent=c.at;
+   cue=def.name+' · '+def.hint+(t<c.at?' '+(c.at-t).toFixed(1)+'s':'')
+  }else if(duel&&urgent===Infinity)cue=bossRoster[b.type].name+'  →  '+bossRoster[duel.type].name
+ });
+ if(bossPenalty&&t-bossPenalty.at<1.12&&urgent===Infinity)cue=bossHitCue[bossPenalty.kind];
+ $('bossCue').textContent=cue||(active.some(b=>b.hp<b.total*.5)?'半血加速 · 注意躲避':'瞄准 Boss · 持续攻击');
+ $('bossCue').classList.toggle('alert',urgent<Infinity)
 }
 </script>
 <script>
@@ -5151,12 +5665,12 @@ function localMove(special=false){
  if(room.host)hostInput(myself(),message);else sendHost(message)
 }
 function packFrame(){
- return {t:'frame',round:battle.id,time:battle.time,scores:battle.points,work:battle.work,boss:raid,
+ return {t:'frame',round:battle.id,time:battle.time,scores:battle.points,work:battle.work,bosses:raids,
  members:room.members.map(u=>[u.id,shortVec(u.p),u.yaw,u.pitch,u.weapon,u.hp,u.gen,u.revive,u.shield,u.kills,u.items,u.points,u.power])}
 }
 function applyFrame(m){
  if(!Array.isArray(m.members)||!Number.isFinite(m.time)||!Array.isArray(m.scores))return;
- readBossFrame(m.boss);
+ readBossFrame(m.bosses);
  if(Number.isInteger(m.work))battle.work=m.work;
  let drift=m.time-battle.time;
  battle.clock-=1000*drift*(abs(drift)>.42?1:.19);
@@ -5256,8 +5770,7 @@ function matchTrace(u,p,d,len,pad=.023,penetrate=false){
  for(let o of things)if(o.alive){
  let dist=intersects(p,d,o,limit,pad);if(dist<limit)hits.push({o,dist})
  }
- const boss=bossBox();
- if(boss){
+ for(const boss of bossBoxes()){
   let dist=intersects(p,d,boss,limit,pad);
   if(dist<limit)hits.push({o:boss,dist})
  }
@@ -5326,7 +5839,7 @@ function settleMove(u,w,p,q,objects,hit,hot){
  if(count||objects.length){
  u.run=b.time-u.lastHit<=2.45?u.run+1:1;u.lastHit=b.time;combo=u.run;
  for(let o of objects)if(o.alive){
- if(o.boss){damage=damageBoss(w,hot||w===ZOOM&&u.zoom,u.id);continue}
+ if(o.boss){damage+=damageBoss(o.boss,w,hot||w===ZOOM&&u.zoom,u.id);continue}
  dead.push(things.indexOf(o));points+=destroy(o,objects.length>4)
  }
  if(w===ZOOM&&u.zoom)points*=2;

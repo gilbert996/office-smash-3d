@@ -7,7 +7,7 @@ const {launch}=require('../lan.cjs');
 async function run(){
  const browser=await chromium.launch({
   executablePath:process.env.CHROMIUM_PATH||undefined,
-  args:['--enable-unsafe-swiftshader']
+  args:[process.env.SOFTWARE_RENDER?'--disable-webgl':'--enable-unsafe-swiftshader']
  });
  const errors=[];
  async function open(url){
@@ -20,7 +20,7 @@ async function run(){
    window.requestAnimationFrame=cb=>cb===window.frame?0:raf.call(window,cb);
    HTMLCanvasElement.prototype.requestPointerLock=()=>{};
   });
-  await page.goto(url);
+  await page.goto(url,{timeout:90000});
   return page
  }
  let servers=[];
@@ -32,78 +32,84 @@ async function run(){
   const check=await solo.evaluate(()=>{
    const verify=(value,label)=>{if(!value)throw Error(label)};
    $('timed').click();elapsed=38;simulate(.01);
-   verify(!raid&&nextBossAt===Infinity,'timed mode');
-   pauseGame();verify($('inviteBoss').hidden,'timed invite');
+   verify(!raids[0]&&nextBossAt===Infinity,'timed mode');
+   pauseGame();verify($('bossSelect').hidden,'timed invite');
    back();
    zones.forEach((_,i)=>{
     zone=i;start(false);
     verify(nextBossAt>=10&&nextBossAt<=19,'free delay');
     elapsed=nextBossAt;simulate(.01);hud();
-    verify(raid?.phase==='warn'&&!$('bossCard').hidden,'warning in zone '+i);
-    verify(raid.s===(zones[i].air?10:1),'scale '+i);
-    verify(!bossBox(),'not targetable during warning');
-    back();verify(!raid,'back to menu')
+    verify(raids.length>=2&&raids.length<=3&&new Set(raids.map(v=>v.type)).size===raids.length,'group size in zone '+i);
+    verify(raids[0]?.phase==='warn'&&!$('bossCard').hidden,'warning in zone '+i);
+    verify(raids[0].s===(zones[i].air?10:1),'scale '+i);
+    verify(!bossBox(raids[0]),'not targetable during warning');
+    back();verify(!raids[0],'back to menu')
    });
-   zone=2;start(false);pauseGame();$('inviteBoss').click();simulate(.01);
+   zone=2;start(false);pauseGame();$('invitePick').value='ye';$('inviteBoss').click();simulate(.01);
+   verify(raids[0].type==='ye'&&raids.length>=2,'pause choice');
+   // Isolate the original boss to measure each skill and hit independently.
+   raids.length=1;
+   const soloYe=()=>{preferredBoss='ye';startWave(0,bossPlayers()[0],1)};
    const tick=t=>{elapsed=t;advanceBoss(t);hud()};
-   tick(raid.at+.1);
-   verify(raid.hp===6600,'health');
+   tick(raids[0].at+.1);
+   verify(raids[0].hp===6600,'health');
    const lock=()=>{
-    const d=sub(bossBox().p,player);
+    const d=sub(bossBox(raids[0]).p,player);
     yaw=Math.atan2(d[0],-d[2]);pitch=Math.asin(d[1]/hypot(...d))
    };
    lock();
    verify(aim()?.boss,'aim');
    for(let w of [SURGE,ZOOM,COMET,SLICE]){
-    if(w===SLICE)player[2]=raid.foot[2]+1.44;
-    equip(w,true);lock();const hp=raid.hp;hit();
+    if(w===SLICE)player[2]=raids[0].foot[2]+1.44;
+    equip(w,true);lock();const hp=raids[0].hp;hit();
     if(w===COMET)advanceComets(.1);
-    verify(hp-raid.hp===[22,160,275,48][w],'one hit per item '+w)
+    verify(hp-raids[0].hp===[22,160,275,48][w],'one hit per item '+w)
    }
-   power=100;let hp=raid.hp;blast();
-   verify(raid.hp===hp-390&&power===0,'shockwave');
+   power=100;let hp=raids[0].hp;blast();
+   verify(raids[0].hp===hp-390&&power===0,'shockwave');
    // Use a fresh, intact lobby to check damage and attribution.
-   start(false);nextBossAt=0;tick(0);tick(4);tick(6.3);
-   verify(raid.cast.kind==='punch'&&broken===0,'punch telegraph');
-   const impact=raid.cast.at;tick(impact+.01);
+   start(false);soloYe();tick(0);tick(4);tick(6.3);
+   verify(raids[0].cast.kind==='punch'&&broken===0,'punch telegraph');
+   const impact=raids[0].cast.at;tick(impact+.01);
    verify(broken>0&&score===0&&bossPenalty?.kind==='punch','collateral damage');
    const n=broken;tick(impact+.12);verify(broken===n,'one impact');
-   raid.hp=2900;tick(raid.next+.01);verify(raid.cast.kind==='photo','photo');
-   verify(raid.cast.at-raid.cast.start<bossSkills.photo.wind,'faster second phase');
-   tick(raid.cast.at);verify(raid.hp===3164&&applyBossPenalty(.05)<1,'photo heal and slow');
-   tick(raid.next+.01);verify(raid.cast.kind==='wave','wave');
-   power=100;tick(raid.cast.at+.85);tick(raid.cast.at+1.1);
+   raids[0].hp=2900;tick(raids[0].next+.01);verify(raids[0].cast.kind==='photo','photo');
+   verify(raids[0].cast.at-raids[0].cast.start<bossSkills.photo.wind,'faster second phase');
+   tick(raids[0].cast.at);verify(raids[0].hp===3164&&applyBossPenalty(.05)<1,'photo heal and slow');
+   tick(raids[0].next+.01);verify(raids[0].cast.kind==='wave','wave');
+   power=100;tick(raids[0].cast.at+.85);tick(raids[0].cast.at+1.1);
    verify(power===65,'wave drains only once');
    // Dodge all three in turn. Moving after the telegraph must not move the mark.
-   tick(raid.next+.01);player[0]=3.7;tick(raid.cast.at);
-   verify(!raid.cast.hit.length,'dodge fist');
-   tick(raid.next+.01);player[0]=.42;tick(raid.cast.at);
-   verify(!raid.cast.hit.length&&raid.hp===3164,'dodge photo');
-   tick(raid.next+.01);player[1]=2.42;tick(raid.cast.at+1.65);
-   verify(power===65&&!raid.cast.hit.length,'jump over ring');
-   const end=raid.end;relocate(6);tick(elapsed+.5);tick(elapsed+3.5);
-   verify(raid.s===10&&raid.hp===3164&&raid.end===end,'follow between zones');
-   tick(end+.01);verify(raid.phase==='left','timeout');
-   tick(raid.at+.02);verify(!raid&&nextBossAt>elapsed,'cooldown');
-   start(false);nextBossAt=0;tick(0);tick(4.5);lock();equip(SURGE,true);
-   raid.hp=1;hit();verify(raid.phase==='won'&&score===3001&&!bossBox(),'victory');
-   tick(raid.at+.02);tick(nextBossAt+.01);verify(raid.phase==='warn','respawn');
+   tick(raids[0].next+.01);player[0]=3.7;tick(raids[0].cast.at);
+   verify(!raids[0].cast.hit.length,'dodge fist');
+   tick(raids[0].next+.01);player[0]=.42;tick(raids[0].cast.at);
+   verify(!raids[0].cast.hit.length&&raids[0].hp===3164,'dodge photo');
+   tick(raids[0].next+.01);player[1]=2.42;tick(raids[0].cast.at+1.65);
+   verify(power===65&&!raids[0].cast.hit.length,'jump over ring');
+   const end=raids[0].end;relocate(6);tick(elapsed+.5);tick(elapsed+3.5);
+   verify(raids[0].s===10&&raids[0].hp===3164&&raids[0].end===end,'follow between zones');
+   tick(end+.01);verify(raids[0].phase==='left','timeout');
+   tick(raids[0].at+.02);verify(!raids[0]&&nextBossAt>elapsed,'cooldown');
+   start(false);soloYe();tick(0);tick(4.5);lock();equip(SURGE,true);
+   const rng=Math.random;Math.random=()=>.95;
+   raids[0].hp=1;hit();Math.random=rng;verify(raids[0].phase==='won'&&score===3001&&!bossBox(raids[0]),'victory');
+   tick(raids[0].at+.02);tick(nextBossAt+.01);verify(raids[0].phase==='warn','respawn');
    // A ground strike near a tower should remove floors without awarding points.
-   zone=6;start(false);nextBossAt=0;tick(0);tick(4);tick(6.3);
+   zone=6;start(false);soloYe();tick(0);tick(4);tick(6.3);
    const tower=skyBlocks[0];
-   raid.cast.marks=[[tower.x+tower.w/2+.5,streetY,tower.z]];
-   tick(raid.cast.at);
+   raids[0].cast.marks=[[tower.x+tower.w/2+.5,streetY,tower.z]];
+   tick(raids[0].cast.at);
    verify(tower.left<tower.n&&broken>0&&score===0,'city destruction');
    // Exercise the real city spawn, at the flight ceiling and above the street.
    const fly=()=>{
-    zone=1;start(false);player[1]=27.5;nextBossAt=0;tick(0);tick(4.1);
-    verify(inBossArena(player,raid),'open air spawn');
-    power=100;raid.hp=4800
+    zone=1;start(false);player[1]=27.5;soloYe();tick(0);tick(4.1);
+    verify(inBossArena(player,raids[0]),'open air spawn');
+    power=100;raids[0].hp=4800
    };
    const launchAir=kind=>{
-    tick(raid.next+.001);const c=raid.cast;
+    tick(raids[0].next+.001);const c=raids[0].cast;
     verify(c.kind===kind&&!c.hit.length,'air telegraph '+kind);
-    const dir=sub(bossBox().p,player);
+    const dir=sub(bossBox(raids[0]).p,player);
     yaw=Math.atan2(dir[0],-dir[2]);pitch=Math.asin(dir[1]/hypot(...dir));
     return c
    };
@@ -115,12 +121,12 @@ async function run(){
     const end=c.at+bossSkills[kind].duration;
     for(let t=elapsed+.05;t<end;t+=.05)tick(t);
     tick(end+.01);
-    verify(c.hit.length===1&&power===expected,'air hit '+kind+' '+JSON.stringify({c,player,power,foot:raid.foot,phase:raid.phase,near:inBossArena(player,raid)}));
-    if(kind==='bubbles')verify(raid.hp===4932,'bubble heal');
+    verify(c.hit.length===1&&power===expected,'air hit '+kind+' '+JSON.stringify({c,player,power,foot:raids[0].foot,phase:raids[0].phase,near:inBossArena(player,raids[0])}));
+    if(kind==='bubbles')verify(raids[0].hp===4932,'bubble heal');
    }
    fly();
    // A clear stretch of road for the moving evasion check.
-   player=[-45,27.5,19];raid.foot=[-45,streetY,0];
+   player=[-45,27.5,19];raids[0].foot=[-45,streetY,0];
    let c=launchAir('planes');
    player[1]-=9;tick(c.at+1.48);
    verify(!c.hit.length&&power===100,'dodge planes');
@@ -134,11 +140,80 @@ async function run(){
     tick(c.at+i*.05)
    }
    verify(!c.hit.length&&hypot(...sub(c.marks[0],startBubble))>1,'outrun moving bubble');
-   relocate(6);inviteBoss(elapsed,bossPlayers()[0]);tick(raid.at+.1);tick(raid.next+.01);
-   verify(raid.cast.kind==='punch','return to ground skills');
+   relocate(6);inviteBoss(elapsed,bossPlayers()[0],'ye',raids[0]);tick(raids[0].at+.1);tick(raids[0].next+.01);
+   verify(raids[0].cast.kind==='punch','return to ground skills');
    return {objectsBroken:n,zones:zones.length,airSkills:3}
   });
   console.log('Free and timed modes passed',check);
+  const rumble=await solo.evaluate(()=>{
+   const check=(ok,why)=>{if(!ok)throw Error(why)};
+   const rng=Math.random,tick=t=>{elapsed=t;advanceBoss(t);hud()};
+   const skills=new Set();
+   for(const air of [false,true])for(const type of ['wang','yang','zhang','lu']){
+    zone=air?1:2;start(false);
+    if(air)player[1]=27.5;
+    preferredBoss=type;startWave(0,bossPlayers()[0],1);tick(4.1);
+    const b=raids[0],users=bossPlayers();
+    if(air){
+     // Clear road above the city, no cover.
+     player[0]=-45;player[2]=19;b.foot=[-45,streetY,0]
+    }
+    for(const kind of bossRoster[type].skills){
+     const t=elapsed+3;startBossCast(b,t,users);
+     const c=b.cast;check(c.kind===kind&&validBoss(b),'cast '+kind);
+     elapsed=c.at-.25;resolveBossCast(b,elapsed,users);
+     check(!c.hit.length,'wind-up '+kind);
+     if(!air)drawPlay(elapsed);
+     check(!gl||gl.getError()===0,'render '+kind);
+     const end=c.at+(bossSkills[kind].duration||0);
+     if(type!=='lu'){
+      const safe=kind==='meeting'?c.marks[0]:add(player,[0,18,25]);
+      check(!guestDanger(b,c,safe,end,c.at),'dodge '+kind);
+      skills.add(kind)
+     }
+     power=100;b.hp=4200;
+     if(kind==='heart'){
+      const copy=structuredClone(c);
+      resolveBossCast(b,end,[]);
+      check(b.hp===4596,'unclaimed heart heals');
+      b.hp=4200;b.cast=copy;b.cast.marks[0]=player.slice()
+     }
+     for(elapsed=c.at;elapsed<end;elapsed+=.06)resolveBossCast(b,elapsed,users);
+     elapsed=end;resolveBossCast(b,end,users);
+     check(b.cast.hit.length===1&&b.cast.finished,'contact '+kind+' air '+air);
+     check(power===100-(bossSkills[kind].drain||0),'one hit '+kind);
+     if(kind==='heart')check(b.hp===4200,'interception')
+    }
+   }
+   check(skills.size===12,'four unique abilities each');
+   zone=2;Math.random=()=>.65;
+   back();$('rumble').click();document.querySelector('#bossGrid [data-type="wang"]').click();
+   check(raids[0].type==='wang'&&raids.length===3,'choose leader');
+   tick(4.5);
+   check($('bossRows').children.length===3,'three health bars');
+   const boxes=bossBoxes();
+   check(new Set([...boxes,...bossBoxes()]).size===3,'stable direct and area targets');
+   resolveImpact(COMET,new Set(boxes),boxes[0]);
+   check(raids.every(v=>v.hp===6325)&&score===825,'separate splash damage');
+   // Force a rivalry on a clear lane without any player credit.
+   start(false);preferredBoss='zhang';startWave(0,bossPlayers()[0],2);
+   tick(4.1);
+   const [attacker,victim]=raids;
+   attacker.foot=[0,0,3.9];victim.foot=[2,0,3.9];
+   attacker.next=victim.next=20;
+   tick(7.8);check(attacker.duel?.target===victim.id,'rival targeting');
+   victim.hp=1;Math.random=()=>.1;
+   tick(9);Math.random=rng;
+   check(victim.phase==='won'&&score===0&&raids.length===3,'rival KO without free points');
+   const replacement=raids[2];
+   check(replacement.type===victim.avenger&&new Set(raids.map(v=>v.type)).size===3,'replacement');
+   check($('bossNews').textContent===bossRoster[victim.type].name+'被击倒，'+bossRoster[replacement.type].name+'前来复仇','KO text');
+   tick(13.1);check(raids.length===2&&raids.every(bossActive),'revenge arrival');
+   const snapshot=structuredClone(raids);snapshot[1].foot=null;
+   readBossFrame(snapshot);check(raids[1]===replacement,'invalid frame rejected');
+   return {skills:skills.size,duel:true,revenge:true}
+  });
+  console.log('Rumble passed',rumble);
   await solo.close();
   const waitFor=(page,test)=>page.waitForFunction(test,null,{polling:30,timeout:5500});
   const [host,guest]=await Promise.all([open(lan.home),open(lan.base)]);
@@ -152,6 +227,10 @@ async function run(){
     await host.evaluate(()=>document.querySelector('[data-kind="pk"]').click());
     await waitFor(guest,()=>room?.mode==='pk')
    }
+   await host.evaluate(()=>{
+    for(let i=0;i<bossOptions.length&&room.bossType!=='ye';i++)$('roomBoss').click()
+   });
+   await waitFor(guest,()=>room.bossType==='ye');
    await guest.evaluate(()=>$('roomAction').click());
    await waitFor(host,()=>canStart());
    await host.evaluate(()=>$('roomAction').click());
@@ -162,25 +241,31 @@ async function run(){
      battle.lastPulse=-1000;stepNetwork(performance.now())
     },time);
    }
+   await host.evaluate(()=>{window.savedRng=Math.random;Math.random=()=>.6});
    await step(12.1);
-   await waitFor(guest,()=>raid?.phase==='warn');
-   const initial=await guest.evaluate(()=>raid.total);
+   await host.evaluate(()=>{Math.random=window.savedRng});
+   await waitFor(guest,()=>raids[0]?.phase==='warn');
+   const initial=await guest.evaluate(()=>raids[0].total);
    assert.equal(initial,9900);
+   const lineup=()=>raids.map(b=>[b.id,b.type,b.foot,b.phase,b.hp,b.avenger,b.duel?.target,b.cast?.kind]);
+   const first=await host.evaluate(lineup);
+   assert.ok(first.length>=2&&first.length<=3);
+   assert.deepEqual(await guest.evaluate(lineup),first);
    await step(16.2);
-   await waitFor(guest,()=>raid?.phase==='active');
+   await waitFor(guest,()=>raids[0]?.phase==='active');
    await guest.evaluate(()=>{
     battle.time=16.2;
-    const d=sub(bossBox().p,player);
+    const d=sub(bossBox(raids[0]).p,player);
     yaw=Math.atan2(d[0],-d[2]);pitch=Math.asin(d[1]/hypot(...d));
     equip(SURGE,true);localMove()
    });
-   await waitFor(host,()=>raid.hp<raid.total);
+   await waitFor(host,()=>raids[0].hp<raids[0].total);
    await step(18.5);
-   await waitFor(guest,()=>raid?.cast?.kind==='punch');
-   assert.equal(await guest.evaluate(()=>raid.hp),initial-22);
+   await waitFor(guest,()=>raids[0]?.cast?.kind==='punch');
+   assert.equal(await guest.evaluate(()=>raids[0].hp),initial-22);
    await step(20.6);
-   await waitFor(guest,()=>raid?.cast?.finished);
-   const summary=()=>({hp:raid.hp,dead:things.flatMap((o,i)=>o.alive?[]:[i]),work:battle.work,teams:battle.points});
+   await waitFor(guest,()=>raids[0]?.cast?.finished);
+   const summary=()=>({hp:raids[0].hp,dead:things.flatMap((o,i)=>o.alive?[]:[i]),work:battle.work,teams:battle.points});
    const result=await host.evaluate(summary);
    assert.deepEqual(await guest.evaluate(summary),result);
    assert.equal(result.work,0);
@@ -188,37 +273,57 @@ async function run(){
    if(!pk)assert.ok(result.dead.length>0);
    // Complete the encounter with a host hit, then end the round.
    await host.evaluate(()=>{
-    raid.hp=1;
-    const d=sub(bossBox().p,player);
+    const rng=Math.random;Math.random=()=>.12;raids[0].hp=1;
+    const d=sub(bossBox(raids[0]).p,player);
     yaw=Math.atan2(d[0],-d[2]);pitch=Math.asin(d[1]/hypot(...d));
-    equip(SURGE,true);localMove()
+    equip(SURGE,true);localMove();Math.random=rng
    });
    await step(21);
-   await waitFor(guest,()=>raid?.phase==='won');
+   await waitFor(guest,()=>raids[0]?.phase==='won');
    assert.deepEqual(await guest.evaluate(()=>room.members.map(u=>u.points)),[3001,3022]);
+   assert.deepEqual(await guest.evaluate(lineup),await host.evaluate(lineup));
+   assert.ok(await guest.evaluate(()=>{
+    hud();return raids[0].avenger&&raids.some(b=>b.type===raids[0].avenger&&b.phase==='warn')&&$('bossNews').textContent.includes('被击倒，')&&$('bossNews').textContent.includes('前来复仇')
+   }));
+   await step(24.9);
+   await waitFor(guest,()=>raids.every(b=>b.phase==='active'));
+   assert.deepEqual(await guest.evaluate(lineup),await host.evaluate(lineup));
+   // Check that a host-simulated duel, including its damage, reaches the guest.
+   await host.evaluate(()=>{
+    for(const [i,b] of raids.entries()){
+     b.foot=[i*1.7-1.3,0,3.9];b.cast=b.duel=null;b.next=36;b.versusAt=i?36:25
+    }
+   });
+   await step(25.2);
+   await waitFor(guest,()=>!!raids[0].duel);
+   const opponent=await guest.evaluate(()=>rivalBoss(raids[0]).id);
+   await step(26.5);
+   await waitFor(guest,()=>!raids[0].duel&&raids.some(b=>b.hp<b.total));
+   assert.ok(await guest.evaluate(id=>raids.find(b=>b.id===id).hp<9900,opponent));
+   assert.deepEqual(await guest.evaluate(lineup),await host.evaluate(lineup));
    if(!pk){
     await guest.evaluate(()=>{relocate(1);player[1]=27.5;battle.time=27;sendHost({t:'pose',round:battle.id,pose:packPose()})});
     await waitFor(host,()=>room.members[1].p[1]===27.5);
     await host.evaluate(()=>{
      relocate(1);player[1]=27.5;moveMember(myself(),packPose());
-     inviteBoss(27,myself());room.members.forEach(u=>u.power=100)
+     raids=[];inviteBoss(27,myself(),'ye');room.members.forEach(u=>u.power=100)
     });
     await step(31.1);await step(33.4);
-    await waitFor(guest,()=>raid?.cast?.kind==='planes');
-    assert.deepEqual(await guest.evaluate(()=>raid.cast.marks),await host.evaluate(()=>raid.cast.marks));
+    await waitFor(guest,()=>raids[0]?.cast?.kind==='planes');
+    assert.deepEqual(await guest.evaluate(()=>raids[0].cast.marks),await host.evaluate(()=>raids[0].cast.marks));
     await step(35.9);
     await waitFor(guest,()=>myself().power===75);
     await step(38.35);
-    await waitFor(guest,()=>raid?.cast?.kind==='halo');
+    await waitFor(guest,()=>raids[0]?.cast?.kind==='halo');
     await step(41.8);
     await waitFor(guest,()=>myself().power===35);
     await step(43.4);await step(45.2);
-    await waitFor(guest,()=>raid?.cast?.kind==='bubbles'&&raid.cast.updated>=45);
-    assert.deepEqual(await guest.evaluate(()=>raid.cast.marks),await host.evaluate(()=>raid.cast.marks));
+    await waitFor(guest,()=>raids[0]?.cast?.kind==='bubbles'&&raids[0].cast.updated>=45);
+    assert.deepEqual(await guest.evaluate(()=>raids[0].cast.marks),await host.evaluate(()=>raids[0].cast.marks));
     console.log('Shared flight paths, energy and bubble positions passed')
    }
    await step(121);
-   await waitFor(guest,()=>!battle&&!raid);
+   await waitFor(guest,()=>!battle&&!raids[0]);
    for(const page of [guest,host])await page.evaluate(()=>$('primary').click());
    console.log(pk?'PK passed':'Co-op passed',result)
   }
