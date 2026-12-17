@@ -583,6 +583,12 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 .giant #energy,.giant #equipped,.giant #target,.giant #homeTrip,.giant #blast,.giant #airDown,.giantRound #location,.giantRound #homeTrip,.giant #focus{display:none!important}
 @media(max-aspect-ratio:1/1){#gRow{width:96%}#gRow button{font-size:3.6vw;height:6vh}}
 @media(pointer:coarse),(max-width:600px){#gBar{display:grid;grid-template-columns:1fr 1fr;bottom:2%}#gBar button{padding:6px 4px;font-size:11px}}
+</style><style>
+#bench{z-index:109;display:grid;place-items:center;overflow:auto;touch-action:pan-y;background:#081628eb;color:white;text-align:center}
+#bench * ,#gPick *{touch-action:pan-y}#bench article{width:min(96vw,610px);padding:18px;background:linear-gradient(135deg,#193954,#0a172a);border:1px solid #4188a1;border-radius:20px}
+#bench h2{color:#ffdc67;margin:0}#bench p{font-size:13px;color:#b3d5e6;margin:12px 0 6px}
+#bench button,#trainG{display:inline-flex;border:1px solid #518297;border-radius:8px;padding:9px;margin:3px;color:white;background:#20405d;font-size:14px;box-shadow:none}
+#bench button[aria-pressed=true]{background:#147799}#bench button:disabled{opacity:.65}#bench #launchG,#trainG{background:#ffd353;color:#122137;padding:11px 21px}#gPick{touch-action:pan-y}#bench button:hover{border-color:white}#gLock{pointer-events:auto}.giantRound #matchTop{font-size:clamp(11px,1.45vw,17px)}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -644,7 +650,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <button class="big" id="free"><svg><use href="#inf"/></svg>自由模式</button>
 </div>
 <div id="gRow"><button id="rumble">Boss 混战</button><button id="gOpen">今天我当 Boss</button></div>
-<button id="partyOpen"><svg><use href="#crew"/></svg>局域网联机 <span>组队 / PK</span></button>
+<button id="partyOpen"><svg><use href="#crew"/></svg>局域网联机 <span>Boss / PK</span></button>
 <div id="configure"><button id="gearMenu"><svg><use href="#pack"/></svg>装备库</button><button id="zoneMenu"><svg><use href="#pin"/></svg><span id="spawn">接待大厅</span></button></div>
 <div class="record"><svg><use href="#cup"/></svg>挑战最高分 <strong id="best">0</strong></div>
 </div>
@@ -654,7 +660,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <h2 id="rumbleTitle">Boss 混战</h2><p>选一位首领开战，另有 1–2 位随机登场</p>
 <div id="bossGrid"></div>
 </dialog>
-<div id="hud" hidden><div id="gBar" hidden><button id="gs0"></button><button id="gs1"></button><button id="gs2"></button><button id="gs3"></button></div>
+<div id="hud" hidden><div id="gBar" hidden><button id="gs0"></button><button id="gs1"></button><button id="gs2"></button><button id="gs3"></button><button id="gLock" hidden>锁定</button></div>
 <div id="lifeShade"></div>
 <div id="lifeMeter" role="meter" aria-label="生命值" aria-valuemin="0" aria-valuemax="100" hidden>
  <svg viewBox="0 0 24 22"><path d="M12 21 2 11Q-2 6 2 2T12 4Q18-2 22 2T22 11Z"/><path fill="white" d="M4 9h5l2-4 3 8 1-4h5v2h-4l-2 5-3-7-1 2H4Z"/></svg>
@@ -776,7 +782,7 @@ h2{font-size:clamp(26px,4.4vh,43px);margin:0;transform:skewX(-7deg);letter-spaci
 <div id="netNote" role="status" hidden></div>
 </div>
 </section>
-<section id="gPick" hidden><article><h2>今天我当 Boss</h2>单人自由破坏 · 点击出场 · M 前往街道<div id="gCards"></div><button id="gClose">返回</button></article></section><section id="overlay" hidden>
+<section id="bench" hidden><article><h2>Boss 竞技场</h2><div id="slots"></div><button id="closeG">返回</button><button id="launchG">开始对战</button></article></section><section id="gPick" hidden><article><h2>今天我当 Boss</h2><button id="trainG">Boss 竞技场 · 与机器人对战</button><br>自由破坏 · 点击下方角色出场<div id="gCards"></div><button id="gClose">返回</button></article></section><section id="overlay" hidden>
 <div class="dialog">
 <button id="close" title="关闭" aria-label="关闭"><svg><use href="#cross"/></svg></button>
 <h1 id="title">玩法说明</h1><div id="details"></div>
@@ -2836,7 +2842,7 @@ function pauseDetails(){if(pilot())return '<p>移动 WASD · Shift 奔跑 · 空
  return '<div>当前装备<span>'+gear.name+'</span></div><p>'+gear.desc+'</p><p>'+(flying?flightHint():touchMode?'滑动转向，摇杆移动。按住 ▲ 上升，松开下落。':'WASD 移动，左键或 J 使用装备。按住空格上升，松开自动下落。')+'</p>'
 }
 function pauseGame(){
- if(state!=='play')return;state='pause';clearControls();dialog(battle?'对局仍在进行':'暂停营业',pauseDetails(),battle?'返回对局':'继续拆迁',resume,true);$('retry').hidden=!!battle
+ if(state!=='play')return;state='pause';clearControls();dialog(battle&&!room.practice?'对局仍在进行':'暂停营业',pauseDetails(),battle?'返回对局':'继续拆迁',resume,true);$('retry').hidden=!!battle
 }
 function finishGame(){
  resetBoss();state='end';hud();clearControls();let record=timed&&score>best;remember();
@@ -2849,7 +2855,7 @@ $('retry').onclick=()=>{if(pilot()&&!battle)return soloG();if(!room)start(timed,
 $('timed').onclick=()=>start(true);$('free').onclick=()=>start(false);$('pause').onclick=pauseGame;
 function look(dx,dy){let sensitivity=1-.68*lens;dx*=sensitivity;dy*=sensitivity;yaw+=clamp(dx,-200,200)*.00285;pitch=clamp(pitch-dy*.00285,-1.34,1.18)}
 window.addEventListener('keydown',e=>{
- if(!$('friends').hidden){if(e.code==='Escape')exitParty();return}
+ if(!$('friends').hidden){if(e.code==='Escape'){if(!$('bench').hidden)$('launchG').click();else exitParty()}return}
  if(selectKey(e))return;
  if(state==='play'&&gear.id===ZOOM&&e.code==='KeyF'){if(!e.repeat)toggleLens();return}
  if(e.code==='KeyR'&&flying&&state==='play'&&fighting()){if(!e.repeat)safeReturn();return}
@@ -3622,7 +3628,7 @@ let prevDraw=-500,lastHud=0;
 function frame(ms){
  let delta=max(.0001,(ms-last)*.001);last=ms;now=ms*.001;
  if(battle){
- stepNetwork(ms);
+ if(room.practice&&state==='pause')battle.clock+=delta*1000;else stepNetwork(ms);
  if(battle){power=myself().power;if(state!=='play')updateDistrict(min(.1,delta))}
  }
  if(state==='play'){
@@ -3751,7 +3757,7 @@ class PartyWire{
  }
  tabPacket(m){
  if(!this.active()||!m||!codeOK(m.id))return;
- if(m.type==='knock'&&this.host&&!battle&&state==='menu'&&room.members.length<4&&
+ if(m.type==='knock'&&this.host&&!battle&&state==='menu'&&room.members.length<maxGuests(room)&&
  (this.pending?.id===m.id&&this.invite&&!this.pending.connecting||this.tabKey===m.id)){
  this.bus.postMessage({type:'accept',id:m.id});this.tabConnected(m.id)
  }else if(m.type==='accept'&&!this.host&&this.pending?.id===m.id){
@@ -3795,7 +3801,7 @@ class PartyWire{
  return p
  }
  async offer(){
- if(!this.active()||!this.host||lanBase||battle||room.members.length>=4)return;
+ if(!this.active()||!this.host||lanBase||battle||room.members.length>=maxGuests(room))return;
  this.discard();this.issue='';
  let p;
  try{
@@ -3924,7 +3930,7 @@ function showReply(code){
 }
 function pairPanel(){
  const r=room;if(!r||!myself())return;
- const w=r.wire,desk=!!lanBase,full=r.members.length>=4;
+ const w=r.wire,desk=!!lanBase,full=r.members.length>=maxGuests(r);
  const visible=r.host&&!full,working=!!w.pending?.connecting;
  const link=desk?(r.service==='online'?lanBase+'#join='+codeLabel(r.code):''):w.invite;
  const fallback=visible&&!desk&&!!w.issue;
@@ -3950,7 +3956,7 @@ function pairPanel(){
  $('pairHint').classList.toggle('problem',!!w.issue);
  if(w.issue)netNote(w.issue,true)
 }
-function exitParty(message=''){
+function exitParty(message=''){$('bench').hidden=true;
  joinVersion++;let old=room;room=null;
  if(old){
  clearTimeout(old.deadline);clearInterval(old.pulse);clearInterval(old.background);
@@ -3969,13 +3975,13 @@ function member(id,name,team,peer=null){
 function sendHost(msg){room?.wire.send(room.direct,msg)}
 function tellGuests(msg){if(room?.host)for(let u of room.members)if(u.peer)room.wire.send(u.peer,msg)}
 function canStart(){
- if(!room||room.members.length<2)return false;
+ if(!room||!isArena(room)&&room.members.length<2)return false;
  if(room.mode==='pk'&&new Set(room.members.map(m=>m.team)).size<2)return false;
  return room.members.every(u=>u.ready)
 }
 function shareLobby(){
  const players=room.members.map(({id,name,team,ready,hero})=>({id,name,team,ready,hero}));
- for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode,gMode:room.gMode,bossType:bossChoice(room.bossType)});
+ for(let u of room.members)if(u.peer)room.wire.send(u.peer,{t:'lobby',id:u.id,players,mode:room.mode,gMode:room.gMode,rules:room.rules,bossType:bossChoice(room.bossType)});
  if(state==='menu')drawRoom()
 }
 function drawRoom(){
@@ -3983,8 +3989,8 @@ function drawRoom(){
  const r=room,pk=r.mode==='pk',me=myself();
  if(!pk||r.members.length!==4||!r.host)r.arrange=false;
  $('entry').hidden=$('replyStep').hidden=true;$('waiting').hidden=false;$('friends').hidden=false;
- $('roomTitle').textContent='局域网房  '+r.members.length+' / 4';
- if(r.host&&!lanBase&&r.started&&!r.wire.pending&&!r.wire.issue&&r.members.length<4&&!battle)r.wire.offer();
+ $('roomTitle').textContent='局域网房  '+r.members.length+' / '+maxGuests(r);
+ if(r.host&&!lanBase&&r.started&&!r.wire.pending&&!r.wire.issue&&r.members.length<maxGuests(r)&&!battle)r.wire.offer();
  pairPanel();
  $('partyClose').setAttribute('aria-label','退出房间');
  $('roomModes').querySelectorAll('[data-kind]').forEach(b=>{b.setAttribute('aria-pressed',!r.gMode&&b.dataset.kind===r.mode);b.disabled=!r.host});
@@ -3995,7 +4001,7 @@ function drawRoom(){
  $('roomRules').textContent=pk?'120 秒内先得 5 分的队伍获胜。击破对方护盾得 1 分，队友互不伤害。':'120 秒内合力拆掉 120 件物品。共享场景，可切换区域，队友互不伤害。';
  gLobby(r);if(r.arrange)$('roomRules').textContent='点选一位好友与你同队，另外两人自动组队。调队后所有好友需重新准备。';
  const list=$('roster');list.replaceChildren();
- for(let n=0;n<4;n++){
+ for(let n=0;n<maxGuests(r);n++){
  const u=r.members[n],row=document.createElement('div'),badge=document.createElement('i'),a=document.createElement('strong'),b=document.createElement('span');
  row.className='playerSlot'+(!u?' vacant':(u===me?' me':'')+(pk&&u.team?' orange':''));
  badge.textContent=u?(pk?u.team?'橙':'蓝':String(u.id+1).padStart(2,'0')):'+';
@@ -4015,7 +4021,7 @@ function drawRoom(){
  $('roomAction').textContent=r.host?'开始游戏':me.ready?'取消准备':'准备';
  $('roomAction').disabled=r.host&&(!canStart()||r.arrange);
  if(r.arrange){netNote('在好友名单中选择队友。');return}
- if(r.members.length===1){
+ if(isArena(r)&&r.members.length===1)netNote('可直接开局，好友加入会自动替换机器人。');else if(r.members.length===1){
  if(r.wire.issue)netNote(r.wire.issue,true);
  else if(lanBase)netNote(r.service==='online'?'请把上面的内网链接发给同一局域网内的好友。':'正在连接本机开房服务…');
  else netNote('复制邀请链接发给一位好友。收到配对码后粘贴到上方，点击「确认连接」。')
@@ -4028,9 +4034,9 @@ function swapTeam(u){
  u.team=1-u.team;for(let v of room.members)v.ready=v.id===0;shareLobby()
 }
 function receiveLobby(m){
- if(!Array.isArray(m.players)||m.players.length>4||!m.players.some(p=>p.id===m.id))return;
- if(new Set(m.players.map(v=>v.id)).size!==m.players.length||!m.players.every(v=>[0,1,2,3].includes(v.id)))return;
- room.bossType=bossChoice(m.bossType);room.gMode=['hunt','arena'].includes(m.gMode)?m.gMode:'';room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
+ if(!Array.isArray(m.players)||m.players.length>6||!m.players.some(p=>p.id===m.id))return;
+ if(new Set(m.players.map(v=>v.id)).size!==m.players.length||!m.players.every(v=>[0,1,2,3,4,5].includes(v.id)))return;
+ room.bossType=bossChoice(m.bossType);room.gMode=Object.hasOwn(matchKinds,m.gMode)?m.gMode:'';room.rules=m.rules;room.id=m.id;room.mode=m.mode==='pk'?'pk':'coop';
  room.members=m.players.map(v=>({...member(v.id,safeAlias(v.name),v.team?1:0),hero:heroOf(v),ready:!!v.ready}));
  clearTimeout(room.deadline);
  if(!battle&&state==='menu')drawRoom()
@@ -4041,9 +4047,9 @@ function netPacket(p,m){
  let u=r.members.find(v=>v.peer===p);
  if(!u){
  if(m.t!=='hi')return;
- let reason=state!=='menu'?'这一局还没结束，请等房主回到房间后再加入。':r.members.length>=4?'房间已满，最多可加入 4 人。':'';
+ let reason=state!=='menu'?'这一局还没结束，请等房主回到房间后再加入。':r.members.length>=maxGuests(r)?'房间已满。':'';
  if(reason){r.wire.send(p,{t:'refuse',reason});setTimeout(()=>r.wire.drop(p),500);return}
- let id=[1,2,3].find(i=>!r.members.some(a=>a.id===i)),name=safeAlias(m.name)||guestName();
+ let id=[1,2,3,4,5].find(i=>!r.members.some(a=>a.id===i)),name=safeAlias(m.name)||guestName();
  if(r.members.some(a=>a.name===name))name=name.slice(0,7)+'_'+(id+1);
  let team=r.members.filter(a=>!a.team).length>r.members.length/2?1:0;
  u=member(id,name,team,p);r.members.push(u);ding();shareLobby();return
@@ -4052,7 +4058,7 @@ function netPacket(p,m){
  if(m.t==='leave'){r.wire.drop(p);return}
  if(m.t==='ping'){r.wire.send(p,{t:'pong'});return}
  if(!battle&&(state==='menu'||state==='end')){
- if(m.t==='hero'&&r.gMode==='arena'){u.hero=heroOf(m);u.ready=false;shareLobby()}else if(m.t==='ready'){u.ready=!!m.ready;shareLobby()}
+ if(m.t==='hero'&&isArena(r)){u.hero=heroOf(m);u.ready=false;shareLobby()}else if(m.t==='ready'){u.ready=!!m.ready;shareLobby()}
  if(m.t==='team')swapTeam(u)
  }
  if(battle&&m.round===battle.id)hostInput(u,m)
@@ -4156,7 +4162,7 @@ $('answerCode').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('acceptCo
 $('freshCode').onclick=()=>{if(room?.host&&!lanBase&&!battle){netNote('已更换邀请，请发新链接给下一位好友。');return room.wire.offer()}};
 document.querySelectorAll('#friends [data-kind]').forEach(b=>b.onclick=()=>{
  if(!room){preferredMode=b.dataset.kind;let saved=$('partyCode').value;entry();$('partyCode').value=saved;return}
- if(!room.host||battle||!room.gMode&&room.mode===b.dataset.kind)return;room.gMode='';
+ if(room.members.some(u=>u.id>3)){netNote('普通模式最多 4 位玩家，请先重新组房。');return}if(!room.host||battle||!room.gMode&&room.mode===b.dataset.kind)return;room.gMode='';
  room.mode=preferredMode=b.dataset.kind;
  room.members.forEach((u,i)=>{u.ready=u.id===0;u.team=i%2});shareLobby()
 });
@@ -5095,7 +5101,7 @@ function drawGuestBoss(b,t){
  if(!grow)return;
  const wind=c?clamp((t-c.start)/(c.at-c.start),0,1):0;
  const pose=c?sin(wind*PI*.5)*clamp(1-(t-c.at)/.63,0,1):0;
- const s=b.s*(1-(1-grow)**3),A=rot(.049*pose,b.angle,.015*sin(2.5*t));
+ const s=b.s*(1-(1-grow)**3),A=rot((b.fall||0)+.049*pose,b.angle,.015*sin(2.5*t));
  const foot=add(b.foot,[0,s*(.022+.017*sin(t*3)-.061*max(0,1-10*(t-b.lastHit))),0]);
  function part(shape,p,r=I){render(shape,add(foot,mul(turn(A,p),s)),r.map(v=>mul(turn(A,v),s)))}
  function arm(shape,p,q){const v=sub(q,p),x=unit(cross(v,Z));part(shape,p,[x,v,cross(x,unit(v))])}
@@ -5220,7 +5226,7 @@ function drawLu(b,t){
  let wind=c?clamp((t-c.start)/(c.at-c.start),0,1):0;
  let pose=c?sin(wind*PI*.5)*clamp(1-(t-c.at)/.54,0,1):0;
  let slam=pose*clamp((wind-.76)/.24,0,1)**2;
- let s=b.s*(1-(1-emerge)**3),A=rot(.072*slam,b.angle,.026*sin(t*2.4));
+ let s=b.s*(1-(1-emerge)**3),A=rot((b.fall||0)+.072*slam,b.angle,.026*sin(t*2.4));
  let foot=add(b.foot,[0,s*(.027+.021*sin(t*3)-.042*max(0,1-10*(t-b.lastHit))),0]);
  function part(shape,p,r=I,k=1){render(shape,add(foot,mul(turn(A,p),s)),r.map(v=>mul(turn(A,v),s*k)))}
  function arm(shape,p,q){let v=sub(q,p),x=unit(cross(v,Z));part(shape,p,[x,v,cross(x,unit(v))])}
@@ -5430,7 +5436,7 @@ function drawYe(b,t){
  const ready=sin(wind*PI*.5)*relax,slam=punch?clamp((wind-.79)/.21,0,1)**2*relax:0;
  const rise=win?clamp((b.at-t-2.26)/1.1,0,1):clamp(age/.46,0,1);
  if(!rise)return;
- const s=b.s*(1-(1-rise)**3),axis=rot(0,b.angle,(.03*sin(t*1.8)+.07*slam));
+ const s=b.s*(1-(1-rise)**3),axis=rot(b.fall||0,b.angle,(.03*sin(t*1.8)+.07*slam));
  let dip=slam*.31+.048*max(0,1-(t-b.lastHit)*10);
  let foot=add(b.foot,[0,s*(.026+.022*sin(t*3)-dip),0]);
  const point=p=>add(foot,mul(turn(axis,p),s));
@@ -5907,7 +5913,7 @@ function hideMatch(){
 }
 function spawnMember(u,again=false){
  const pk=dueling(),rank=room.members.filter(v=>v.team===u.team).indexOf(u);
- let x=pk?(u.team?4.14:-3.18):[-.12,1.23,-1.42,2.45][u.id];
+ let x=pk?(u.team?4.14:-3.18):[-.12,1.23,-1.42,2.45][u.id]??0;
  let z=pk?(rank===0?5.65:4.12):5.68;
  if(pk&&again)z=rank===0?4.18+Math.random()*1.78:4.83;
  u.p=[x,1.51,z];u.yaw=pk?(u.team?-PI/2:PI/2):0;u.pitch=pk?-.066:-.154;
@@ -5920,10 +5926,10 @@ function placeLocal(u){
  lastExit=null;moveSpeed=moveTime=0;drag=null;joy=null;jx=jz=0;
  $('stick').firstElementChild.style.transform=''
 }
-function beginRound(id){
+function beginRound(id){$('bench').hidden=true;
  if(!room||battle)return;
  const r=room;
- battle={id,time:-3,clock:performance.now()+3000,lastPulse:0,work:0,points:[0,0],shots:[],warmup:true,feedUntil:0,flash:0};
+ if(isArena(r))addBots(r);battle={id,time:-3,clock:performance.now()+3000,lastPulse:0,work:0,points:[0,0],shots:[],warmup:true,feedUntil:0,flash:0};
  $('friends').hidden=true;$('picker').hidden=true;document.body.classList.add('inMatch');
  for(let u of r.members){
  Object.assign(u,{weapon:0,hp:100,gen:0,power:0,kills:0,points:0,items:0,run:0,lastHit:-10,nextShot:0,surge:0,lastPose:-10,step:0,anim:0,blink:0});
@@ -5969,7 +5975,7 @@ function applyFrame(m){
  let drift=m.time-battle.time;
  battle.clock-=1000*drift*(abs(drift)>.42?1:.19);
  battle.points=m.scores.slice(0,2).map(q=>clamp(Number(q)||0,0,200));
- for(let a of m.members.slice(0,4)){
+ for(let a of m.members.slice(0,6)){
  if(!Array.isArray(a)||!validVec(a[1])||!a.slice(2).every(Number.isFinite)||!Number.isInteger(a[13])||a[13]<0||a[13]>maxLife)continue;
  let u=room.members.find(v=>v.id===a[0]);if(!u)continue;
  let repop=u.gen!==a[6];
@@ -6010,7 +6016,7 @@ function stepNetwork(ms){
 }
 function matchHUD(){
  if(!battle)return;
- const b=battle,u=myself(),pk=dueling(),t=max(0,Math.ceil(roundSecs-max(0,b.time)));
+ const b=battle,u=myself(),pk=dueling(),t=max(0,Math.ceil((isArena(room)?settings(room).seconds:roundSecs)-max(0,b.time)));
  $('time').textContent=floor(t/60)+':'+String(t%60).padStart(2,'0');$('time').style.color=t<=15?'#ffae44':'white';
  $('amount').textContent=pk?'击破 '+u.kills+' · 拆除 '+u.items:'个人拆除 '+u.items;
  $('score').textContent=u.points.toLocaleString();
@@ -6041,7 +6047,7 @@ function finishRound(reason){
  if(giants&&!interrupted){
  result=gResult();rows='<b>对局结算</b>'+r.members.map(u=>'<div>'+safeAlias(u.name)+' · '+(giant(u.id)?bossRoster[giant(u.id).type].name:'挑战者')+'<span>剩余 '+u.life+'%</span></div>').join('')
  }clearG();resetBoss();state='end';battle=null;hideMatch();$('hud').hidden=true;$('pause').hidden=true;$('picker').hidden=true;clearControls();
- ding();dialog(result,rows,'回到房间',()=>{
+ r.members=r.members.filter(u=>!u.bot);ding();dialog(result,rows,r.practice?'再来一局':'回到房间',()=>{if(r.practice){room=null;back();$('overlay').hidden=true;showBench(null);return}
  back();drawRoom();if(r.host)shareLobby()
  },true,false);$('retry').hidden=true
 }
@@ -6404,7 +6410,7 @@ window.addEventListener('wheel',e=>{
  if(state!=='play'||abs(e.deltaY)<.1)return;if(pilot()){e.preventDefault();zoomG=clamp(zoomG+Math.sign(e.deltaY)*.55,2.4,9);return}
  e.preventDefault();if(changeTimer>.12)return;equip((gear.id+loadout.length+Math.sign(e.deltaY))%loadout.length)
 },{passive:false});
-function selectKey(e){
+function selectKey(e){if(!$('bench').hidden){if(e.code==='Escape')$(room?'launchG':'closeG').click();return true}if(state==='play'&&pilot()&&battle&&e.code==='Tab'){e.preventDefault();if(!e.repeat)focusNext();return true}
  if(!$('gPick').hidden){if(e.code==='Escape')$('gPick').hidden=true;return true}
  if(state==='play'&&pilot()){
  let i=['KeyQ','KeyE','KeyR'].indexOf(e.code);
@@ -6439,8 +6445,8 @@ const heroes=Object.keys(kits),heroOf=u=>heroes.includes(u?.hero)?u.hero:'ye';
 let giants=null,zoomG=5.4,choice='ye',nextTap=0;
 const giant=id=>giants?.units.find(v=>v.id===id),pilot=()=>giant(battle?room.id:0),gUser=g=>battle?room.members.find(u=>u.id===g.id):{p:player,yaw,pitch,life:100,id:0},
 gScale=()=>battle||flying?10:.94,gFoot=u=>add(battle&&u!==myself()?u.p:player,[0,-1.51,0]);
-function clearG(){
- heardG.clear();giants=null;document.body.classList.remove('giant','giantRound');$('gBar').hidden=true
+function clearG(){gLastHit=-100;
+ heardG.clear();focusG=-1;giants=null;document.body.classList.remove('giant','giantRound');$('gBar').hidden=true
 }
 function setupG(mode){
  let team=battle?room.members:[{id:0,hero:choice}];
@@ -6448,12 +6454,12 @@ function setupG(mode){
  for(let [i,u] of team.entries()){
  let big=mode!=='hunt'||!i;
  if(big){
- let health=mode==='hunt'?5000*(team.length-1):mode==='solo'?9999:500;
+ let health=mode==='raid'&&u.team?Math.round(765*(team.length-1)):mode==='hunt'?5000*(team.length-1):mode==='solo'?9999:500;
  giants.units.push({id:u.id,type:heroOf(u),hp:health,max:health,cd:[0,0,0,0],lastHit:-9})
  }
  if(battle){
- let [x,z]=mode==='hunt'?i?[-44+(i-2)*3,-23]:[-44,7]:[[-44,7],[-82,-32],[-44,-32],[-82,7]][i];
- u.p=[x,streetY+1.51,z];u.yaw=mode==='hunt'?i?PI:0:Math.atan2(-63-x,z+12.5);u.pitch=big?-.28:.37;u.draw=null
+ let [x,z]=mode==='hunt'?i?[-44+(i-2)*3,-23]:[-44,7]:arenaSpawn(i,team.length);
+ u.p=[x,streetY+1.51,z];let north=battle&&settings(room).map;u.yaw=mode==='hunt'?i?PI:0:Math.atan2((team.length===2?-44:-63)+(north?6:0)-x,z+12.5+(north?21:0));u.pitch=big?-.28:.37;u.draw=null
  }
  }
  if(battle){placeLocal(myself());setTravel({...avenue,street:true});$('location').disabled=true;document.body.classList.add('giantRound')}
@@ -6461,7 +6467,7 @@ function setupG(mode){
  nextTap=0;zoomG=5.4;nextBossAt=Infinity;
  document.body.classList.toggle('giant',!!pilot());$('gBar').hidden=!pilot();
  $('modeLabel').textContent=pilot()?bossRoster[pilot().type].name:'挑战巨人';
- notice=pilot()?'WASD 移动 · Shift 奔跑 · 空格跳跃 · 滚轮缩放'+(battle?'':' · M 换区'):'躲开预警圈，击败巨人！';guide=6;hud()
+ notice=battle&&isArena(room)?'Tab 锁定 / 切换 · 左键普攻 · Q E 技能 · R 大招':pilot()?'WASD 移动 · Shift 奔跑 · 空格跳跃 · 滚轮缩放'+(battle?'':' · M 换区'):'躲开预警圈，击败巨人！';guide=6;hud()
 }
 function soloG(){
  $('gPick').hidden=true;let old=zone;zone=2;start(false);zone=old;setupG('solo')
@@ -6474,22 +6480,18 @@ function selectG(){
  }
 }
 $('gOpen').onclick=selectG;$('gClose').onclick=()=>$('gPick').hidden=true;
-$('gMode').onclick=()=>{
- if(!room?.host||battle)return;
- room.gMode=room.gMode==='hunt'?'arena':room.gMode==='arena'?'':'hunt';room.mode='coop';
- for(let u of room.members)u.ready=!u.id;shareLobby()
-};
+$('gMode').onclick=()=>{if(room&&!battle){if(!room.gMode&&room.host){room.gMode='arena';room.mode='coop';room.arrange=false;for(let u of room.members)u.ready=!u.id;shareLobby()}showBench(room)}};
 $('gHero').onclick=()=>{
  let hero=heroes[(heroes.indexOf(heroOf(myself()))+1)%5];
  if(room.host){myself().hero=hero;shareLobby()}else sendHost({t:'hero',hero})
 };
 function gLobby(r){
- $('gMode').disabled=!r.host;$('gMode').textContent=(r.gMode==='hunt'?'房主当 Boss':r.gMode==='arena'?'全员 Boss 混战':'今天我当 Boss')+(r.host?' ⇄':'');
+ $('gMode').disabled=!r.host&&!r.gMode;$('gMode').textContent=(matchKinds[r.gMode]||'Boss 竞技场')+' · 设置';
  $('gHero').hidden=!r.gMode||!r.host&&r.gMode==='hunt';
  $('gHero').textContent=bossRoster[heroOf(myself())].name+' ⇄';
  if(r.gMode){
  $('roomBoss').hidden=true;
- $('roomRules').textContent=r.gMode==='hunt'?'房主操控'+bossRoster[heroOf(r.members[0])].name+'，其他人须在 120 秒内击败 Boss。':'各自点击角色名切换，最后存活或 120 秒后生命最高者胜。'
+ $('roomRules').textContent=isArena(r)?matchKinds[r.gMode]+' · '+seats(r)+' 人 · '+(seats(r)-r.members.length)+' AI · '+settings(r).seconds+' 秒 · 点击角色名切换':'房主操控'+bossRoster[heroOf(r.members[0])].name+'，其他人须在 120 秒内击败 Boss。'
  }
 }
 function gInput(slot){
@@ -6506,7 +6508,7 @@ function gCast(g,k){
  let range=heal?0:[1.06,2.9,3.4,1.8][k],r=s*[1.18,1.43,1.9,3.7][k],p=add(from,mul(dir,range*s));
  if(battle&&!heal){
  let best=Infinity;
- for(let v of room.members)if(v!==u&&v.life){
+ for(let v of room.members)if(enemy(v,u)&&v.life){
  let d=sub(v.p,u.p);d[1]=0;let l=hypot(...d);
  if(l<best&&l<range*s+r*.78&&(l<s||dot(dir,d)>l*.65)){best=l;p=add(v.p,[0,-1.51,0])}
  }
@@ -6536,7 +6538,7 @@ function gDamage(g,n){
 function gTick(){
  let t=bossTime(),s=gScale();
  giants.units=giants.units.filter(g=>gUser(g));
- if(t>giants.step){
+ if(battle&&isArena(room))runBots(t);if(t>giants.step){
  giants.step=t+.16;
  for(let g of giants.units)if(g.hp){let u=gUser(g);gBreak(u,add(u.p,[0,-1.51,0]),.41*s,s*1.75)}
  }
@@ -6544,36 +6546,52 @@ function gTick(){
  if(e.done||e.at>t)continue;e.done=true;
  let {id,type,k,p,r,heal}=e,g=giant(id);if(!g?.hp)continue;
  let u=gUser(g);
- if(heal){gDamage(g,-min(g.max-g.hp,Math.ceil(g.max*.12)));continue}
+ if(heal){g.hp=min(g.max,g.hp+Math.ceil(g.max*.12));u.life=Math.ceil(g.hp*100/g.max);continue}
  gBreak(u,p,r,3.4*e.s);
  if(type==='ye'&&k===2||type==='wang'&&k===3){
  for(let f of [.28,.6])gBreak(u,mixPoint(e.from,p,f),r*.47,e.s*3)
  }
  if(!battle)continue;
- for(let v of room.members)if(v.life&&v!==u&&hypot(v.p[0]-p[0],v.p[2]-p[2])<=r&&v.p[1]-p[1]<e.s*(k===3?6:3.3)){
+ for(let v of room.members)if(v.life&&enemy(v,u)&&hypot(v.p[0]-p[0],v.p[2]-p[2])<=r&&v.p[1]-p[1]<e.s*(k===3?6:3.3)){
  let hit=giant(v.id),n=({ye:[14,14,29,39],lu:[19,29,14,53],wang:[11,21,20,46],yang:[13,0,21,34],zhang:[16,35,16,47]})[type][k],st=giants.status[v.id]??={};
  if(k===2&&type!=='ye'||type==='ye'&&k===3||type==='wang'&&k===1)st.slow=t+(k===3?4:1.8);
  if(type==='yang'&&k===3||type==='ye'&&k===1||type==='zhang'&&k===2)st.sleep=t+(k===3?1.55:.72);
  if(k===3&&type==='zhang')st.slow=t+3;
  if(k===2&&['wang','yang'].includes(type)){st.pull=t+.55;st.dest=u.p.slice()}
- if(hit)gDamage(hit,n);else{v.life=max(0,v.life-n);if(!v.life)v.hp=0}
+ if(hit){
+ if(giants.mode==='raid'&&u.team)n=Math.ceil(n*1.75);
+ gDamage(hit,n);hit.loss=n;
+ let kick=unit(sub(v.p,u.p));hit.push=[kick[0]*(k===3?5:1.8),kick[2]*(k===3?5:1.8)];
+ if(v.bot)moveAI(v,...hit.push)
+ }else{v.life=max(0,v.life-n);if(!v.life)v.hp=0}
  if(!v.life)u.kills++;u.points+=n;if(v===myself())battle.flash=performance.now()+260
  }
  }
  giants.effects=giants.effects.filter(e=>e.end>t);
  if(battle){
  let alive=room.members.filter(u=>u.life);
- if(t>=120||(giants.mode==='hunt'?!giant(0)?.hp||!alive.some(v=>v.id!==0):alive.length<=1))finishRound('giants')
+ if(t>=(isArena(room)?settings(room).seconds:120)||sideGame()&&new Set(alive.map(u=>u.team)).size<2||(giants.mode==='hunt'?!giant(0)?.hp||!alive.some(v=>v.id!==0):alive.length<=1))finishRound('giants')
  }
 }
-function gResult(){
- let list=giants.units.slice().sort((a,b)=>b.hp-a.hp);
+function gResult(){if(sideGame())return squadResult();
+ let list=giants.units.slice().sort((a,b)=>b.hp/b.max-a.hp/a.max);
  if(giants.mode==='hunt')return giant(0)?.hp?'Boss 守擂成功':'挑战者获胜！';
  return list[0]?.hp===list[1]?.hp?'双方平局':gUser(list[0]).name+' 获胜！'
 }
 
+let gLastHit=-100;
+function arenaSpawn(i,n){
+ let [x,z]=[[-44,7],[-82,-32],[-44,-32],[-82,7],[-63,7],[-63,-32]][i];
+ if(n===2&&i===1)x=-44;
+ return settings(room).map?[x+6,z-21]:[x,z]
+}
 function gWalk(dt,k,right,ahead){
- let v=dt*(flying?(k('ShiftLeft')||k('ShiftRight')?19:11):k('ShiftLeft')?5:3)*applyBossPenalty(dt)/max(1,hypot(right,ahead));
+ let g=pilot();
+ if(g.push&&g.lastHit!==gLastHit){gLastHit=g.lastHit;let x=player[0]+g.push[0],z=player[2]+g.push[1];if(!section(x,z)){player[0]=clamp(x,-109,42);player[2]=clamp(z,-64,75)}}
+ let lock=battle&&room.members.find(u=>u.id===focusG&&u.life);
+ if(lock)yaw=Math.atan2(lock.p[0]-player[0],player[2]-lock.p[2]);else focusG=-1;
+
+ let v=dt*(g.type==='wang'?1.24:1)*(flying?(k('ShiftLeft')||k('ShiftRight')?19:11):k('ShiftLeft')?5:3)*applyBossPenalty(dt)/max(1,hypot(right,ahead));
  let dx=v*(cos(yaw)*right+sin(yaw)*ahead),dz=v*(sin(yaw)*right-cos(yaw)*ahead);
  if(!flying){if(dx)moveStep(player[0]+dx,player[1],player[2]);if(dz)moveStep(player[0],player[1],player[2]+dz)}
  else{
@@ -6607,10 +6625,10 @@ function gModel(g){
 }
 function drawG(){
  let t=bossTime();setLayer(3);
- for(let g of giants.units)if(g.hp&&gUser(g)){
+ for(let g of giants.units)if((g.hp||t-g.lastHit<.85)&&gUser(g)){
  let b=gModel(g),c=giants.effects.slice().reverse().find(e=>e.id===g.id&&t<e.at+.55);
- if(c)b.cast={...c,kind:['punch','photo','planes','wave'][c.k],marks:g.type==='ye'?[c.p]:[]};
- if(g===pilot()){
+ if(!g.hp){b.phase='won';b.at=t+2.31+1.09*clamp(1-(t-g.lastHit)/.85,0,1);b.fall=clamp((t-g.lastHit)/.63,0,1)*1.45}else if(battle)gAura(gUser(g),b);if(c)b.cast={...c,kind:['punch','photo','planes','wave'][c.k],marks:g.type==='ye'?[c.p]:[]};
+ if(g===pilot()&&g.hp){
  b.foot[1]+=.08*b.s*moveSpeed*abs(sin(moveTime));b.angle+=.063*moveSpeed*sin(moveTime);
  if(hypot(...sub(cam,add(b.foot,[0,1.8*b.s,0])))<.87*b.s)continue
  }
@@ -6657,7 +6675,7 @@ function nightG(tower){
  });
  render(windowLights,[tower.x,streetY,tower.z],[mul(X,tower.w+.22),mul(Y,max(.1,tower.high-streetY)),mul(Z,tower.d+.22)])
 }
-function gHUD(){
+function gHUD(){$('gLock').hidden=!battle||!pilot()||!touchMode;
  let t=bossTime(),g=pilot();
  if(g){
  for(let k=0;k<4;k++){
@@ -6667,12 +6685,12 @@ function gHUD(){
  }
  if(battle){
  let st=giants.status[room.id];
- $('matchTop').textContent=(st?.sleep>t?'定身 · ':st?.slow>t?'减速 · ':'')+giants.units.map(v=>(v===g?'我':bossRoster[v.type].name.slice(-2))+' '+v.hp).join('　')
+ $('matchTop').textContent=(st?.sleep>t?'定身 · ':st?.slow>t?'减速 · ':'')+ (isArena(room)?('存活 '+room.members.filter(u=>u.life).length+' / '+room.members.length+(sideGame()?(myself().team?' · 橙队':' · 蓝队'):'')+' · HP '+g.hp+(focusG>=0?' · 锁定 '+(room.members.find(u=>u.id===focusG)?.name||''):'')):giants.units.map(v=>(v===g?'我':bossRoster[v.type].name.slice(-2))+' '+v.hp).join('　'))
  }
 }
 function gOverlay(){
  let t=bossTime();
- ctx.save();
+ ctx.save();if(pilot()&&t-pilot().lastHit<.19){ctx.fillStyle='#ff4d453d';ctx.fillRect(0,0,W,H)}
  for(let e of giants.effects){
  if(t<e.at||t>e.end)continue;
  let f=clamp((e.end-t)*3,0,1);
@@ -6683,9 +6701,144 @@ function gOverlay(){
  }
  if(battle)for(let u of room.members)if(u!==myself()&&u.life){
  let g=giant(u.id),[x,y,z]=project(add(u.p,[0,g?30:1.6,0]));
- if(z>.1){ctx.globalAlpha=.94;ctx.fillStyle='#142037';ctx.fillRect(x-52,y-17,104,22);ctx.fillStyle='#ffdc74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(u.name+' · '+u.life+'%',x,y,102)}
+ if(z>.1){y=clamp(y,55,H-34);ctx.globalAlpha=.94;ctx.fillStyle='#142037';ctx.fillRect(x-52,y-17,104,26);
+ ctx.fillStyle='#'+auraColors[sideGame()?u.team:room.members.indexOf(u)].toString(16).padStart(6,'0');ctx.fillRect(x-50,y+4,u.life,4);
+ if(u.id===focusG){ctx.strokeStyle='#fff873';ctx.strokeRect(x-54,y-19,108,30)}
+ if(g?.loss&&t-g.lastHit<.65){ctx.fillStyle='#fff';ctx.font='bold 21px sans-serif';ctx.fillText('−'+g.loss,x,y-21-32*(t-g.lastHit))}ctx.fillStyle='#ffdc74';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(u.name+' · '+u.life+'%',x,y,102)}
  }
  ctx.restore()
+}
+
+
+// Arena seats are rebuilt from the current human roster at the start of each round.
+const matchKinds={arena:'自由混战',duel:'Boss 单挑',teams:'团队对战',raid:'挑战超级 Boss',hunt:'房主守擂'};
+const isArena=r=>['arena','duel','teams','raid'].includes(r?.gMode);
+const maxGuests=r=>isArena(r)?r.gMode==='duel'?2:r.gMode==='raid'?5:6:4;
+function settings(r){
+ return r.rules??={count:6,level:1,seconds:120,map:0,bots:['lu','wang','yang','zhang','ye'],blue:[]}
+}
+function seats(r){
+ let cfg=settings(r),m=r.gMode,n=r.members.length;
+ if(m==='duel')return 2;
+ if(m==='teams')return n>4||cfg.count>4?6:4;
+ if(m==='raid')return min(6,max(n+1,cfg.count));
+ return min(6,max(n,cfg.count))
+}
+const sideGame=()=>['teams','raid'].includes(giants?.mode);
+function enemy(a,b){return a!==b&&(!sideGame()||a.team!==b.team)}
+function formSquad(r){
+ let n=seats(r),c=settings(r),all=r.members.map(v=>({...v}));
+ for(let i=0;all.length<n;i++){
+ let hero=c.bots[i]||heroes[i%5];
+ all.push({...member(10+i,'AI'+(i+1)+'_'+bossRoster[hero].name.slice(-2),0),hero,bot:true,ready:true})
+ }
+ let blue=c.blue.filter(id=>all.some(v=>v.id===id)).slice(0,n/2);
+ for(let u of all)if(blue.length<n/2&&!blue.includes(u.id)&&!c.blue.length&&all.indexOf(u)%2===0)blue.push(u.id);
+ for(let u of all)if(blue.length<n/2&&!blue.includes(u.id))blue.push(u.id);
+ all.forEach((u,i)=>u.team=r.gMode==='raid'?Number(i===n-1):r.gMode==='teams'?Number(!blue.includes(u.id)):i%2);
+ return all
+}
+function addBots(r){
+ let list=formSquad(r);
+ for(let [i,u] of list.entries())if(u.bot)r.members.push(u);else r.members[i].team=u.team
+}
+let practice=null;
+function showBench(r){
+ if(!r){
+ practice??={id:0,host:true,practice:true,gMode:'arena',mode:'coop',members:[{...member(0,'我',0),hero:choice}],wire:{peers:new Map(),close(){},discard(){}}};
+ r=practice
+ }
+ $('gPick').hidden=true;$('bench').hidden=false;
+ let c=settings(r),root=$('slots');root.replaceChildren();
+ function button(label,fn,active=false,off=false){
+ let b=document.createElement('button');b.textContent=label;b.disabled=off;b.setAttribute('aria-pressed',active);b.onclick=()=>{fn();showBench(r)};root.append(b)
+ }
+ function line(str){let p=document.createElement('p');p.textContent=str;root.append(p)}
+ let n=r.members.length;
+ line(r.practice?'单人训练 · 自动补齐机器人':'局域网 · 选好后返回房间准备');
+ for(let m of Object.keys(matchKinds))if(!r.practice||m!=='hunt')button(matchKinds[m],()=>{
+ r.gMode=m;r.mode='coop';r.arrange=false;c.blue=[];c.count=m==='raid'?n+1:m==='teams'?4:6
+ },m===r.gMode,!r.host||n>(m==='duel'?2:m==='raid'?5:m==='hunt'?4:6));
+ let m=r.gMode;
+ if(isArena(r)){
+ let roster=formSquad(r),total=roster.length;
+ line('人数含机器人 · '+(m==='teams'?total/2+' 对 '+total/2:m==='raid'?'最后一位是超级 Boss':total+' 人'));
+ for(let qty of m==='teams'?[4,6]:m==='duel'?[2]:[2,3,4,5,6])button(qty+' 人',()=>{c.count=qty;c.blue=[]},qty===total,!r.host||qty<n+(m==='raid'?1:0));
+ button(['简单','普通','困难'][c.level]+' AI ⇄',()=>c.level=(c.level+1)%3,false,!r.host);
+ button(c.seconds+' 秒 ⇄',()=>c.seconds=c.seconds===120?180:c.seconds===180?60:120,false,!r.host);
+ button(['中央大道','北区楼群'][c.map]+' ⇄',()=>c.map=1-c.map,false,!r.host);
+ line('点击角色切换'+(m==='teams'?' · 点击队色与另一队交换':''));
+ roster.forEach((u,i)=>{
+ if(m==='teams')button(u.team?'橙队':'蓝队',()=>{
+ let other=roster.find(v=>v.team!==u.team&&v.bot)||roster.find(v=>v.team!==u.team);
+ let old=u.team;u.team=other.team;other.team=old;c.blue=roster.filter(v=>!v.team).map(v=>v.id)
+ },!u.team,!r.host);
+ let own=u.id===r.id;
+ button((m==='raid'&&u.team?'★ 超级':u.bot?'AI '+(i-n+1):own?'我':u.name)+' · '+bossRoster[heroOf(u)].name,()=>{
+ let hero=heroes[(heroes.indexOf(heroOf(u))+1)%heroes.length];
+ if(u.bot)c.bots[i-n]=hero;else if(r.host)r.members[i].hero=hero;else{myself().hero=hero;sendHost({t:'hero',hero})}
+ },own,u.bot?!r.host:!own);
+ if(m==='teams')root.append(document.createElement('br'))
+ });
+ line(kits[heroOf(r.members.find(u=>u.id===r.id))].join(' · '))
+ }else line(m==='hunt'?'房主当 Boss，好友组队挑战。':'切换到对战模式后即可设置机器人。');
+ $('launchG').textContent=r.practice?'开始对战':'返回房间';
+ $('launchG').onclick=()=>{
+ $('bench').hidden=true;
+ if(r.practice){room=r;beginRound('practice');$('back').textContent='返回主界面';return}
+ if(r.host){if(r.members.length>maxGuests(r)){r.gMode='arena';settings(r).count=6}for(let u of r.members)u.ready=!u.id;shareLobby()}else drawRoom()
+ }
+ $('closeG').hidden=!r.practice;$('closeG').onclick=()=>{$('bench').hidden=true;selectG()}
+}
+$('trainG').onclick=()=>showBench(null);
+let focusG=-1;$('gLock').onclick=()=>{if(battle&&pilot())focusNext()};
+function focusNext(){
+ let arr=room.members.filter(u=>u.life&&enemy(u,myself())).sort((a,b)=>hypot(...sub(player,a.p))-hypot(...sub(player,b.p)));
+ focusG=arr[arr.findIndex(u=>u.id===focusG)+1]?.id??-1
+}
+function moveAI(u,dx,dz){
+ let x=clamp(u.p[0]+dx,-107,40),z=clamp(u.p[2]+dz,-62,73);
+ if(!section(x,z)){u.p[0]=x;u.p[2]=z}
+}
+function runBots(t){
+ let dt=clamp(t-(battle.brainAt??0),0,.12);battle.brainAt=t;
+ let level=settings(room).level;
+ for(let u of room.members){
+ if(!u.bot||!u.life)continue;
+ let g=giant(u.id),st=giants.status[u.id],rank=giants.mode==='raid'&&u.team?2:level;
+ if(st?.sleep>t)continue;
+ let targets=room.members.filter(v=>v.life&&enemy(u,v));
+ if(!targets.length)continue;
+ let value=v=>hypot(...sub(v.p,u.p))+(rank===2?v.life*.38:0);
+ let v=targets.sort((a,b)=>value(a)-value(b))[0],d=sub(v.p,u.p),dist=hypot(d[0],d[2])||.1;
+ if(rank===2&&u.prev?.id===v.id&&dt>.001)for(let i of [0,2])d[i]+=clamp((v.p[i]-u.prev.p[i])*.32/dt,-5,5);
+ u.prev={id:v.id,p:v.p.slice()};u.yaw=Math.atan2(d[0],-d[2]);u.pitch=-.25;
+ let f=dist>14?1:dist<9?-.68:0,side=rank?.43*sin(t*1.8+u.id):0;
+ if(rank===2&&u.life<25&&dist<28&&g.cd[1]>t)f=-1;
+ let x=sin(u.yaw)*f+cos(u.yaw)*side,z=-cos(u.yaw)*f+sin(u.yaw)*side;
+ let danger=rank&&giants.effects.find(e=>e.at>t&&e.at-t<(rank===2?1.1:.55)&&room.members.some(v=>v.id===e.id&&enemy(v,u))&&hypot(u.p[0]-e.p[0],u.p[2]-e.p[2])<e.r);
+ if(danger){let away=sub(u.p,danger.p);if(hypot(away[0],away[2])<.3)away=[cos(u.yaw),0,sin(u.yaw)];let a=unit(away);x=a[0];z=a[2]}
+ let step=dt*(st?.slow>t?4:danger?19:rank===0?7:11)*(g.type==='wang'?1.24:1);
+ if(st?.pull>t){let a=unit(sub(st.dest,u.p));x=a[0];z=a[2]}
+ moveAI(u,x*step,z*step);
+ if(t<(u.think||0)||g.lock>t)continue;
+ u.think=t+[1.05,.42,.21][rank];
+ let pool=[3,2,1,0].filter(k=>g.cd[k]<=t&&(k===1&&g.type==='yang'?u.life<85:dist<[21,39,48,52][k]));
+ if(pool.length)gCast(g,rank===0?pick(pool):g.type==='yang'&&pool.includes(1)&&u.life<58?1:pool[0])
+ }
+}
+function squadResult(){
+ let score=[0,1].map(i=>room.members.filter(u=>u.team===i).reduce((n,u)=>n+giant(u.id).hp/giant(u.id).max,0));
+ if(giants.mode==='raid')return !score[1]?'挑战成功！':'超级 Boss 获胜';
+ return abs(score[0]-score[1])<.00001?'双方平局':score[0]>score[1]?'蓝队获胜！':'橙队获胜！'
+}
+const auraColors=[0x56e2ff,0xff9650,0xcf85fc,0x85ed78,0xfcd753,0xff6493],auras=[];
+function gAura(u,b){
+ let i=sideGame()?u.team:room.members.indexOf(u),color=auraColors[i];
+ let mesh=auras[i]??=streetModel(()=>{for(let j=0;j<32;j++){
+ let p=(a,r)=>[sin(a*PI/16)*r,.07,cos(a*PI/16)*r];face(p(j,.81),p(j+1,.81),p(j+1,.75),p(j,.75),color)
+ }});
+ render(mesh,b.foot,I.map(v=>mul(v,b.s)))
 }
 
 previews();equip(0,true);inviteEntry();requestAnimationFrame(frame);
