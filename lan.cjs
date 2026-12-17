@@ -80,7 +80,7 @@ function connectSocket(socket,head,local,rooms){
    }
    const target=rooms.get(m.code);
    if(m.op!=='join'||!target)return reject('unknown');
-   if(target.players.size>=3)return reject('full');
+   if(target.players.size>=5)return reject('full');
    room=target;guestId=room.next++;room.players.set(guestId,client);
    const event={op:'peer',id:guestId};
    target.host.send(event);send(event);return
